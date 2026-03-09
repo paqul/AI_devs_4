@@ -1,7 +1,6 @@
 # from google import genai
 from openai import OpenAI
-my_api_key = "[OPENAI_KEY_REDACTED]"
-
+from api_key_openai import my_api_key
 # Gemini-3-Flash-Preview
 
 # client = genai.Client()
@@ -12,8 +11,8 @@ my_api_key = "[OPENAI_KEY_REDACTED]"
 # )
 
 # OpenAI GPT-5.4
-
-client = OpenAI()
+print(my_api_key)
+client = OpenAI(api_key=my_api_key)
 
 response = client.responses.create(
   model="gpt-5.4",
