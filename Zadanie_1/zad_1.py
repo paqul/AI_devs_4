@@ -1,14 +1,15 @@
-from google import genai
+# from google import genai
 from openai import OpenAI
+my_api_key = "[OPENAI_KEY_REDACTED]"
 
 # Gemini-3-Flash-Preview
 
-client = genai.Client()
+# client = genai.Client()
 
-interaction =  client.interactions.create(
-    model="gemini-3-flash-preview",
-    input="Tell me a short joke about programming."
-)
+# interaction =  client.interactions.create(
+#     model="gemini-3-flash-preview",
+#     input="Tell me a short joke about programming."
+# )
 
 # OpenAI GPT-5.4
 

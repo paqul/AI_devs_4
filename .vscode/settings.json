@@ -18,9 +18,5 @@
         "titleBar.inactiveBackground": "#1857a499",
         "titleBar.inactiveForeground": "#e7e7e799"
     },
-    "peacock.color": "#1857a4",
-    "PyCharm": {
-        "icon": "C:\\Users\\hyper\\PyCharm Community Edition 2023.2.3\\bin\\pycharm64.exe",
-        "name": "PyCharm Community Edition 2023.2.3",
-        "path": "C:\\Users\\hyper\\PyCharm Community Edition 2023.2.3\\bin\\pycharm64.exe"}
+    "peacock.color": "#1857a4"
 }
