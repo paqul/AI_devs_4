@@ -11,7 +11,6 @@ from api_key_openai import my_api_key
 # )
 
 # OpenAI GPT-5.4
-print(my_api_key)
 client = OpenAI(api_key=my_api_key)
 
 response = client.responses.create(
