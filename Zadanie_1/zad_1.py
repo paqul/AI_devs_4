@@ -80,20 +80,23 @@ print(f"Total people read from CSV: {len(people_data)}")
 
 people =[]
 for person in people_data:
-    print(person)
     if person['gender'] == "M" and person['birthPlace'] == "Grudziądz":
-        print("Found a match: ", person)
-        people.append(person)
+        # Check age in 2026 (must be between 20 and 40)
+        birth_year = int(person['birthDate'].split('-')[0])
+        age_in_2026 = 2026 - birth_year
+        if 20 <= age_in_2026 <= 40:
+            print(f"Found a match: {person['name']} {person['surname']}, born {birth_year}, age {age_in_2026}")
+            people.append(person)
 
-print(f"Filtered Total people read from CSV: {len(people)}: ", people)   
+print(f"Filtered Total people (men, Grudziądz, age 20-40 in 2026): {len(people)}")   
 
 # people
     
 chat_response = client.chat.completions.create(
         model="gpt-4o-mini",
-        max_tokens=400,
+        max_tokens=2000,
         messages=[
-            {"role": "system", "content": f"Extract all people information and format as a JSON object with an 'answer' array. Extract birth year from dates in format YYYY-MM-DD. Assign appropriate tags from: IT, transport, education, medicine, working with people, working with vehicles, physical work. If not assign appropriate tag, assign empty array."},
+            {"role": "system", "content": f"Extract people information as JSON with this EXACT structure: {{\"apikey\": \"{api_key_ai_devs_4_api}\", \"task\": \"people\", \"answer\": [array]}}. Each person in answer array must have: name, surname, gender, born (year as integer), city (birthPlace value), tags (array). Extract birth year from birthDate. Assign tags ONLY from: IT, transport, education, medicine, working with people, working with vehicles, physical work."},
             {"role": "user", "content": f"Extract all people information from: {people}"}
         ],
         response_format={"type": "json_object"}
@@ -101,67 +104,43 @@ chat_response = client.chat.completions.create(
     
 raw_content = chat_response.choices[0].message.content
     
-
 print(f"\nTotal people processed: {raw_content}")
+json_content = json.loads(chat_response.choices[0].message.content)
+print(json.dumps(json_content, indent=2, ensure_ascii=False))
+
+print(f"\nRaw response length: {len(raw_content)} chars")
+print(f"Raw response:\n{raw_content}\n")
 
 
-# Save result to JSON file
 all_people_file = Path(__file__).parent / "all_people.json"
 with open(all_people_file, 'w', encoding='utf-8') as f:
-    json.dump(raw_content, f, indent=2, ensure_ascii=False)
+    json.dump(json_content, f, indent=2, ensure_ascii=False)
 print(f"Saved all people to: {all_people_file}")
 
 
-# second_chat_response = client.chat.completions.create(
-#     model="gpt-4o",
-#     max_tokens=5000,
-#     messages=[
-#         {"role": "system", "content": f"Extract people with transport tag base on : {json.dumps(responseSchema)}. If the response is invalid, return 'Invalid' and explain why."},
-#         {"role": "user", "content": f"Select people, there are men, whoes have between 20 and 40 years old in 2026 and borned in Grudziądz: {result}"}
-#     ],
-#     response_format={"type": "json_object"}
-# )
+chat_response2 = client.chat.completions.create(
+        model="gpt-4o-mini",
+        max_tokens=800,
+        messages=[
+            {"role": "system", "content": f"Extract people information as JSON with this EXACT structure: {{\"apikey\": \"{api_key_ai_devs_4_api}\", \"task\": \"people\", \"answer\": [array]}}. Each person in answer array must have: name, surname, gender, born (year as integer), city (birthPlace value), tags (array). Extract birth year from birthDate. Assign tags ONLY from: transport"},
+            {"role": "user", "content": f"Extract all people information from: {raw_content}"}
+        ],
+        response_format={"type": "json_object"}
+    )
+    
+raw_content2 = chat_response2.choices[0].message.content
+print(f"\nTotal people processed: {raw_content2}")
+json_content2 = json.loads(chat_response2.choices[0].message.content)
+print(json.dumps(json_content2, indent=2, ensure_ascii=False))
 
-# result2 = json.loads(second_chat_response.choices[0].message.content)
-# print(json.dumps(result2, indent=2, ensure_ascii=False))
+print(f"\nRaw response length: {len(raw_content2)} chars")
+print(f"Raw response:\n{raw_content2}\n")
 
-# Save result2 to JSON file
-# filtered_people_file = Path(__file__).parent / "filtered_people.json"
-# with open(filtered_people_file, 'w', encoding='utf-8') as f:
-#     json.dump(result2, f, indent=2, ensure_ascii=False)
-# print(f"Saved filtered people to: {filtered_people_file}")
 
-# Send POST request to verify endpoint
 print("\nSending POST request to https://hub.ag3nts.org/verify...")
 try:
-    verify_response = requests.post("https://hub.ag3nts.org/verify", json=raw_content)
+    verify_response = requests.post("https://hub.ag3nts.org/verify", json=json_content2)
     print(f"Status Code: {verify_response.status_code}")
     print(f"Response: {verify_response.text}")
 except Exception as e:
     print(f"Error sending request: {e}")
-
-
-
-#ANSWER:
-# {
-#        "apikey": "tutaj-twój-klucz-api",
-#        "task": "people",
-#        "answer": [
-#          {
-#            "name": "Jan",
-#            "surname": "Kowalski",
-#            "gender": "M",
-#            "born": 1987,
-#            "city": "Warszawa",
-#            "tags": ["tag1", "tag2"]
-#          },
-#          {
-#            "name": "Anna",
-#            "surname": "Nowak",
-#            "gender": "F",
-#            "born": 1993,
-#            "city": "Grudziądz",
-#            "tags": ["tagA", "tagB", "tagC"]
-#          }
-#        ]
-#      }

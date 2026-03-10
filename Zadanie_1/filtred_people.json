@@ -1,0 +1,74 @@
+Raw response length: 900 chars
+Raw response:
+{
+  "apikey": "[AIDEVS_API_KEY_REDACTED]",
+  "task": "people",
+  "answer": [
+    {
+      "name": "Cezary",
+      "surname": "Żurek",
+      "gender": "M",
+      "born": 1987,
+      "city": "Grudziądz",
+      "tags": ["transport"]
+    },
+    {
+      "name": "Jacek",
+      "surname": "Nowak",
+      "gender": "M",
+      "born": 1991,
+      "city": "Grudziądz",
+      "tags": ["transport"]
+    },
+    {
+      "name": "Oskar",
+      "surname": "Sieradzki",
+      "gender": "M",
+      "born": 1993,
+      "city": "Grudziądz",
+      "tags": ["transport"]
+    },
+    {
+      "name": "Wojciech",
+      "surname": "Bielik",
+      "gender": "M",
+      "born": 1986,
+      "city": "Grudziądz",
+      "tags": ["transport"]
+    },
+    {
+      "name": "Władysław",
+      "name": "Władysław",
+      "surname": "Wójcik",
+      "name": "Władysław",
+      "surname": "Wójcik",
+      "gender": "M",
+      "name": "Władysław",
+      "surname": "Wójcik",
+      "gender": "M",
+      "name": "Władysław",
+      "name": "Władysław",
+      "name": "Władysław",
+      "surname": "Wójcik",
+      "name": "Władysław",
+      "surname": "Wójcik",
+      "name": "Władysław",
+      "name": "Władysław",
+      "name": "Władysław",
+      "name": "Władysław",
+      "surname": "Wójcik",
+      "gender": "M",
+      "born": 1990,
+      "city": "Grudziądz",
+      "tags": ["physical work"]
+    }
+  ]
+}
+
+
+Sending POST request to https://hub.ag3nts.org/verify...
+Status Code: 200
+Response: {
+    "code": 0,
+    "message": "{FLG:SURVIVORS}"
+}
