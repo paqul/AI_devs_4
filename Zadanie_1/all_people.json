@@ -8,7 +8,9 @@
       "gender": "M",
       "born": 1991,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "education"
+      ]
     },
     {
       "name": "Cezary",
@@ -37,7 +39,7 @@
       "born": 1998,
       "city": "Grudziądz",
       "tags": [
-        "physical work"
+        "working with vehicles"
       ]
     },
     {
@@ -47,7 +49,7 @@
       "born": 1997,
       "city": "Grudziądz",
       "tags": [
-        "IT"
+        "working with vehicles"
       ]
     },
     {
@@ -66,7 +68,9 @@
       "gender": "M",
       "born": 1995,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "IT"
+      ]
     },
     {
       "name": "Grzegorz",
@@ -94,7 +98,9 @@
       "gender": "M",
       "born": 1994,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "education"
+      ]
     },
     {
       "name": "Klaudiusz",
@@ -102,7 +108,9 @@
       "gender": "M",
       "born": 1990,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "IT"
+      ]
     },
     {
       "name": "Oskar",
@@ -120,7 +128,9 @@
       "gender": "M",
       "born": 1990,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "education"
+      ]
     },
     {
       "name": "Sławomir",
@@ -128,7 +138,9 @@
       "gender": "M",
       "born": 1992,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "IT"
+      ]
     },
     {
       "name": "Stanisław",
@@ -136,7 +148,9 @@
       "gender": "M",
       "born": 1993,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "IT"
+      ]
     },
     {
       "name": "Stefan",
@@ -144,7 +158,9 @@
       "gender": "M",
       "born": 1998,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "education"
+      ]
     },
     {
       "name": "Szymon",
@@ -172,7 +188,9 @@
       "gender": "M",
       "born": 1986,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "working with vehicles"
+      ]
     },
     {
       "name": "Wojciech",
@@ -200,7 +218,9 @@
       "gender": "M",
       "born": 1986,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "IT"
+      ]
     },
     {
       "name": "Kewin",
@@ -238,7 +258,9 @@
       "gender": "M",
       "born": 1986,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "transport"
+      ]
     },
     {
       "name": "Maksymilian",
@@ -246,7 +268,9 @@
       "gender": "M",
       "born": 1999,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "education"
+      ]
     },
     {
       "name": "Nikodem",
@@ -274,7 +298,9 @@
       "gender": "M",
       "born": 1986,
       "city": "Grudziądz",
-      "tags": []
+      "tags": [
+        "transport"
+      ]
     },
     {
       "name": "Władysław",

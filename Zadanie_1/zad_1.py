@@ -123,7 +123,7 @@ chat_response2 = client.chat.completions.create(
         max_tokens=800,
         messages=[
             {"role": "system", "content": f"Extract people information as JSON with this EXACT structure: {{\"apikey\": \"{api_key_ai_devs_4_api}\", \"task\": \"people\", \"answer\": [array]}}. Each person in answer array must have: name, surname, gender, born (year as integer), city (birthPlace value), tags (array). Extract birth year from birthDate. Assign tags ONLY from: transport"},
-            {"role": "user", "content": f"Extract all people information from: {raw_content}"}
+            {"role": "user", "content": f"Extract all people information from: {raw_content} with tag 'transport'"}
         ],
         response_format={"type": "json_object"}
     )
@@ -135,6 +135,11 @@ print(json.dumps(json_content2, indent=2, ensure_ascii=False))
 
 print(f"\nRaw response length: {len(raw_content2)} chars")
 print(f"Raw response:\n{raw_content2}\n")
+
+filtered_people_file = Path(__file__).parent / "filtred_people_next_task.json"
+with open(filtered_people_file, 'w', encoding='utf-8') as f:
+    json.dump(json_content2, f, indent=2, ensure_ascii=False)
+print(f"Saved filtered people to: {filtered_people_file}")
 
 
 print("\nSending POST request to https://hub.ag3nts.org/verify...")
