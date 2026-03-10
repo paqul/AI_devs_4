@@ -162,17 +162,13 @@ chat_response = client.chat.completions.create(
     model="gpt-4o-mini",
     max_tokens=2000,
     messages=[
-        {"role": "system", "content": f"You are analyzing location data. Task: Find which person was closest to which power plant. Return JSON format: {{'apikey': '{api_key_ai_devs_4_api}', 'task': 'findhim', 'answer': {{'name': '...', 'surname': '...', 'accessLevel': '...', 'powerPlant': '...'}}}}"},
-        {"role": "user", "content": f"""
-Here is all the data from the files:
-
-POWER PLANTS:
+        {"role": "system", "content": f"You are analyzing location data. Task: Find which person was closest to any power plant. Compare results for all persons and select nearest. Return JSON format: {{'apikey': '{api_key_ai_devs_4_api}', 'task': 'findhim', 'answer': {{'name': '...', 'surname': '...', 'accessLevel': '...', 'powerPlant': '...'}}}}"},
+        {"role": "user", "content": f"""Here is all the data from the files:
+POWER PLANTS (with code):
 {json.dumps(power_plants_data, indent=2, ensure_ascii=False)}
-
 PEOPLE DATA (with coordinates and access levels):
 {json.dumps(all_people_data, indent=2, ensure_ascii=False)}
-
-Analyze the coordinates and find which person was closest to which power plant.
+Analyze the coordinates and find which person was closest to which power plant. To final answer add Power plant code instead of name of power plant.
 """}
     ],
     response_format={"type": "json_object"}
@@ -188,4 +184,10 @@ with open(save_report_file, 'w', encoding='utf-8') as f:
 print(f"\n✓ Saved report to: {save_report_file}")       
 
 
-
+print("\nSending POST request to https://hub.ag3nts.org/verify...")
+try:
+    verify_response = requests.post("https://hub.ag3nts.org/verify", json=result)
+    print(f"Status Code: {verify_response.status_code}")
+    print(f"Response: {verify_response.text}")
+except Exception as e:
+    print(f"Error sending request: {e}")

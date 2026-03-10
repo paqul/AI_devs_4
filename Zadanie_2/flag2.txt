@@ -1,0 +1,8 @@
+✓ Saved report to: D:\Python_Projects\AI_devs_4\Zadanie_2\report.json
+
+Sending POST request to https://hub.ag3nts.org/verify...
+Status Code: 200
+Response: {
+    "code": 0,
+    "message": "{FLG:BUSTED}"
+}
