@@ -6,19 +6,24 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from openai import OpenAI
-import ollama
+import ollama # qwen3-vl:4b
 from api_key_openai import my_api_key
 from api_key_openai import api_key_ai_devs_4_api
 
 
-response = ollama.chat(model='llama3', messages=[
+response = ollama.chat(model='qwen3-vl:4b', messages=[
   {
     'role': 'user',
-    'content': 'Tell me what happend in the last task and what should I do next?',
+    'content': 'Do you remember about what we talked about in the previous tasks? If yes, please summarize it in 2-3 sentences.',
   },
 ])
 
 print(response['message']['content'])
+
+
+
+
+
 
 
 

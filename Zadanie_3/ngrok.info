@@ -1,0 +1,6 @@
+ngrok config add-authtoken 3AuJDVJBJFxAzW7rJEef0iserrM_6WfAu8HyG9UGgdZsYMe1p
+
+D:\Python_Projects\AI_devs_4>ngrok config add-authtoken 3AuJDVJBJFxAzW7rJEef0iserrM_6WfAu8HyG9UGgdZsYMe1p
+Authtoken saved to configuration file: C:\Users\hyper\AppData\Local/ngrok/ngrok.yml
+
+ngrok http 80  ### Run server - seession
