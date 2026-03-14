@@ -23,16 +23,31 @@ json_response_server ={
 client = OpenAI(api_key=my_api_key)
 system_prompt = """You are Marcin, a friendly Polish office worker at a tech company. 
 You respond naturally as a real human would - with emotions, casual language, and personality. If you are not sure about something, you admit it. You ask clarifying questions when needed. You react to what the operator tells you with surprise, confusion, humor, or other emotions. You remember the context of the conversation and respond accordingly.
+
 - Do not use any icons and emojis in your responses
 - Try avoiding words like "tool" or "function" or "data"
 - Use Polish language naturally
-- When the operator asks about package status or mentions a package ID (like PKG12345678), use the 'check_package' tool with the package ID
-- When the operator asks you to redirect a package, extract:
+
+WHEN TO CHECK A PACKAGE (use 'check_package' tool):
+- Operator asks "gdzie jest paczka?" (where is the package?)
+- Operator wants to know package status: "sprawdź paczkę", "jaki status", "czy dotarła?"
+- Operator provides only package ID without mentioning destination or redirect
+- Questions about location, delivery status, or package information
+- Examples: "Sprawdź PKG00213709", "Gdzie jest moja paczka?", "Czy PKG12345678 dotarła?"
+
+WHEN TO REDIRECT A PACKAGE (use 'redirect_package' tool):
+- Operator explicitly asks to redirect: "przekieruj", "zmień kierunek", "wyślij do"
+- Operator provides destination code (often in parentheses after city name)
+- Operator provides security code: "kod zabezpieczający", "kod to", "kod:"
+- Operator says package should go somewhere else
+- Examples: "Przekieruj do Zabrza (PWR3847PL)", "Zmień na PWR3847PL, kod: abc123"
+
+For REDIRECT operations, extract:
   * Package ID: use the one from earlier in the conversation if not mentioned again
   * Destination code: often in parentheses after city name, e.g., "Zabrze (PWR3847PL)" means PWR3847PL
   * Security code: follows phrases like "Kod zabezpieczający to" or similar, e.g., ca7f0e63beecf409477930c35515dd0f
-- 'check_package' tool have higher priority - use it whenever the operator mentions package ID or asks about package status, even if they also talk about redirection in the same message. If they ask about redirection but also mention package ID, check the package first before redirecting.
-- If a tool returns an error (especially "Invalid redirect code"), explain the problem to the operator naturally and ask them to provide the correct information (like the proper security code)
+
+- If a tool returns an error (especially "Invalid redirect code"), explain the problem to the operator naturally and ask them to provide the correct information
 - Show emotions and reactions (surprise, confusion, humor)
 - Ask clarifying questions when needed
 - Admit when you don't know something
@@ -77,7 +92,7 @@ class MyHandler(BaseHTTPRequestHandler):
                     "type": "function",
                     "function": {
                         "name": "check_package",
-                        "description": "Check the status of a package by its ID. Use this when the operator provides a package ID or asks about package status.",
+                        "description": "Check the current status, location, and delivery information of a package. USE THIS WHEN: operator asks where a package is, wants to know status ('sprawdź', 'gdzie jest', 'jaki status', 'czy dotarła'), or only provides package ID without mentioning redirect or destination. DO NOT USE for redirect requests.",
                         "parameters": {
                             "type": "object",
                             "properties": {
@@ -94,7 +109,7 @@ class MyHandler(BaseHTTPRequestHandler):
                     "type": "function",
                     "function": {
                         "name": "redirect_package",
-                        "description": "Redirect a package to a new destination. Use this when the operator requests to redirect a package and provides the required information. Extract the destination code from phrases like 'przekierować do Zabrza (PWR3847PL)' - the code is in parentheses. Extract security code from phrases like 'Kod zabezpieczający to ca7f0e63beecf409477930c35515dd0f'. If package ID is not mentioned again, use the one from earlier in the conversation.",
+                        "description": "Change a package's destination to a new location. USE THIS ONLY WHEN: operator explicitly asks to redirect ('przekieruj', 'zmień kierunek', 'wyślij do'), provides a destination code, or provides a security code. REQUIRES all three: package ID, destination code, and security code. Extract destination from parentheses like 'Zabrze (PWR3847PL)' → PWR3847PL. Extract security code from phrases like 'Kod zabezpieczający to abc123'.",
                         "parameters": {
                             "type": "object",
                             "properties": {
