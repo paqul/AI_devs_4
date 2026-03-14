@@ -17,6 +17,38 @@ from openai import OpenAI
 from tools_logistics import get_documents_from_files, fill_declaration, save_declaration_to_file
 from call_tool_and_responses import call_tool_and_get_response
 
+# Image models do not support tool calls, so we will use GPT-4o-mini for this task
+
+import base64
+
+def encode_image(image_path):
+    with open(image_path, "rb") as image_file:
+        return base64.b64encode(image_file.read()).decode('utf-8')
+
+# Construct absolute path to the image
+image_file_path = Path(__file__).parent / "images" / "trasy-wylaczone.png"
+base64_image = encode_image(image_file_path)
+client_img = OpenAI(api_key=my_api_key)
+response = client_img.chat.completions.create(
+    model="gpt-4o",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "Get the name of road between Gdańsk and Żarnowiec from this image:"},
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": f"data:image/jpeg;base64,{base64_image}"
+                    }
+                }
+            ]
+        }
+    ]
+)
+print(response.choices[0].message.content)
+
+
 # Define tools for OpenAI
 tools = [
     {
@@ -149,25 +181,6 @@ clear_declaration = actual_message_2
 file_path = Path(__file__).parent / "documents" / f"declaration-{session}.md"
 with open(file_path, 'r', encoding='utf-8') as f:
     full_text = f.read()
-
-
-# FORTH REQUEST
-# messages = [
-#     {"role": "system", "content": f"You have to finish filling declaration-{session}.md."},
-#     {"role": "user", "content": f"""Get content of information {actual_message}from all documents and fill the railway logistics declaration with the pre-defined shipping data for nuclear fuel cassettes from Gdańsk to Żarnowiec. Returns a complete declaration with sender ID (450202122), origin (Gdańsk), destination (Żarnowiec), weight (2800 kg), budget (0 PP - free shipping), and contents (kasety z paliwem do reaktora). Save in file with name declaration-{session}.md in the 'documents' folder. Do not change format in any document."""}
-# ]
-# chat_response_fourth = client.chat.completions.create(
-#     model="gpt-4o-mini",
-#     max_tokens=2000,
-#     messages=messages,
-#     tools=tools,
-#     tool_choice="auto",
-#     # response_format={"type": "md_object"}
-# )
-
-# response_message_fourth = chat_response_fourth.choices[0].message
-# actual_message_4 = call_tool_and_get_response(response_message_fourth, messages)
-# clear_declaration = actual_message_4
 
 
 person_data_json = {
