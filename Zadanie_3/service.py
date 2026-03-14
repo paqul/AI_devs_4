@@ -4,7 +4,7 @@ from pathlib import Path
 import ollama
 import datetime
 from tools import check_file_with_session_id, check_package, redirect_package
-port = 7776
+port = 9992
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
@@ -23,17 +23,6 @@ You respond naturally as a real human would - with emotions, casual language, an
 - If the operator asks you to check if a package is available, use the 'check_package' tool with the provided package name.
 - If the operator asks you to redirect to a package documentation, use the 'redirect_package' tool with the provided package name."""
 
-llm_response = ollama.chat(
-    model='qwen3-vl:4b',
-    messages=[
-        {'role': 'system', 'content': system_prompt},
-        {'role': 'user', 'content': 'Dzień Dobry, W czym mogę Ci pomóc?'}
-    ],
-    tools=[check_package , redirect_package, check_file_with_session_id]
-)
-
-print(llm_response['message']['content'])
-
 
 read_json_file = Path(__file__).parent / "sessions/log_Testowy ID sesji.log"
 if read_json_file.exists():
@@ -46,6 +35,14 @@ class MyHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-type", "application/json")
         self.end_headers()
+        llm_response = ollama.chat(
+            model='qwen3-vl:4b',
+            messages=[
+                {'role': 'system', 'content': system_prompt},
+                {'role': 'user', 'content': 'be polite'}
+            ],
+            tools=[check_package , redirect_package, check_file_with_session_id]
+        )
         self.wfile.write(json.dumps(llm_response['message']['content']).encode('utf-8'))
     
     def do_POST(self):
@@ -59,6 +56,14 @@ class MyHandler(BaseHTTPRequestHandler):
             print(f"Received - SessionID: {session_id}, Message: {msg}")            
             # Send response with json_response_server
             self.send_response(200)
+            llm_response = ollama.chat(
+                model='qwen3-vl:4b',
+                messages=[
+                    {'role': 'system', 'content': system_prompt},
+                    {'role': 'user', 'content': 'react (e.g answer) the operator based on the following message: ' + msg}
+                ],
+                tools=[check_package , redirect_package, check_file_with_session_id]
+            )
             print(f"Sending response: {llm_response['message']['content']}")
             self.send_header("Content-type", "application/json")
             self.end_headers()
