@@ -1,10 +1,15 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import sys
 from pathlib import Path
 import ollama
 import datetime
 from tools import check_file_with_session_id, check_package, redirect_package
-port = 9992
+
+# Konfiguracja kodowania dla polskich znaków
+sys.stdout.reconfigure(encoding='utf-8')
+
+port = 5252
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
@@ -53,7 +58,7 @@ class MyHandler(BaseHTTPRequestHandler):
             json_data = json.loads(post_data.decode('utf-8'))
             session_id = json_data.get("sessionID", "")
             msg = json_data.get("msg", "")
-            print(f"Received - SessionID: {session_id}, Message: {msg}")            
+            print(f"Received - SessionID: {session_id.encode('utf-8').decode('utf-8')}, Message: {msg.encode('utf-8').decode('utf-8')}")            
             # Send response with json_response_server
             self.send_response(200)
             llm_response = ollama.chat(
@@ -105,3 +110,6 @@ def run(server_class=HTTPServer, handler_class=MyHandler, port=port):
 
 if __name__ == "__main__":
     run()
+
+# server name: https://hypersuggestible-postnodal-jeffrey.ngrok-free.dev
+# ngrok http 9993 e.g.
