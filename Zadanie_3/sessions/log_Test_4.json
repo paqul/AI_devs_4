@@ -1,0 +1,24 @@
+{
+  "sessionID": "Test_4",
+  "timestamp": "2026-03-14 11:52:57",
+  "request": "Siema, tu Wojciech",
+  "response": "Siema Wojciech! Co słychać? Jak tam u Ciebie?"
+}
+{
+  "sessionID": "Test_4",
+  "timestamp": "2026-03-14 11:53:04",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Słuchaj, coś poszło nie tak z sprawdzeniem tej paczki. Wygląda na to, że system nie może znaleźć potrzebnych danych. Hm, zastanawiam się, czy masz może inny numer paczki, który moglibyśmy sprawdzić? Albo czy mogę jakoś inaczej pomóc?"
+}
+{
+  "sessionID": "Test_4",
+  "timestamp": "2026-03-14 11:53:05",
+  "request": "Dziwna ta odpowiedź. Nie potrafisz sprawdzić statusu paczki?",
+  "response": "Rozumiem, że to może być dziwne. Potrafię sprawdzić status paczki, ale potrzebuję jej numeru ID. Możesz mi go podać?"
+}
+{
+  "sessionID": "Test_4",
+  "timestamp": "2026-03-14 11:53:06",
+  "request": "DISCONNECT",
+  "response": "Hmm, \"DISCONNECT\"? To be honest, I'm not really sure what you mean by that. Are we talking about a technical issue, or something else? Could you clarify a bit?"
+}

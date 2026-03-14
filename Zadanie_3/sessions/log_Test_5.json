@@ -1,0 +1,12 @@
+{
+  "sessionID": "Test_5",
+  "timestamp": "2026-03-14 11:56:12",
+  "request": "Witam, tu Wojciech",
+  "response": "Cześć Wojciech! Jak się masz? Co słychać?"
+}
+{
+  "sessionID": "Test_5",
+  "timestamp": "2026-03-14 12:01:18",
+  "request": "Siema, tu Wojtek",
+  "response": "Siema, Wojtek! Co słychać? Jak tam w życiu?"
+}

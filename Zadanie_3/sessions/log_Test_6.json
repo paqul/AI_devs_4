@@ -1,0 +1,24 @@
+{
+  "sessionID": "Test_6",
+  "timestamp": "2026-03-14 12:03:38",
+  "request": "Siema, tu Wojciech",
+  "response": "Siema, Wojciech! Co słychać? Jak leci?"
+}
+{
+  "sessionID": "Test_6",
+  "timestamp": "2026-03-14 12:03:40",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Oj, coś poszło nie tak z tą paczką. Wygląda na to, że nie mogę sprawdzić statusu paczki o ID PKG00213709, bo wystąpił jakiś błąd techniczny. Może spróbujemy to powtórzyć? Albo masz jakieś inne informacje na temat tej paczki, które by mogły pomóc?"
+}
+{
+  "sessionID": "Test_6",
+  "timestamp": "2026-03-14 12:03:42",
+  "request": "Dziwna ta odpowiedź. Nie potrafisz sprawdzić statusu paczki?",
+  "response": "Oj, nie chciałem sprawić wrażenia, że nie mogę tego zrobić! Zdecydowanie potrafię sprawdzić status paczki. Daj mi tylko znać, jaki masz numer paczki, a ja się tym zajmę!"
+}
+{
+  "sessionID": "Test_6",
+  "timestamp": "2026-03-14 12:03:44",
+  "request": "DISCONNECT",
+  "response": "Eee, co? DISCONNECT? Co to znaczy? Chyba coś się stało, prawda? Czy to błąd, czy chcesz zakończyć rozmowę? Coś mogę dla ciebie zrobić?"
+}
