@@ -26,5 +26,36 @@ def get_documents_from_files(folder_path="documents"):
 
 
 def fill_declaration():
+    """Fill the railway logistics declaration with required data
     
-    pass
+    Returns:
+        dict: Complete declaration with all required fields
+    """
+    declaration = {
+        "sender_id": "450202122",
+        "origin": "Gdańsk",
+        "destination": "Żarnowiec",
+        "weight_kg": 2800,
+        "budget_pp": 0,
+        "contents": "kasety z paliwem do reaktora"
+    }
+    return declaration
+
+def save_declaration_to_file(declaration, session_id):
+    """Save the declaration to a markdown file in the documents folder
+    
+    Args:
+        declaration: The declaration data to save
+        session_id: The session ID to use in the file name
+    """
+    file_name = f"declaration-{session_id}.md"
+    file_path = Path(__file__).parent / "documents" / file_name
+    with open(file_path, 'w', encoding='utf-8') as f:
+        f.write(f"# Railway Logistics Declaration\n\n")
+        f.write(f"- **Sender ID**: {declaration['sender_id']}\n")
+        f.write(f"- **Origin**: {declaration['origin']}\n")
+        f.write(f"- **Destination**: {declaration['destination']}\n")
+        f.write(f"- **Weight (kg)**: {declaration['weight_kg']}\n")
+        f.write(f"- **Budget (PP)**: {declaration['budget_pp']}\n")
+        f.write(f"- **Contents**: {declaration['contents']}\n")
+    print(f"Declaration saved to {file_path}")
