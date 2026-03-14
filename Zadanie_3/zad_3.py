@@ -20,7 +20,7 @@ from api_key_openai import api_key_ai_devs_4_api
 # print("Server started in background on port 7776")
 
 # Server setup
-# server_url = "http://localhost:5252"
+server_url = "http://localhost:4445"
 # test_request_data = {
 #   "sessionID": "Testowy ID sesji",
 #   "msg": "podaj mi 20 różnych nazw kolorów w języku polskim"
@@ -30,7 +30,7 @@ from api_key_openai import api_key_ai_devs_4_api
 # try:
 #     test_request_data = {
 #         "sessionID": "Testowy ID sesji",
-#         "msg": "Czy u Ciebie wszystko wporządku? Jak się dzisiaj czujesz?"
+#         "msg": "tak super! na początek tyle wystarczy!"
 #     }
 #     verify_response = requests.post(server_url, json=test_request_data)
 #     print(f"Status Code: {verify_response.status_code}")
@@ -39,6 +39,7 @@ from api_key_openai import api_key_ai_devs_4_api
 # except Exception as e:
 #     print(f"Error sending request: {e}")
 
+
 server_url = "https://hypersuggestible-postnodal-jeffrey.ngrok-free.dev"
 
 person_data_json = {
@@ -46,11 +47,9 @@ person_data_json = {
   "task": "proxy",
   "answer": {
     "url": server_url,
-    "sessionID": "Testowy ID dla tej sesji"
+    "sessionID": "Test_2",
   }
 }
-
-
 
 
 print("\nSending POST request to https://hub.ag3nts.org/verify...")

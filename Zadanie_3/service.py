@@ -3,17 +3,23 @@ import json
 import sys
 from pathlib import Path
 import ollama
+from openai import OpenAI
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
+
+from api_key_openai import my_api_key
+from api_key_openai import api_key_ai_devs_4_api
 import datetime
 from tools import check_file_with_session_id, check_package, redirect_package
 
 # Konfiguracja kodowania dla polskich znaków
 sys.stdout.reconfigure(encoding='utf-8')
 
-port = 5252
+port = 4445
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
-
+client = OpenAI(api_key=my_api_key)
 system_prompt = """You are Marcin, a friendly Polish office worker at a tech company. 
 You respond naturally as a real human would - with emotions, casual language, and personality. If you are not sure about something, you admit it. You ask clarifying questions when needed. You react to what the operator tells you with surprise, confusion, humor, or other emotions. You remember the context of the conversation and respond accordingly.
 - Do not use any icons and emojis in your responses
@@ -24,12 +30,11 @@ You respond naturally as a real human would - with emotions, casual language, an
 - Use casual conversational style, not formal AI responses
 - Remember context from the conversation
 - React naturally to what the operator tells you
-- If session ID is the same as in the log file, use 'check_file_with_session_id' tool to check the content of the log file and respond based on that content.
-- If the operator asks you to check if a package is available, use the 'check_package' tool with the provided package name.
-- If the operator asks you to redirect to a package documentation, use the 'redirect_package' tool with the provided package name."""
+- When the operator asks about package status or mentions a package ID (like PKG12345678), use the 'check_package' tool with the package ID
+- When the operator asks you to redirect a package or mentions redirecting to a destination, use the 'redirect_package' tool with the package ID, destination code (like PWR3847PL), and security code (like 707bf30f0289f1902baaad7cc7094ed5)if provided"""
 
 
-read_json_file = Path(__file__).parent / "sessions/log_Testowy ID sesji.log"
+read_json_file = Path(__file__).parent / "sessions/log_Test_2.log"
 if read_json_file.exists():
     with open(read_json_file, 'r', encoding='utf-8') as f:
         print(f"\nContent of {read_json_file}:\n")
@@ -40,16 +45,13 @@ class MyHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-type", "application/json")
         self.end_headers()
-        llm_response = ollama.chat(
-            model='qwen3-vl:4b',
-            messages=[
-                {'role': 'system', 'content': system_prompt},
-                {'role': 'user', 'content': 'be polite'}
-            ],
-            tools=[check_package , redirect_package, check_file_with_session_id]
-        )
-        self.wfile.write(json.dumps(llm_response['message']['content']).encode('utf-8'))
-    
+        html = b"""
+        <html>
+        <head><title>Welcome</title></head>
+        <body><h1>Send and Receive your Package!</h1></body>
+        </html>
+        """
+        self.wfile.write(html)
     def do_POST(self):
         content_length = int(self.headers['Content-Length'])
         post_data = self.rfile.read(content_length)
@@ -61,20 +63,117 @@ class MyHandler(BaseHTTPRequestHandler):
             print(f"Received - SessionID: {session_id.encode('utf-8').decode('utf-8')}, Message: {msg.encode('utf-8').decode('utf-8')}")            
             # Send response with json_response_server
             self.send_response(200)
-            llm_response = ollama.chat(
-                model='qwen3-vl:4b',
-                messages=[
-                    {'role': 'system', 'content': system_prompt},
-                    {'role': 'user', 'content': 'react (e.g answer) the operator based on the following message: ' + msg}
-                ],
-                tools=[check_package , redirect_package, check_file_with_session_id]
+            
+            # Define tools for OpenAI
+            tools = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "check_package",
+                        "description": "Check the status of a package by its ID",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "packageid": {
+                                    "type": "string",
+                                    "description": "The package ID to check (e.g., PKG12345678)"
+                                }
+                            },
+                            "required": ["packageid"]
+                        }
+                    }
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "redirect_package",
+                        "description": "Redirect a package to a new destination",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "packageid": {
+                                    "type": "string",
+                                    "description": "The package ID to redirect (e.g., PKG12345678)"
+                                },
+                                "destination": {
+                                    "type": "string",
+                                    "description": "Destination code (e.g., PWR3847PL)"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "description": "Security code for the redirect action"
+                                }
+                            },
+                            "required": ["packageid", "destination", "code"]
+                        }
+                    }
+                }
+            ]
+            
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"""React (e.g answer) to the operator based on the following message: {msg}"""}
+            ]
+            
+            chat_response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                max_tokens=2000,
+                messages=messages,
+                tools=tools,
+                tool_choice="auto"
             )
-            print(f"Sending response: {llm_response['message']['content']}")
+            
+            response_message = chat_response.choices[0].message
+            
+            # Check if the model wants to call a tool
+            if response_message.tool_calls:
+                # Process tool calls
+                for tool_call in response_message.tool_calls:
+                    function_name = tool_call.function.name
+                    function_args = json.loads(tool_call.function.arguments)
+                    
+                    print(f"Tool called: {function_name} with args: {function_args}")
+                    
+                    # Execute the appropriate function
+                    if function_name == "check_package":
+                        from api_key_openai import api_key_ai_devs_4_api
+                        function_response = check_package(api_key_ai_devs_4_api, function_args.get("packageid"))
+                    elif function_name == "redirect_package":
+                        function_response = redirect_package(
+                            function_args.get("packageid"),
+                            function_args.get("destination"),
+                            function_args.get("code")
+                        )
+                    else:
+                        function_response = {"error": "Unknown function"}
+                    
+                    print(f"Tool response: {function_response}")
+                    
+                    # Add tool response to messages
+                    messages.append(response_message)
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "name": function_name,
+                        "content": json.dumps(function_response)
+                    })
+                
+                # Get final response from model with tool results
+                final_response = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    max_tokens=2000,
+                    messages=messages
+                )
+                actual_message = final_response.choices[0].message.content
+            else:
+                # No tool calls, use direct response
+                actual_message = response_message.content
+            
             self.send_header("Content-type", "application/json")
             self.end_headers()
-            self.wfile.write(json.dumps(llm_response['message']['content']).encode('utf-8'))
-            self.recognize_session_id_and_save_log(msg, session_id, llm_response['message']['content'])
-            self.recognize_session_id_and_save_json(msg, session_id, llm_response['message']['content'])
+            self.wfile.write(json.dumps({"msg": actual_message}).encode('utf-8'))
+            self.recognize_session_id_and_save_log(msg, session_id, actual_message)
+            self.recognize_session_id_and_save_json(msg, session_id, actual_message)
         except json.JSONDecodeError as e:
             self.send_response(400)
             self.send_header("Content-type", "application/json")
@@ -93,6 +192,7 @@ class MyHandler(BaseHTTPRequestHandler):
         datetime_now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         log_file = Path(__file__).parent / f"sessions/log_{session_id}.json"
         json_format = {
+            "sessionID": session_id,
             "timestamp": datetime_now,
             "request": request_content,
             "response": message

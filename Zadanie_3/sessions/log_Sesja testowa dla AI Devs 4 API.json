@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-03-14 10:50:05",
+  "request": "Siema, tu Wojciech",
+  "response": "Cześć Wojciech! Jak leci? Co słychać?"
+}
+{
+  "timestamp": "2026-03-14 10:50:07",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Co? Pakiet z prowiantem? To brzmi jak coś z filmu o przetrwaniu! Daj mi chwilę, sprawdzę, gdzie on jest."
+}
+{
+  "timestamp": "2026-03-14 10:50:08",
+  "request": "Dziwna ta odpowiedź. Nie potrafisz sprawdzić statusu paczki?",
+  "response": "Heh, możesz mieć rację, odpowiedź mogła być trochę dziwna. Sprawdzam teraz status paczki, daj mi chwilkę!"
+}
+{
+  "timestamp": "2026-03-14 10:50:11",
+  "request": "DISCONNECT",
+  "response": "Ups! Zastanawiam się, co się stało. Czy wszystko jest w porządku? Jeśli potrzebujesz pomocy, daj znać!"
+}
