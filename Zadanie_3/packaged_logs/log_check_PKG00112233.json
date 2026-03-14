@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-03-14 14:14:14",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "action": "check",
+    "packageid": "PKG00112233"
+  },
+  "response": {
+    "ok": true,
+    "packageid": "PKG00112233",
+    "status": "unknown",
+    "message": "No tracking data available for this package."
+  }
+}

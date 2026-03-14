@@ -26,25 +26,42 @@ def get_package_id_from_session(session_id):
         package_ids = []
         with open(session_log_file, 'r', encoding='utf-8') as f:
             content = f.read().strip()
-            # Handle multiple JSON objects in file (one per line)
-            for line in content.split('\n'):
-                if line.strip():
-                    try:
-                        entry = json.loads(line)
-                        # Search for package IDs in both request and response
-                        request_text = entry.get('request', '')
-                        response_text = entry.get('response', '')
-                        
-                        # Find all package IDs matching pattern PKG followed by digits
-                        found_ids = re.findall(r'PKG\d+', request_text + ' ' + response_text)
+            
+            # Split content by '}\n{' to separate JSON objects, then restore braces
+            json_objects = content.split('}\n{')
+            
+            for i, obj_str in enumerate(json_objects):
+                # Restore the braces that were removed during split
+                if i > 0:
+                    obj_str = '{' + obj_str
+                if i < len(json_objects) - 1:
+                    obj_str = obj_str + '}'
+                
+                try:
+                    entry = json.loads(obj_str)
+                    
+                    # Get request and response text from the JSON entry
+                    request_text = str(entry.get('request', ''))
+                    response_text = str(entry.get('response', ''))
+                    
+                    # Combine both texts and search for package IDs
+                    combined_text = request_text + ' ' + response_text
+                    
+                    # Find all package IDs matching pattern: PKG followed by exactly 8 digits
+                    found_ids = re.findall(r'PKG\d{8}', combined_text)
+                    
+                    if found_ids:
+                        print(f"Found package IDs: {found_ids}")
                         package_ids.extend(found_ids)
-                    except json.JSONDecodeError:
-                        continue
+                        
+                except json.JSONDecodeError as e:
+                    print(f"Failed to parse JSON object: {e}")
+                    continue
         
         if package_ids:
             # Return the most recent (last) package ID found
             most_recent = package_ids[-1]
-            print(f"Found package ID from session: {most_recent}")
+            print(f"Found most recent package ID from session {session_id}: {most_recent}")
             return most_recent
         else:
             print(f"No package ID found in session {session_id}")

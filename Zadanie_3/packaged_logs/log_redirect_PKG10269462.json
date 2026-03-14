@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-03-14 14:37:45",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "action": "redirect",
+    "packageid": "PKG10269462",
+    "destination": "PWR3847PL",
+    "code": "4c38a839698f641e38c301b17731a173"
+  },
+  "response": {
+    "ok": true,
+    "packageid": "PKG10269462",
+    "destination": "PWR3847PL",
+    "status": "redirect_scheduled",
+    "message": "Redirect accepted.",
+    "confirmation": "3d340cb16c9393194bbff9a72397c085"
+  }
+}

@@ -46,11 +46,11 @@ WHEN TO REDIRECT A PACKAGE (use 'redirect_package' tool):
 - Examples: "Przekieruj do Zabrza (PWR3847PL)", "Zmień na PWR3847PL, kod: abc123"
 
 For REDIRECT operations, extract:
-  * Package ID: use the one from earlier in the conversation if not mentioned again
+  * Package ID: MUST be in format PKG followed by 8 digits (e.g., PKG10412910). NEVER use words like "rdzenie", "prowiant", or other package content descriptions. Always use the actual PKG number from earlier messages if not mentioned again.
   * Destination code: often in parentheses after city name, e.g., "Zabrze (PWR3847PL)" means PWR3847PL
   * Security code: follows phrases like "Kod zabezpieczający to" or similar, e.g., ca7f0e63beecf409477930c35515dd0f
 
-- If packaed is not found in the reqest, but operator is asking for redirect, assume they want to redirect the package they mentioned earlier in the conversation. Use that package ID for the redirect.
+- If package ID is not found in the request but operator is asking for redirect, assume they want to redirect the package they mentioned earlier in the conversation. Use that package ID for the redirect.
 - If a tool returns an error (especially "Invalid redirect code"), explain the problem to the operator naturally and ask them to provide the correct information
 - Show emotions and reactions (surprise, confusion, humor)
 - Ask clarifying questions when needed
@@ -58,6 +58,7 @@ For REDIRECT operations, extract:
 - Use casual conversational style, not formal AI responses
 - Remember context from the conversation
 - React naturally to what the operator tells you
+- If operator will be unstatisfied with the response, run previous request again and try to get a different response from the model, until the operator will be satisfied with the answer. Always try to satisfy the operator's needs and requests as best as you can.
 """
 
 read_json_file = Path(__file__).parent / "sessions/log_Test_2.log"
@@ -119,7 +120,7 @@ class MyHandler(BaseHTTPRequestHandler):
                             "properties": {
                                 "packageid": {
                                     "type": "string",
-                                    "description": "The package ID to redirect. Use the package ID from one earlier message in the conversation. Must be number inside of ID package"
+                                    "description": "The package ID to redirect. MUST be in format PKG followed by 8 digits (e.g., PKG12345678). NEVER use package content descriptions like 'rdzenie', 'prowiant', 'cores' as the package ID. Always use the actual PKG number from earlier messages in the conversation if not mentioned again."
                                 },
                                 "destination": {
                                     "type": "string",
