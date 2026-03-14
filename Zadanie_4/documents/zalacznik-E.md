@@ -10,7 +10,7 @@ NADAWCA: [identyfikator płatnika]
 PUNKT DOCELOWY: [miasto docelowe]
 TRASA: [kod trasy]
 ------------------------------------------------------
-KATEGORIA PRZESYŁKI: A/B/C/D/E
+KATEGORIA PRZESYŁKI: X
 ------------------------------------------------------
 OPIS ZAWARTOŚCI (max 200 znaków): [...]
 ------------------------------------------------------

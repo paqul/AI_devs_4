@@ -40,7 +40,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "fill_declaration",
-            "description": "Fill the railway logistics declaration with the pre-defined shipping data for nuclear fuel cassettes from Gdańsk to Żarnowiec. Returns a complete declaration with sender ID (450202122), origin (Gdańsk), destination (Żarnowiec), weight (2800 kg), budget (0 PP - free shipping), and contents (kasety z paliwem do reaktora).",
+            "description": "Fill the railway logistics declaration with the pre-defined shipping data for nuclear fuel cassettes from Gdańsk to Żarnowiec. Returns a complete declaration with sender ID (450202122), origin (Gdańsk), destination (Żarnowiec), weight (2800 kg), budget (0 PP - free shipping), and contents (kasety z paliwem do reaktora). If all required data is already provided in the declaration, get information from the rest of the documents if something is missing. Do not change format in any document.",
             "parameters": {
                 "type": "object",
                 "properties": {},
@@ -149,6 +149,25 @@ clear_declaration = actual_message_2
 file_path = Path(__file__).parent / "documents" / f"declaration-{session}.md"
 with open(file_path, 'r', encoding='utf-8') as f:
     full_text = f.read()
+
+
+# FORTH REQUEST
+# messages = [
+#     {"role": "system", "content": f"You have to finish filling declaration-{session}.md."},
+#     {"role": "user", "content": f"""Get content of information {actual_message}from all documents and fill the railway logistics declaration with the pre-defined shipping data for nuclear fuel cassettes from Gdańsk to Żarnowiec. Returns a complete declaration with sender ID (450202122), origin (Gdańsk), destination (Żarnowiec), weight (2800 kg), budget (0 PP - free shipping), and contents (kasety z paliwem do reaktora). Save in file with name declaration-{session}.md in the 'documents' folder. Do not change format in any document."""}
+# ]
+# chat_response_fourth = client.chat.completions.create(
+#     model="gpt-4o-mini",
+#     max_tokens=2000,
+#     messages=messages,
+#     tools=tools,
+#     tool_choice="auto",
+#     # response_format={"type": "md_object"}
+# )
+
+# response_message_fourth = chat_response_fourth.choices[0].message
+# actual_message_4 = call_tool_and_get_response(response_message_fourth, messages)
+# clear_declaration = actual_message_4
 
 
 person_data_json = {
