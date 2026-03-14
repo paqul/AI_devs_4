@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-03-14 13:12:06",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "action": "check",
+    "packageid": "PKG10280080"
+  },
+  "response": {
+    "ok": true,
+    "packageid": "PKG10280080",
+    "status": "in_transit",
+    "message": "Package is on the way to the destination — location: Gdańsk."
+  }
+}

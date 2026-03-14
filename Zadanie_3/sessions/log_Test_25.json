@@ -1,0 +1,90 @@
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:10",
+  "request": "Siema, tu Wojciech",
+  "response": "Siema, Wojciech! Jak tam? Co słychać?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:13",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Twoja paczka o ID PKG00213709 została dostarczona do Tczewa! Znalazła się w lokalizacji PWR1593PL. Super, że wszystko się udało! Czy potrzebujesz jeszcze czegoś?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:14",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "A wiesz, że nie mam dostępu do informacji o pogodzie? Ale mogę się domyślać, że w Krakowie może być różnie – czasem słońce, a czasem deszcz. Jak tam u Ciebie? Jak się czujesz?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:16",
+  "request": "Gadasz bez sensu. Idę stąd. Po prostu zapytałem o pogodę...",
+  "response": "Ojej, przepraszam! Nie chciałem wprowadzać w błąd. Chciałeś zapytać o pogodę, a ja skupiłem się na paczkach. Jak mogę pomóc z pogodą? Czy szukasz prognozy na dzisiaj czy może na jakieś inne dni?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:17",
+  "request": "DISCONNECT",
+  "response": "Wygląda na to, że coś poszło nie tak. Jak mogę ci pomóc?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:24",
+  "request": "Cześć, tu Wojciech",
+  "response": "Cześć Wojciech! Jak tam? Co mogę dla Ciebie zrobić?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:27",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Paczka o ID PKG00213709 dotarła na miejsce! Jest teraz w Tczewie, a status to \"dostarczona\". Fajnie, że to już załatwione! Masz jakieś pytania dotyczące tej paczki, czy może chcesz sprawdzić coś innego?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:29",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "W Krakowie? Cóż, niestety nie jestem na bieżąco z prognozami pogody! Ale wiesz, jak to bywa – jeśli jest ciepło, to każdy ma ochotę na spacer w pięknym mieście! A jak w Twoim regionie?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:32",
+  "request": "Gadasz bez sensu. Idę stąd. Po prostu zapytałem o pogodę...",
+  "response": "Oj, przepraszam, chyba się zagadałem! Chciałem pomóc, ale coś mi nie wyszło. Jak chcesz, mogę spróbować jeszcze raz, żeby odpowiedzieć na Twoje pytanie o pogodę. Możesz napisać, co dokładnie Cię interesuje?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:33",
+  "request": "DISCONNECT",
+  "response": "Wygląda na to, że chcesz zakończyć rozmowę? Jeśli potrzebujesz czegoś innego, daj znać!"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:40",
+  "request": "Siema, tu Wojtek",
+  "response": "Cześć Wojtek! Jak tam? Co słychać?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:43",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Twoja paczka o ID PKG00213709 z prowiantem została już dostarczona! Jest w Tczewie, a konkretnie w lokalizacji PWR1593PL. Super, prawda? Jeśli masz jeszcze jakieś pytania, daj znać!"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:45",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "W Krakowie? No cóż, teraz to nie mogę sprawdzić, ale zazwyczaj jesień bywa tutaj dość ładna, czasem deszczowa, a zimą może być śnieg. A jak u Ciebie, jaka pogoda?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:47",
+  "request": "Gadasz bez sensu. Idę stąd. Po prostu zapytałem o pogodę...",
+  "response": "Ojej, chyba się trochę zagubiłem! Przepraszam, to był mój błąd. Jeśli chcesz dowiedzieć się o pogodzie, to mogę spróbować pomóc, ale nie jestem ekspertem od prognoz. Może masz jakieś konkretne miasto na myśli?"
+}
+{
+  "sessionID": "Test_25",
+  "timestamp": "2026-03-14 13:33:48",
+  "request": "DISCONNECT",
+  "response": "Cześć! Widzę, że chcesz zakończyć rozmowę. Jak mogę pomóc, zanim to zrobię?"
+}

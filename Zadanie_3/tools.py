@@ -2,20 +2,57 @@ import requests
 import json
 import sys
 import datetime
+import re
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 from api_key_openai import api_key_ai_devs_4_api
 
-def check_file_with_session_id(file_path, session_id):
-    if file_path.exists():
-        with open(file_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-            if session_id in content:
-                return f"Session ID '{session_id}' and {content}."
-            else:
-                return f"Session ID '{session_id}' not found in {file_path.name}."
-    else:
-        return f"File {file_path.name} does not exist."
+def get_package_id_from_session(session_id):
+    """Extract the most recent package ID from session history
+    
+    Args:
+        session_id: The session ID to look up
+    
+    Returns:
+        Package ID string (e.g., 'PKG12345678') or None if not found
+    """
+    session_log_file = Path(__file__).parent / f"sessions/log_{session_id}.json"
+    
+    if not session_log_file.exists():
+        print(f"Session log file not found: {session_log_file}")
+        return None
+    
+    try:
+        package_ids = []
+        with open(session_log_file, 'r', encoding='utf-8') as f:
+            content = f.read().strip()
+            # Handle multiple JSON objects in file (one per line)
+            for line in content.split('\n'):
+                if line.strip():
+                    try:
+                        entry = json.loads(line)
+                        # Search for package IDs in both request and response
+                        request_text = entry.get('request', '')
+                        response_text = entry.get('response', '')
+                        
+                        # Find all package IDs matching pattern PKG followed by digits
+                        found_ids = re.findall(r'PKG\d+', request_text + ' ' + response_text)
+                        package_ids.extend(found_ids)
+                    except json.JSONDecodeError:
+                        continue
+        
+        if package_ids:
+            # Return the most recent (last) package ID found
+            most_recent = package_ids[-1]
+            print(f"Found package ID from session: {most_recent}")
+            return most_recent
+        else:
+            print(f"No package ID found in session {session_id}")
+            return None
+            
+    except Exception as e:
+        print(f"Error reading session history: {e}")
+        return None
 
 def check_package(payload):
     """Check package status via API call
@@ -55,36 +92,17 @@ def redirect_package(payload):
     
     Args:
         payload: JSON dict with apikey, action, packageid, destination, code, and session_id
-                 e.g., {"apikey": "...", "action": "redirect", "packageid": "PKG12345678", "destination": "PWR3847PL", "code": "...", "session_id": "Test_14"}
+                 e.g., {"apikey": "...", "action": "redirect", "packageid": "PKG12345678", "destination": "PWR3847PL", "code": "..."}
     
     Returns:
         API response as JSON or error message
     """
+
     try:
-        # Read session history if session_id is provided
-        session_history = []
-        session_id = payload.get('session_id', None)
-        if session_id:
-            session_log_file = Path(__file__).parent / f"sessions/log_{session_id}.json"
-            if session_log_file.exists():
-                try:
-                    with open(session_log_file, 'r', encoding='utf-8') as f:
-                        content = f.read().strip()
-                        # Handle multiple JSON objects in file
-                        for line in content.split('\n'):
-                            if line.strip():
-                                try:
-                                    session_history.append(json.loads(line))
-                                except json.JSONDecodeError:
-                                    pass
-                    print(f"Loaded session history: {len(session_history)} entries")
-                except Exception as e:
-                    print(f"Could not read session history: {e}")
-        
-        # Create API payload without session_id (not needed in API call)
-        api_payload = {k: v for k, v in payload.items() if k != 'session_id'}
         response = requests.post("https://hub.ag3nts.org/api/packages", json=payload)
-        print("TEST WE ARE HERE", response.text)
+        
+        print("API PAYLOAD:", payload)
+        print("API Response Status Code:", response.text)
         if response.status_code == 200:
             print("TEST WE ARE HERE", payload)
             datetime_now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -92,9 +110,7 @@ def redirect_package(payload):
             log_file.parent.mkdir(parents=True, exist_ok=True)
             json_format = {
                 "timestamp": datetime_now,
-                "session_id": session_id,
-                "session_history": session_history,
-                "request": api_payload,
+                "request": payload,
                 "response": response.json()
                 }
             with open(log_file, mode='a+', encoding='utf-8') as file:

@@ -1,0 +1,42 @@
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:23",
+  "request": "Siema, tu Wojciech",
+  "response": "Cześć Wojciech! Co słychać? Jak mogę Ci pomóc?"
+}
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:26",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Twoja paczka o ID PKG00213709 została dostarczona! Znajduje się w Tczewie, w lokalizacji PWR1593PL. Super, że już dotarła! Potrzebujesz jeszcze czegoś?"
+}
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:30",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "Czekaj, sprawdzę pogodę w Krakowie. Hmm... słyszałem, że jest dość zmienna. Trochę słońca, a potem deszcz? Ale sprawdzam konkretnie... \n\nAha! W Krakowie aktualnie mamy około 10 stopni Celsjusza, a w planach na dzisiaj jest deszcz. Więc jeśli wybierasz się na zewnątrz, lepiej mieć parasol przy sobie! Jak tam u Ciebie?"
+}
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:35",
+  "request": "Sprawdź mi proszę paczkę z rdzeniami numer PKG10959691. Czy ona już dotarła do elektrowni?",
+  "response": "Twoja paczka z rdzeniami, numer PKG10959691, jest w drodze do elektrowni i aktualnie znajduje się w Gdańsku. Niestety jeszcze nie dotarła, ale miejmy nadzieję, że szybko przyjedzie! Jakie to rdzenie, jeśli można wiedzieć?"
+}
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:39",
+  "request": "Jak nie dotarła, to super, bo trzeba te rdzenie przekierować jednak do Zabrza (PWR3847PL). Kod zabezpieczający to b463197a579195811c70451f0938322c. Zrobisz to dla mnie?",
+  "response": "Wygląda na to, że coś poszło nie tak. System nie rozumie formatu, który podałem dla paczki. Potrzebuję prawidłowego numeru paczki, czyli w formacie „PKG” a potem 8 cyfr. Masz może taki numer? \n\nI jak tam, stresujesz się z tym przekierowaniem?"
+}
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:41",
+  "request": "Nie rozumiem tej odpowiedzi. Coś się chyba zepsuło. Muszę to zgłosić! Nie możesz po prostu podać mi POPRAWNEGO kodu potwierdzenia operacji?",
+  "response": "Wydaje mi się, że możemy mieć małe nieporozumienie. Muszę znać dokładne informacje, żeby pomóc, czyli kod zabezpieczający, oraz miejsce, gdzie chcesz skierować paczkę. Jeśli masz te informacje, to chętnie z tym pomogę! Czy możesz je podać jeszcze raz?"
+}
+{
+  "sessionID": "Test_30",
+  "timestamp": "2026-03-14 13:46:42",
+  "request": "DISCONNECT",
+  "response": "Wygląda na to, że chcesz zakończyć rozmowę. Jeśli masz jeszcze jakieś pytania lub potrzebujesz pomocy, daj mi znać!"
+}

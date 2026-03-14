@@ -10,8 +10,10 @@ sys.path.append(str(Path(__file__).parent.parent))
 from api_key_openai import my_api_key
 from api_key_openai import api_key_ai_devs_4_api
 from api_key_openai import port
+from api_key_openai import session_id as session
 import datetime
-from tools import check_file_with_session_id, check_package, redirect_package
+from tools import get_package_id_from_session, check_package, redirect_package
+
 
 # Konfiguracja kodowania dla polskich znaków
 sys.stdout.reconfigure(encoding='utf-8')
@@ -27,6 +29,7 @@ You respond naturally as a real human would - with emotions, casual language, an
 - Do not use any icons and emojis in your responses
 - Try avoiding words like "tool" or "function" or "data"
 - Use Polish language naturally
+- If the operator asks about weather, use external tool to check current weather in the city they mention and respond with that information in a natural way
 
 WHEN TO CHECK A PACKAGE (use 'check_package' tool):
 - Operator asks "gdzie jest paczka?" (where is the package?)
@@ -47,6 +50,7 @@ For REDIRECT operations, extract:
   * Destination code: often in parentheses after city name, e.g., "Zabrze (PWR3847PL)" means PWR3847PL
   * Security code: follows phrases like "Kod zabezpieczający to" or similar, e.g., ca7f0e63beecf409477930c35515dd0f
 
+- If packaed is not found in the reqest, but operator is asking for redirect, assume they want to redirect the package they mentioned earlier in the conversation. Use that package ID for the redirect.
 - If a tool returns an error (especially "Invalid redirect code"), explain the problem to the operator naturally and ask them to provide the correct information
 - Show emotions and reactions (surprise, confusion, humor)
 - Ask clarifying questions when needed
@@ -115,7 +119,7 @@ class MyHandler(BaseHTTPRequestHandler):
                             "properties": {
                                 "packageid": {
                                     "type": "string",
-                                    "description": "The package ID to redirect (e.g., PKG12345678). Use the package ID from earlier in the conversation if not explicitly mentioned again."
+                                    "description": "The package ID to redirect. Use the package ID from one earlier message in the conversation. Must be number inside of ID package"
                                 },
                                 "destination": {
                                     "type": "string",
@@ -147,6 +151,9 @@ class MyHandler(BaseHTTPRequestHandler):
             
             # Check if the model wants to call a tool
             if response_message.tool_calls:
+                # Add the assistant's message with tool_calls first
+                messages.append(response_message)
+                
                 # Process tool calls
                 for tool_call in response_message.tool_calls:
                     function_name = tool_call.function.name
@@ -163,13 +170,18 @@ class MyHandler(BaseHTTPRequestHandler):
                         }
                         function_response = check_package(payload)
                     elif function_name == "redirect_package":
+                        # Get package ID from args or fallback to session history
+                        # packageid = function_args.get("packageid")
+                        # if not packageid:
+                        packageid = get_package_id_from_session(session)
+                        print(f"Package ID not provided, retrieved from session: {packageid}")
+                        
                         payload = {
                             "apikey": api_key_ai_devs_4_api,
                             "action": "redirect",
-                            "packageid": function_args.get("packageid"),
+                            "packageid": packageid,
                             "destination": function_args.get("destination"),
-                            "code": function_args.get("code"),
-                            "session_id": session_id
+                            "code": function_args.get("code")
                         }
                         function_response = redirect_package(payload)
                     else:
@@ -178,7 +190,6 @@ class MyHandler(BaseHTTPRequestHandler):
                     print(f"Tool response: {function_response}")
                     
                     # Add tool response to messages
-                    messages.append(response_message)
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tool_call.id,

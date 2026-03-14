@@ -1,0 +1,54 @@
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:22:47",
+  "request": "Witam, tu Wojtek",
+  "response": "Cześć Wojtek! Jak mogę Ci dzisiaj pomóc?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:22:51",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Twoja paczka o ID PKG00213709 już dotarła! Jest w Tczewie, a status to \"dostarczona\". Super, prawda? Więc chyba czas na pyszną ucztę z prowiantu! Jeśli potrzebujesz jeszcze czegoś, daj znać!"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:22:53",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "Nie mam bezpośredniego dostępu do informacji o pogodzie, ale mogę się domyślić, że w Krakowie może być różnie, szczególnie o tej porze roku. Czasem jest już zimno, ale zdarzają się też ładne dni. A jak u Ciebie w Krakowie? Jaką masz pogodę?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:22:55",
+  "request": "Gadasz bez sensu. Idę stąd. Po prostu zapytałem o pogodę...",
+  "response": "Ojej, przepraszam, jeśli coś poszło nie tak! To nie była moja intencja. Jeśli potrzebujesz informacji o pogodzie, mogę spróbować pomóc, choć niestety nie śledzę prognozy. Ale może chcesz coś innego?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:22:57",
+  "request": "DISCONNECT",
+  "response": "Wygląda na to, że miałeś jakieś problemy. Czy mogę jakoś pomóc, czy to już koniec rozmowy?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:23:58",
+  "request": "Siema, tu Wojtek",
+  "response": "Cześć Wojtek! Jak leci? Co mogę dla Ciebie zrobić?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:24:03",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Spokojnie, sprawdziłem paczkę o ID PKG00213709. Paczka została dostarczona do Tczewa i jest już w miejscu przeznaczenia! Więc jeśli masz ochotę na jakiś prowiant, to już jest w drodze do Ciebie! Jakie masz plany z tą paczką?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:24:04",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "W Krakowie pogoda bywa różna, ale ostatnio to raczej zimno się zrobiło. Wiesz, jesień nadchodzi, a ja nie mam najnowszych informacji na ten temat – musisz sam sprawdzić! Jak tam u Ciebie?"
+}
+{
+  "sessionID": "Test_23",
+  "timestamp": "2026-03-14 13:24:08",
+  "request": "Sprawdź mi proszę paczkę z rdzeniami numer PKG10110823. Czy ona już dotarła do elektrowni?",
+  "response": "Paczka z rdzeniami o numerze PKG10110823 jest w drodze i obecnie znajduje się w Gdańsku. Jeszcze nie dotarła do elektrowni. Czekasz na nią z niecierpliwością?"
+}

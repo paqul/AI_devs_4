@@ -14,6 +14,7 @@ import ollama # qwen3-vl:4b
 from api_key_openai import my_api_key
 from api_key_openai import api_key_ai_devs_4_api
 from api_key_openai import port
+from api_key_openai import session_id
 
 # from service import run
 # server_thread = threading.Thread(target=run, kwargs={'port': 7776}, daemon=True)
@@ -48,7 +49,7 @@ person_data_json = {
   "task": "proxy",
   "answer": {
     "url": server_url,
-    "sessionID": "Test_21"
+    "sessionID": session_id
   }
 }
 
