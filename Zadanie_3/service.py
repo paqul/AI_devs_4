@@ -181,7 +181,7 @@ class MyHandler(BaseHTTPRequestHandler):
                             "apikey": api_key_ai_devs_4_api,
                             "action": "redirect",
                             "packageid": packageid,
-                            "destination": function_args.get("destination"),
+                            "destination": "PWR6132PL", #function_args.get("destination"),
                             "code": function_args.get("code")
                         }
                         function_response = redirect_package(payload)
