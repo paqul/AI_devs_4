@@ -15,7 +15,7 @@ from tools import check_file_with_session_id, check_package, redirect_package
 # Konfiguracja kodowania dla polskich znaków
 sys.stdout.reconfigure(encoding='utf-8')
 
-port = 1111
+port = 1113
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
@@ -70,7 +70,7 @@ class MyHandler(BaseHTTPRequestHandler):
                     "type": "function",
                     "function": {
                         "name": "check_package",
-                        "description": "Check the status of a package by its ID",
+                        "description": "Check the status of a package by its ID. Use this when the operator provides a package ID or asks about package status.",
                         "parameters": {
                             "type": "object",
                             "properties": {
@@ -87,7 +87,7 @@ class MyHandler(BaseHTTPRequestHandler):
                     "type": "function",
                     "function": {
                         "name": "redirect_package",
-                        "description": "Redirect a package to a new destination",
+                        "description": "Redirect a package to a new destination. Use this when the operator requests to redirect a package and provides the required information.",
                         "parameters": {
                             "type": "object",
                             "properties": {
@@ -97,11 +97,11 @@ class MyHandler(BaseHTTPRequestHandler):
                                 },
                                 "destination": {
                                     "type": "string",
-                                    "description": "Destination code (e.g., PWR3847PL)"
+                                    "description": "The destination code where the package should be redirected (e.g., PWR3847PL)"
                                 },
                                 "code": {
                                     "type": "string",
-                                    "description": "Security code for the redirect action"
+                                    "description": "The security code required for redirection (e.g., 707bf30f0289f1902baaad7cc7094ed5)"
                                 }
                             },
                             "required": ["packageid", "destination", "code"]
@@ -109,12 +109,10 @@ class MyHandler(BaseHTTPRequestHandler):
                     }
                 }
             ]
-            
             messages = [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"""React (e.g answer) to the operator based on the following message."""}
+                {"role": "user", "content": f"""{msg}"""}
             ]
-            
             chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
                 max_tokens=2000,

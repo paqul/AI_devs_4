@@ -29,15 +29,18 @@ def check_package(payload):
     """
     try:
         response = requests.post("https://hub.ag3nts.org/api/packages", json=payload)
-
+        print("API PAYLOAD:", payload)
+        print("API Response Status Code:", response.text)
         if response.status_code == 200:
             datetime_now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             log_file = Path(__file__).parent / f"packaged_logs/log_check_{payload.get('packageid', 'unknown')}.json"
+            log_file.parent.mkdir(parents=True, exist_ok=True)
             json_format = {
                 "timestamp": datetime_now,
                 "request": payload,
                 "response": response.json()
                 }
+            print("HERE WORKING!!!!!111" )
             with open(log_file, mode='a+', encoding='utf-8') as file:
                 json.dump(json_format, file, indent=2, ensure_ascii=False)
                 file.write("\n")
@@ -64,6 +67,7 @@ def redirect_package(payload):
         if response.status_code == 200:
             datetime_now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             log_file = Path(__file__).parent / f"packaged_logs/log_redirect_{payload.get('packageid', 'unknown')}.json"
+            log_file.parent.mkdir(parents=True, exist_ok=True)
             json_format = {
                 "timestamp": datetime_now,
                 "request": payload,

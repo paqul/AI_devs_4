@@ -1,0 +1,18 @@
+{
+  "sessionID": "Test_8",
+  "timestamp": "2026-03-14 12:10:20",
+  "request": "Witam, tu Wojtek",
+  "response": "Proszę o przesłanie wiadomości operacyjnej, aby mogłem odpowiednio zareagować."
+}
+{
+  "sessionID": "Test_8",
+  "timestamp": "2026-03-14 12:10:21",
+  "request": "A nie możesz po prostu się przywitać jak normalny człowiek?",
+  "response": "Proszę podać więcej informacji lub konkretną wiadomość, na którą mam zareagować."
+}
+{
+  "sessionID": "Test_8",
+  "timestamp": "2026-03-14 12:10:22",
+  "request": "DISCONNECT",
+  "response": "Proszę podać, jaką konkretną informację lub polecenie chcesz, abym przetworzył?"
+}

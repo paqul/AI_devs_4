@@ -1,0 +1,24 @@
+{
+  "sessionID": "Test_9",
+  "timestamp": "2026-03-14 12:11:14",
+  "request": "Witam, tu Wojtek",
+  "response": "Hej! Co się dzieje? Co mogę dla Ciebie zrobić?"
+}
+{
+  "sessionID": "Test_9",
+  "timestamp": "2026-03-14 12:11:15",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Jasne, ale nie widzę treści wiadomości, na którą mam zareagować. Możesz mi ją podać?"
+}
+{
+  "sessionID": "Test_9",
+  "timestamp": "2026-03-14 12:11:16",
+  "request": "Dziwna ta odpowiedź. Nie potrafisz sprawdzić statusu paczki?",
+  "response": "Cześć! Co mogę dla Ciebie zrobić? Jakieś pytania lub sprawy do załatwienia?"
+}
+{
+  "sessionID": "Test_9",
+  "timestamp": "2026-03-14 12:11:17",
+  "request": "DISCONNECT",
+  "response": "Chyba zapomniałeś dodać wiadomość, na którą mam zareagować. Coś konkretnego przysłałeś?"
+}
