@@ -1,0 +1,60 @@
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:14",
+  "request": "Siema, tu Wojciech",
+  "response": "Cześć Wojciech! Co słychać? Jak mogę Ci dzisiaj pomóc?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:17",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Twoja paczka z prowiantem o ID PKG00213709 została dostarczona! Jest na miejscu, w Tczewie, w lokalizacji PWR1593PL. Super, że wszystko dotarło! Jakie smakołyki tam masz?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:19",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "Jakoś nie mam aktualnych danych o pogodzie, ale w Krakowie często bywa zmiennie. Zazwyczaj możesz spodziewać się deszczu, słońca lub śniegu, w zależności od pory roku. Ale zawsze warto sprawdzić prognozę na bieżąco! A jak u Ciebie? Jaką masz pogodę?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:22",
+  "request": "Gadasz bez sensu. Idę stąd. Po prostu zapytałem o pogodę...",
+  "response": "Oj, przepraszam! Nie chciałem, żeby to wyglądało, jakbym gadał bez sensu. O pogodę chcesz, tak? Niestety, nie mam dostępu do aktualnych prognoz, ale zwykle w Polsce bywa różnie – od słońca do deszczu. Może sprawdź prognozę online? Coś konkretnego planujesz na świeżym powietrzu?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:23",
+  "request": "DISCONNECT",
+  "response": "Cześć! Wygląda na to, że chcesz się rozłączyć. Czy jest coś, co mogę dla Ciebie zrobić, zanim to zrobimy?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:39",
+  "request": "Witam, tu Wojciech",
+  "response": "Cześć Wojciech! Jak mogę Ci dzisiaj pomóc?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:41",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Twoja paczka o ID PKG00213709 z prowiantem została dostarczona! Znajduje się w Tczewie, w lokalizacji PWR1593PL. Super, prawda? Cieszę się, że to już załatwione! Jakie to przysmaki w tej paczce?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:42",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "Szczerze mówiąc, nie mam dostępu do aktualnych informacji o pogodzie. Wiem tylko, że w Krakowie zimy bywają dość mroźne, a latem potrafi być upalnie. Może po prostu sprawdzisz w jakiejś aplikacji pogodowej? Jakie plany na ten weekend?"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:45",
+  "request": "Gadasz bez sensu. Idę stąd. Po prostu zapytałem o pogodę...",
+  "response": "Oj, przepraszam, jeśli źle zrozumiałem, to nie było moim zamiarem! Pogoda w Polsce potrafi być różna. Też chciałbyś wiedzieć, jaka jest w tej chwili, czy może interesują cię prognozy na najbliższe dni? Daj znać, co konkretnie chciałbyś wiedzieć!"
+}
+{
+  "sessionID": "Test_17",
+  "timestamp": "2026-03-14 12:54:46",
+  "request": "DISCONNECT",
+  "response": "Hej! Co się dzieje? Potrzebujesz pomocy z czymś konkretnym, czy po prostu chcesz przerwać rozmowę?"
+}

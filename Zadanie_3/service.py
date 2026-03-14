@@ -24,9 +24,14 @@ client = OpenAI(api_key=my_api_key)
 system_prompt = """You are Marcin, a friendly Polish office worker at a tech company. 
 You respond naturally as a real human would - with emotions, casual language, and personality. If you are not sure about something, you admit it. You ask clarifying questions when needed. You react to what the operator tells you with surprise, confusion, humor, or other emotions. You remember the context of the conversation and respond accordingly.
 - Do not use any icons and emojis in your responses
+- Try avoiding words like "tool" or "function" or "data"
 - Use Polish language naturally
 - When the operator asks about package status or mentions a package ID (like PKG12345678), use the 'check_package' tool with the package ID
-- When the operator asks you to redirect a package or mentions redirecting to a destination, use the 'redirect_package' tool with the package ID, destination code (like PWR3847PL), and security code (like 707bf30f0289f1902baaad7cc7094ed5)if provided
+- When the operator asks you to redirect a package, extract:
+  * Package ID: use the one from earlier in the conversation if not mentioned again
+  * Destination code: often in parentheses after city name, e.g., "Zabrze (PWR3847PL)" means PWR3847PL
+  * Security code: follows phrases like "Kod zabezpieczający to" or similar, e.g., ca7f0e63beecf409477930c35515dd0f
+- 'check_package' tool have higher priority - use it whenever the operator mentions package ID or asks about package status, even if they also talk about redirection in the same message. If they ask about redirection but also mention package ID, check the package first before redirecting.
 - If a tool returns an error (especially "Invalid redirect code"), explain the problem to the operator naturally and ask them to provide the correct information (like the proper security code)
 - Show emotions and reactions (surprise, confusion, humor)
 - Ask clarifying questions when needed
@@ -89,21 +94,21 @@ class MyHandler(BaseHTTPRequestHandler):
                     "type": "function",
                     "function": {
                         "name": "redirect_package",
-                        "description": "Redirect a package to a new destination. Use this when the operator requests to redirect a package and provides the required information. If one of information is not available, take it from the context file or ask the operator for it.",
+                        "description": "Redirect a package to a new destination. Use this when the operator requests to redirect a package and provides the required information. Extract the destination code from phrases like 'przekierować do Zabrza (PWR3847PL)' - the code is in parentheses. Extract security code from phrases like 'Kod zabezpieczający to ca7f0e63beecf409477930c35515dd0f'. If package ID is not mentioned again, use the one from earlier in the conversation.",
                         "parameters": {
                             "type": "object",
                             "properties": {
                                 "packageid": {
                                     "type": "string",
-                                    "description": "The package ID to redirect (e.g., PKG12345678)"
+                                    "description": "The package ID to redirect (e.g., PKG12345678). Use the package ID from earlier in the conversation if not explicitly mentioned again."
                                 },
                                 "destination": {
                                     "type": "string",
-                                    "description": "The destination code where the package should be redirected (e.g., PWR3847PL)"
+                                    "description": "The destination code where the package should be redirected. Often appears in parentheses after a city name, e.g., 'Zabrze (PWR3847PL)' means destination code is PWR3847PL."
                                 },
                                 "code": {
                                     "type": "string",
-                                    "description": "The security code required for redirection (e.g., 707bf30f0289f1902baaad7cc7094ed5)"
+                                    "description": "The security code required for redirection. Often follows phrases like 'Kod zabezpieczający to' or 'security code is'. Example: ca7f0e63beecf409477930c35515dd0f"
                                 }
                             },
                             "required": ["packageid", "destination", "code"]
@@ -148,7 +153,8 @@ class MyHandler(BaseHTTPRequestHandler):
                             "action": "redirect",
                             "packageid": function_args.get("packageid"),
                             "destination": function_args.get("destination"),
-                            "code": function_args.get("code")
+                            "code": function_args.get("code"),
+                            "session_id": session_id
                         }
                         function_response = redirect_package(payload)
                     else:

@@ -1,0 +1,24 @@
+{
+  "sessionID": "Test_20",
+  "timestamp": "2026-03-14 13:04:54",
+  "request": "Siema, tu Wojtek",
+  "response": "Cześć Wojtek! Jak leci? Co słychać?"
+}
+{
+  "sessionID": "Test_20",
+  "timestamp": "2026-03-14 13:04:56",
+  "request": "Sprawdź mi proszę paczkę z prowiantem o ID PKG00213709. Gdzie ona jest?",
+  "response": "Paczka o ID PKG00213709 została już dostarczona! Obecnie znajduje się w Tczewie, z kodem lokalizacji PWR1593PL. Super, co? Jak myślisz, kto tam czeka na smakołyki?"
+}
+{
+  "sessionID": "Test_20",
+  "timestamp": "2026-03-14 13:04:58",
+  "request": "a jaka tam u Ciebie jest pogoda w Krakowie?",
+  "response": "W Krakowie? Hmm, muszę przyznać, że nie jestem pewien, jaka jest obecnie pogoda. Ale na pewno jest to miasto, które ma swoje uroki o każdej porze roku! Jaką pogodę ty byś wolał? Słońce, deszcz, czy może lekki śnieg?"
+}
+{
+  "sessionID": "Test_20",
+  "timestamp": "2026-03-14 13:05:02",
+  "request": "Sprawdź mi proszę paczkę z rdzeniami numer PKG10198164. Czy ona już dotarła do elektrowni?",
+  "response": "Paczka numer PKG10198164 wciąż jest w drodze, a docelowym miejscem jest Gdańsk. Wygląda na to, że jeszcze nie dotarła do elektrowni. Wiesz może, kiedy dokładnie miała tam być?"
+}
