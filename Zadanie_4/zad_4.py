@@ -15,6 +15,7 @@ from api_key_openai import session_id as session
 import datetime
 from openai import OpenAI
 from tools_logistics import get_documents_from_files, fill_declaration, save_declaration_to_file
+from call_tool_and_responses import call_tool_and_get_response
 
 # Define tools for OpenAI
 tools = [
@@ -107,70 +108,9 @@ chat_response = client.chat.completions.create(
 response_message = chat_response.choices[0].message
 print(response_message)
 
-# Check if the model wants to call a tool
-def call_tool_and_get_response(msg_response):
-    if msg_response.tool_calls:
-        print(f"\nTool calls detected: {len(msg_response.tool_calls)}")
-        
-        # Add the assistant's message with tool_calls
-        messages.append(msg_response)
-        
-        # Process each tool call
-        for tool_call in msg_response.tool_calls:
-            function_name = tool_call.function.name
-            function_args = json.loads(tool_call.function.arguments)
-            
-            print(f"\nExecuting tool: {function_name}")
-            print(f"Arguments: {function_args}")
-            
-            # Execute the appropriate function
-            if function_name == "get_documents_from_files":
-                # Call the actual Python function
-                function_response = get_documents_from_files()
-                print(f"\nRetrieved {len(function_response)} documents")
-            elif function_name == "fill_declaration":
-                # Call the fill_declaration function
-                function_response = fill_declaration()
-                print(f"\nGenerated declaration: {function_response}")
-            elif function_name == "save_declaration_to_file":
-                declaration = function_args.get("declaration")
-                session_id = function_args.get("session_id")
-                save_declaration_to_file(declaration, session_id)
-                function_response = {"status": "Declaration saved to file"}
-                print(f"\nDeclaration saved to file for session {session_id}")
-            else:
-                function_response = {"error": "Unknown function"}
-            
-            # Add tool response to messages
-            # Convert response to string: JSON-encode lists/dicts, or use as-is for strings
-            if isinstance(function_response, (list, dict)):
-                content_str = json.dumps(function_response, ensure_ascii=False)
-            else:
-                content_str = str(function_response)
-            
-            messages.append({
-                "role": "tool",
-                "tool_call_id": tool_call.id,
-                "name": function_name,
-                "content": content_str
-            })
-        
-        # Get final response from model with tool results
-        print("\nGetting final response from OpenAI with tool results...")
-        final_response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            max_tokens=2000,
-            messages=messages
-        )
-        actual_message = final_response.choices[0].message.content
-        print(f"\nFinal response: {actual_message[:200]}...")
-    else:
-        # No tool calls, use direct response
-        actual_message = msg_response.content
-        print(f"\nDirect response (no tool calls): {actual_message[:200]}...")
-    return actual_message
 
-actual_message = call_tool_and_get_response(response_message)
+
+actual_message = call_tool_and_get_response(response_message, messages)
 #SECOND REQUEST
 messages = [
     {"role": "system", "content": system_prompt},
@@ -186,10 +126,9 @@ chat_response_second = client.chat.completions.create(
 )
 
 response_message_second = chat_response_second.choices[0].message
-actual_message_2 = call_tool_and_get_response(response_message_second)
+actual_message_2 = call_tool_and_get_response(response_message_second, messages)
 
 #THIRD REQUEST - SAVE DECLARATION
-#SECOND REQUEST
 messages = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": f"""Get content of declaration {actual_message_2} and save in file with name declaration-{session}.md in the 'documents' folder."""}
@@ -204,24 +143,19 @@ chat_response_third = client.chat.completions.create(
 )
 
 response_message_third = chat_response_third.choices[0].message
-actual_message_3 = call_tool_and_get_response(response_message_third)
-
-# if "```" in actual_message_2:
-#     parts = actual_message_2.split("```")
-#     if len(parts) >= 3:
-#         # Get content between first ``` and last ```
-#         clear_declaration = parts[1].strip()
-#     else:
-#         clear_declaration = actual_message_2
-# else:
+actual_message_3 = call_tool_and_get_response(response_message_third, messages)
 clear_declaration = actual_message_2
+
+file_path = Path(__file__).parent / "documents" / f"declaration-{session}.md"
+with open(file_path, 'r', encoding='utf-8') as f:
+    full_text = f.read()
 
 
 person_data_json = {
   "apikey": api_key_ai_devs_4_api,
   "task": "sendit",
   "answer": {
-    "declaration": f"{clear_declaration}"
+    "declaration": f"{full_text}"
   }
 }
 

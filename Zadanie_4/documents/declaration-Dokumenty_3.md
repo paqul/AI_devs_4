@@ -1,0 +1,27 @@
+
+```
+SYSTEM PRZESYŁEK KONDUKTORSKICH - DEKLARACJA ZAWARTOŚCI
+======================================================
+DATA: 2026-03-14
+PUNKT NADAWCZY: Gdańsk
+------------------------------------------------------
+NADAWCA: 450202122
+PUNKT DOCELOWY: Żarnowiec
+TRASA: 
+------------------------------------------------------
+KATEGORIA PRZESYŁKI: 
+------------------------------------------------------
+OPIS ZAWARTOŚCI (max 200 znaków): kasety z paliwem do reaktora
+------------------------------------------------------
+DEKLAROWANA MASA (kg): 2800
+------------------------------------------------------
+WDP: 
+------------------------------------------------------
+UWAGI SPECJALNE: 
+------------------------------------------------------
+KWOTA DO ZAPŁATY: 0 PP
+------------------------------------------------------
+OŚWIADCZAM, ŻE PODANE INFORMACJE SĄ PRAWDZIWE.
+BIORĘ NA SIEBIE KONSEKWENCJĘ ZA FAŁSZYWE OŚWIADCZENIE.
+======================================================
+```

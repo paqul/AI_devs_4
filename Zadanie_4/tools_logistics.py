@@ -1,6 +1,7 @@
 import os
 import sys
 from pathlib import Path
+from datetime import datetime
 sys.path.append(str(Path(__file__).parent.parent))
 
 def get_documents_from_files(folder_path="documents"):
@@ -41,21 +42,50 @@ def fill_declaration():
     }
     return declaration
 
-def save_declaration_to_file(declaration, session_id):
+def save_declaration_to_file(declaration=None, session_id="default"):
     """Save the declaration to a markdown file in the documents folder
     
     Args:
-        declaration: The declaration data to save
+        declaration: The declaration data to save (if None, will call fill_declaration())
         session_id: The session ID to use in the file name
     """
+    # If no declaration provided, generate it
+    if declaration is None:
+        declaration = fill_declaration()
+    
     file_name = f"declaration-{session_id}.md"
     file_path = Path(__file__).parent / "documents" / file_name
+    
+    # Get current date
+    current_date = datetime.now().strftime("%Y-%m-%d")
+    
     with open(file_path, 'w', encoding='utf-8') as f:
-        f.write(f"# Railway Logistics Declaration\n\n")
-        f.write(f"- **Sender ID**: {declaration['sender_id']}\n")
-        f.write(f"- **Origin**: {declaration['origin']}\n")
-        f.write(f"- **Destination**: {declaration['destination']}\n")
-        f.write(f"- **Weight (kg)**: {declaration['weight_kg']}\n")
-        f.write(f"- **Budget (PP)**: {declaration['budget_pp']}\n")
-        f.write(f"- **Contents**: {declaration['contents']}\n")
+        f.write("\n```\n")
+        f.write("SYSTEM PRZESYŁEK KONDUKTORSKICH - DEKLARACJA ZAWARTOŚCI\n")
+        f.write("======================================================\n")
+        f.write(f"DATA: {current_date}\n")
+        f.write(f"PUNKT NADAWCZY: {declaration['origin']}\n")
+        f.write("------------------------------------------------------\n")
+        f.write(f"NADAWCA: {declaration['sender_id']}\n")
+        f.write(f"PUNKT DOCELOWY: {declaration['destination']}\n")
+        f.write("TRASA: \n")
+        f.write("------------------------------------------------------\n")
+        f.write("KATEGORIA PRZESYŁKI: \n")
+        f.write("------------------------------------------------------\n")
+        f.write(f"OPIS ZAWARTOŚCI (max 200 znaków): {declaration['contents']}\n")
+        f.write("------------------------------------------------------\n")
+        f.write(f"DEKLAROWANA MASA (kg): {declaration['weight_kg']}\n")
+        f.write("------------------------------------------------------\n")
+        f.write("WDP: \n")
+        f.write("------------------------------------------------------\n")
+        f.write("UWAGI SPECJALNE: \n")
+        f.write("------------------------------------------------------\n")
+        f.write(f"KWOTA DO ZAPŁATY: {declaration['budget_pp']} PP\n")
+        f.write("------------------------------------------------------\n")
+        f.write("OŚWIADCZAM, ŻE PODANE INFORMACJE SĄ PRAWDZIWE.\n")
+        f.write("BIORĘ NA SIEBIE KONSEKWENCJĘ ZA FAŁSZYWE OŚWIADCZENIE.\n")
+        f.write("======================================================\n")
+        f.write("```\n")
+    
     print(f"Declaration saved to {file_path}")
+    return file_path
