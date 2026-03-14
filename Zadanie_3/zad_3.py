@@ -13,6 +13,7 @@ from openai import OpenAI
 import ollama # qwen3-vl:4b
 from api_key_openai import my_api_key
 from api_key_openai import api_key_ai_devs_4_api
+from api_key_openai import port
 
 # from service import run
 # server_thread = threading.Thread(target=run, kwargs={'port': 7776}, daemon=True)
@@ -39,7 +40,7 @@ from api_key_openai import api_key_ai_devs_4_api
 # except Exception as e:
 #     print(f"Error sending request: {e}")
 
-server_url = "http://localhost:1115"
+server_url = f"http://localhost:{port}"
 server_url = "https://hypersuggestible-postnodal-jeffrey.ngrok-free.dev"
 
 person_data_json = {
@@ -47,7 +48,7 @@ person_data_json = {
   "task": "proxy",
   "answer": {
     "url": server_url,
-    "sessionID": "Test_12"
+    "sessionID": "Test_16"
   }
 }
 

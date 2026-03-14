@@ -64,6 +64,7 @@ def redirect_package(payload):
         response = requests.post("https://hub.ag3nts.org/api/packages", json=payload)
 
         if response.status_code == 200:
+            print("TEST WE ARE HERE", payload)
             datetime_now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             log_file = Path(__file__).parent / f"packaged_logs/log_redirect_{payload.get('packageid', 'unknown')}.json"
             log_file.parent.mkdir(parents=True, exist_ok=True)

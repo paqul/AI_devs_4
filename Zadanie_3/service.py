@@ -9,13 +9,14 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from api_key_openai import my_api_key
 from api_key_openai import api_key_ai_devs_4_api
+from api_key_openai import port
 import datetime
 from tools import check_file_with_session_id, check_package, redirect_package
 
 # Konfiguracja kodowania dla polskich znaków
 sys.stdout.reconfigure(encoding='utf-8')
 
-port = 1115
+port = port
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
@@ -26,6 +27,7 @@ You respond naturally as a real human would - with emotions, casual language, an
 - Use Polish language naturally
 - When the operator asks about package status or mentions a package ID (like PKG12345678), use the 'check_package' tool with the package ID
 - When the operator asks you to redirect a package or mentions redirecting to a destination, use the 'redirect_package' tool with the package ID, destination code (like PWR3847PL), and security code (like 707bf30f0289f1902baaad7cc7094ed5)if provided
+- If a tool returns an error (especially "Invalid redirect code"), explain the problem to the operator naturally and ask them to provide the correct information (like the proper security code)
 - Show emotions and reactions (surprise, confusion, humor)
 - Ask clarifying questions when needed
 - Admit when you don't know something
@@ -87,7 +89,7 @@ class MyHandler(BaseHTTPRequestHandler):
                     "type": "function",
                     "function": {
                         "name": "redirect_package",
-                        "description": "Redirect a package to a new destination. Use this when the operator requests to redirect a package and provides the required information.",
+                        "description": "Redirect a package to a new destination. Use this when the operator requests to redirect a package and provides the required information. If one of information is not available, take it from the context file or ask the operator for it.",
                         "parameters": {
                             "type": "object",
                             "properties": {
