@@ -10,7 +10,7 @@
   "response": {
     "ok": true,
     "packageid": "PKG10269462",
-    "destination": "PWR3847PL",
+    "destination": "PWR3847PL", #PWR6132PL
     "status": "redirect_scheduled",
     "message": "Redirect accepted.",
     "confirmation": "3d340cb16c9393194bbff9a72397c085"
