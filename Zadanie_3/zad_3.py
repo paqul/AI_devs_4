@@ -39,7 +39,7 @@ from api_key_openai import api_key_ai_devs_4_api
 # except Exception as e:
 #     print(f"Error sending request: {e}")
 
-server_url = "http://localhost:1113"
+server_url = "http://localhost:1115"
 server_url = "https://hypersuggestible-postnodal-jeffrey.ngrok-free.dev"
 
 person_data_json = {
@@ -47,7 +47,7 @@ person_data_json = {
   "task": "proxy",
   "answer": {
     "url": server_url,
-    "sessionID": "Test_11"
+    "sessionID": "Test_12"
   }
 }
 

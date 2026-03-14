@@ -13,3 +13,18 @@
     "message": "Package is delivered to the destination — location: Tczew."
   }
 }
+{
+  "timestamp": "2026-03-14 12:32:11",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "action": "check",
+    "packageid": "PKG00213709"
+  },
+  "response": {
+    "ok": true,
+    "packageid": "PKG00213709",
+    "location": "PWR1593PL",
+    "status": "delivered",
+    "message": "Package is delivered to the destination — location: Tczew."
+  }
+}

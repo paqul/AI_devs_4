@@ -40,7 +40,6 @@ def check_package(payload):
                 "request": payload,
                 "response": response.json()
                 }
-            print("HERE WORKING!!!!!111" )
             with open(log_file, mode='a+', encoding='utf-8') as file:
                 json.dump(json_format, file, indent=2, ensure_ascii=False)
                 file.write("\n")
@@ -80,6 +79,10 @@ def redirect_package(payload):
             
             return response.json()
         else:
-            return {"error": f"API returned status code {response.status_code}", "details": response.text}
+            try:
+                error_data = response.json()
+                return {"error": True, "status_code": response.status_code, "message": error_data.get("message", "Unknown error"), "code": error_data.get("code", -1)}
+            except:
+                return {"error": True, "status_code": response.status_code, "message": response.text}
     except Exception as e:
-        return {"error": f"Failed to redirect package: {str(e)}"}
+        return {"error": True, "message": f"Failed to redirect package: {str(e)}"}

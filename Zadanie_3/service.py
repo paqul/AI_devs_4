@@ -15,7 +15,7 @@ from tools import check_file_with_session_id, check_package, redirect_package
 # Konfiguracja kodowania dla polskich znaków
 sys.stdout.reconfigure(encoding='utf-8')
 
-port = 1113
+port = 1115
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
