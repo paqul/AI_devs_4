@@ -20,7 +20,7 @@ from api_key_openai import api_key_ai_devs_4_api
 # print("Server started in background on port 7776")
 
 # Server setup
-server_url = "http://localhost:4445"
+
 # test_request_data = {
 #   "sessionID": "Testowy ID sesji",
 #   "msg": "podaj mi 20 różnych nazw kolorów w języku polskim"
@@ -39,7 +39,7 @@ server_url = "http://localhost:4445"
 # except Exception as e:
 #     print(f"Error sending request: {e}")
 
-
+server_url = "http://localhost:4446"
 server_url = "https://hypersuggestible-postnodal-jeffrey.ngrok-free.dev"
 
 person_data_json = {
@@ -47,7 +47,7 @@ person_data_json = {
   "task": "proxy",
   "answer": {
     "url": server_url,
-    "sessionID": "Test_2",
+    "sessionID": "Test_3",
   }
 }
 

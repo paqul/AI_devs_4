@@ -15,7 +15,7 @@ from tools import check_file_with_session_id, check_package, redirect_package
 # Konfiguracja kodowania dla polskich znaków
 sys.stdout.reconfigure(encoding='utf-8')
 
-port = 4445
+port = 4446
 json_response_server ={
   "msg": "Tutaj odpowiedź dla operatora"
 }
@@ -127,27 +127,60 @@ class MyHandler(BaseHTTPRequestHandler):
             
             # Check if the model wants to call a tool
             if response_message.tool_calls:
-                # Process tool calls
+                # Process tool calls with retry logic
                 for tool_call in response_message.tool_calls:
                     function_name = tool_call.function.name
                     function_args = json.loads(tool_call.function.arguments)
                     
                     print(f"Tool called: {function_name} with args: {function_args}")
                     
-                    # Execute the appropriate function
-                    if function_name == "check_package":
-                        from api_key_openai import api_key_ai_devs_4_api
-                        function_response = check_package(api_key_ai_devs_4_api, function_args.get("packageid"))
-                    elif function_name == "redirect_package":
-                        function_response = redirect_package(
-                            function_args.get("packageid"),
-                            function_args.get("destination"),
-                            function_args.get("code")
-                        )
-                    else:
-                        function_response = {"error": "Unknown function"}
+                    # Retry logic - try up to 5 times
+                    max_retries = 5
+                    function_response = None
                     
-                    print(f"Tool response: {function_response}")
+                    for attempt in range(1, max_retries + 1):
+                        print(f"Attempt {attempt}/{max_retries} for {function_name}")
+                        
+                        try:
+                            # Execute the appropriate function
+                            if function_name == "check_package":
+                                from api_key_openai import api_key_ai_devs_4_api
+                                function_response = check_package(api_key_ai_devs_4_api, function_args.get("packageid"))
+                            elif function_name == "redirect_package":
+                                function_response = redirect_package(
+                                    function_args.get("packageid"),
+                                    function_args.get("destination"),
+                                    function_args.get("code")
+                                )
+                            else:
+                                function_response = {"error": "Unknown function"}
+                            
+                            # Check if response indicates an error
+                            if isinstance(function_response, dict) and "error" in function_response:
+                                print(f"⚠️  Attempt {attempt} failed: {function_response['error']}")
+                                if attempt < max_retries:
+                                    import time
+                                    time.sleep(1)  # Wait 1 second before retry
+                                    continue
+                                else:
+                                    print(f"❌ All {max_retries} attempts failed")
+                                    break
+                            else:
+                                print(f"✅ Attempt {attempt} succeeded")
+                                break
+                                
+                        except Exception as e:
+                            print(f"⚠️  Attempt {attempt} exception: {str(e)}")
+                            function_response = {"error": f"Exception on attempt {attempt}: {str(e)}"}
+                            if attempt < max_retries:
+                                import time
+                                time.sleep(1)
+                                continue
+                            else:
+                                print(f"❌ All {max_retries} attempts failed with exceptions")
+                                break
+                    
+                    print(f"Final tool response: {function_response}")
                     
                     # Add tool response to messages
                     messages.append(response_message)
