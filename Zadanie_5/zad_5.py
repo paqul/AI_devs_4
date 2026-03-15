@@ -86,7 +86,7 @@ Always respond with JSON in this EXACT structure:
 For help action, only include "action" field in answer object.
 """
 cnt = 0
-number_of_test = 3
+number_of_test = 4
 retry_after = 40
 wait_time_503 = 5
 file_path = Path(__file__).parent / "responses_messages" / f"responses_messages_{number_of_test}.json"
@@ -140,9 +140,9 @@ Based on the previous responses, generate the NEXT action in the workflow to ope
           retry_after = json.loads(verify_response.text)['retry_after']
           print(f"Rate limit exceeded. Waiting for {retry_after} seconds before retrying...")
           sleep(retry_after)
-        else:
+        elif verify_response.status_code == 503:
           retry_after = json.loads(verify_response.text)['retry_after']
-          print(f"Rate limit exceeded. Waiting for {wait_time_503} seconds before retrying...")
+          print(f"Service unavailable. Waiting for {wait_time_503} seconds before retrying...")
           sleep(wait_time_503)
           wait_time_503 *= 2  # Exponential backoff for 503 errors
       else:
