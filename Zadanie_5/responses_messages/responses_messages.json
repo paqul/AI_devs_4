@@ -1,0 +1,20 @@
+[
+  {
+    "timestamp": "2026-03-15T22:01:25.950237",
+    "request": {
+      "apikey": "[AIDEVS_API_KEY_REDACTED]",
+      "task": "railway",
+      "answer": {
+        "action": "reconfigure",
+        "route": "X-01"
+      }
+    },
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Reconfigure mode enabled for this route."
+    }
+  }
+]

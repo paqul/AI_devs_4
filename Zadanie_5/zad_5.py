@@ -87,7 +87,10 @@ For help action, only include "action" field in answer object.
 """
 cnt = 0
 retry_after = 40
-file_path = Path(__file__).parent / fr"Zadanie_5\responses_messages\responses_messages.json"
+file_path = Path(__file__).parent / "responses_messages" / "responses_messages.json"
+
+# Create directory if it doesn't exist
+file_path.parent.mkdir(exist_ok=True)
 
 while cnt <= 10:
   if "{FLG:" in {verify_response.text}:
@@ -140,9 +143,8 @@ Based on the previous responses, generate the NEXT action in the workflow to ope
       print(f"Passed Status: {e}")
       print(f"Status Code: {verify_response.status_code}")
       print(f"Response: {verify_response.text}")
-      
-      # Load existing responses or create new array
-      file_path = Path(__file__).parent / fr"Zadanie_5\responses_messages\responses_messages.json"
+      file_path = Path(__file__).parent / "responses_messages" / "responses_messages.json"
+      file_path.parent.mkdir(exist_ok=True)
       if file_path.exists():
           with open(file_path, 'r', encoding='utf-8') as f:
               try:
@@ -152,26 +154,15 @@ Based on the previous responses, generate the NEXT action in the workflow to ope
       else:
           responses = []
       try:
-          content_data = json.loads(content)
-          content_entry = {
-              "content": content_data,
-          }
           response_data = json.loads(verify_response.text)
-          response_entry = {
-              "response": response_data,
-              "timestamp": datetime.datetime.now().isoformat(),
-          }
       except:
-          content_data = json.loads(content)
-          content_entry = {
-              "content": content_data,
-          }
-          response_entry = {
-              "response": verify_response.text,
-              "timestamp": datetime.datetime.now().isoformat(),
-          }
-      responses.append(content_entry)
-      responses.append(response_entry)
+          response_data = verify_response.text
+      entry = {
+          "timestamp": datetime.datetime.now().isoformat(),
+          "request": content,
+          "response": response_data
+      }
+      responses.append(entry)
       with open(file_path, 'w', encoding='utf-8') as f:
           json.dump(responses, f, indent=2, ensure_ascii=False)
 
