@@ -86,8 +86,10 @@ Always respond with JSON in this EXACT structure:
 For help action, only include "action" field in answer object.
 """
 cnt = 0
+number_of_test = 3
 retry_after = 40
-file_path = Path(__file__).parent / "responses_messages" / "responses_messages_1.json"
+wait_time_503 = 5
+file_path = Path(__file__).parent / "responses_messages" / f"responses_messages_{number_of_test}.json"
 
 # Create directory if it doesn't exist
 file_path.parent.mkdir(exist_ok=True)
@@ -134,16 +136,22 @@ Based on the previous responses, generate the NEXT action in the workflow to ope
       if str(json.loads(verify_response.text)['code']).startswith("-"):
         print(f"Status Code: {verify_response.status_code}")
         print(f"Response: {verify_response.text}")
-        retry_after = json.loads(verify_response.text)['retry_after']
-        print(f"Rate limit exceeded. Waiting for {retry_after} seconds before retrying...")
-        sleep(retry_after+1)
+        if verify_response.status_code == 429:
+          retry_after = json.loads(verify_response.text)['retry_after']
+          print(f"Rate limit exceeded. Waiting for {retry_after} seconds before retrying...")
+          sleep(retry_after)
+        else:
+          retry_after = json.loads(verify_response.text)['retry_after']
+          print(f"Rate limit exceeded. Waiting for {wait_time_503} seconds before retrying...")
+          sleep(wait_time_503)
+          wait_time_503 *= 2  # Exponential backoff for 503 errors
       else:
         break
   except Exception as e:
       print(f"Passed Status: {e}")
       print(f"Status Code: {verify_response.status_code}")
       print(f"Response: {verify_response.text}")
-      file_path = Path(__file__).parent / "responses_messages" / "responses_messages_1.json"
+      file_path = Path(__file__).parent / "responses_messages" / f"responses_messages_{number_of_test}.json"
       file_path.parent.mkdir(exist_ok=True)
       if file_path.exists():
           with open(file_path, 'r', encoding='utf-8') as f:
