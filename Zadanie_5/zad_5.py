@@ -87,13 +87,35 @@ For help action, only include "action" field in answer object.
 """
 cnt = 0
 retry_after = 40
+file_path = Path(__file__).parent / fr"Zadanie_5\responses_messages\responses_messages.json"
+
 while cnt <= 10:
   if "{FLG:" in {verify_response.text}:
     break
+  
+  # Read previous responses to determine next action
+  previous_responses = ""
+  if file_path.exists():
+    with open(file_path, 'r', encoding='utf-8') as f:
+        previous_responses = f.read()
+        print(f"Previous responses loaded from file")
+  
   cnt += 1
+  
+  user_prompt = f"""Your task: Open route {route_code} following the 3-step workflow (reconfigure -> setstatus -> save).
+
+Step 1: Check what has already been done by analyzing previous API responses below.
+Step 2: Determine the NEXT action needed to complete the workflow.
+Step 3: Generate the appropriate API call for that next action.
+
+Previous API responses (if any):
+{previous_responses if previous_responses else "No previous responses - start with 'reconfigure' action"}
+
+Based on the previous responses, generate the NEXT action in the workflow to open route {route_code}."""
+
   messages = [
       {"role": "system", "content": railway_system_prompt},
-      {"role": "user", "content": f"Try to open route {route_code} following the workflow. Start by calling the first action."}
+      {"role": "user", "content": user_prompt}
   ]
   chat_response = client.chat.completions.create(
           model="gpt-4o-mini",
@@ -118,116 +140,40 @@ while cnt <= 10:
       print(f"Passed Status: {e}")
       print(f"Status Code: {verify_response.status_code}")
       print(f"Response: {verify_response.text}")
-      with open("Zadanie_5\\responses_messages.json", 'a+', encoding='utf-8') as f:
-          json.dump({"response": verify_response.text}, f, indent=2, ensure_ascii=False)
-
-### End of help request to the API
-
-# return_test = {
-#   "apikey": "[AIDEVS_API_KEY_REDACTED]",
-#   "task": "railway",
-#   "answer": {
-#     "action": "reconfigure",
-#     "route": "x-01"
-#     }}
-#             {
-#                 "action": "setstatus",
-#                 "requires": [
-#                     "route",
-#                     "value"
-#                 ],
-#                 "optional": [],
-#                 "about": "Set route status while in reconfigure mode.",
-#                 "allowed_values": [
-#                     "RTOPEN",
-#                     "RTCLOSE"
-#                 ]
-#             },
-
-
-
-
-
-
-
-
-
-
-# verify_response = requests.post("https://hub.ag3nts.org/verify", json=test)
-# print(f"Status Code: {verify_response.status_code}")
-# print(f"Response: {verify_response.text}")
-
-
-
-
-
-
-
-
-
-#####
-#### corect answer:
-# correct_response = {
-#     "ok": true,
-#     "action": "help",
-#     "help": {
-#         "actions": [
-#             {
-#                 "action": "help",
-#                 "requires": [],
-#                 "optional": [],
-#                 "about": "Show available actions and parameters."
-#             },
-#             {
-#                 "action": "reconfigure",
-#                 "requires": [
-#                     "route"
-#                 ],
-#                 "optional": [],
-#                 "about": "Enable reconfigure mode for the given route."
-#             },
-#             {
-#                 "action": "getstatus",
-#                 "requires": [
-#                     "route"
-#                 ],
-#                 "optional": [],
-#                 "about": "Get current status for the given route."
-#             },
-#             {
-#                 "action": "setstatus",
-#                 "requires": [
-#                     "route",
-#                     "value"
-#                 ],
-#                 "optional": [],
-#                 "about": "Set route status while in reconfigure mode.",
-#                 "allowed_values": [
-#                     "RTOPEN",
-#                     "RTCLOSE"
-#                 ]
-#             },
-#             {
-#                 "action": "save",
-#                 "requires": [
-#                     "route"
-#                 ],
-#                 "optional": [],
-#                 "about": "Exit reconfigure mode for the given route."
-#             }
-#         ],
-#         "route_format": "[a-z]-[0-9]{1,2} (case-insensitive)",
-#         "status_values": {
-#             "RTOPEN": "open",
-#             "RTCLOSE": "close"
-#         },
-#         "notes": [
-#             "To change status of the road, you must first set it to \"reconfigure\" mode."
-#         ]
-#     }
-# }
-#####
-
+      
+      # Load existing responses or create new array
+      file_path = Path(__file__).parent / fr"Zadanie_5\responses_messages\responses_messages.json"
+      if file_path.exists():
+          with open(file_path, 'r', encoding='utf-8') as f:
+              try:
+                  responses = json.load(f)
+              except:
+                  responses = []
+      else:
+          responses = []
+      try:
+          content_data = json.loads(content)
+          content_entry = {
+              "content": content_data,
+          }
+          response_data = json.loads(verify_response.text)
+          response_entry = {
+              "response": response_data,
+              "timestamp": datetime.datetime.now().isoformat(),
+          }
+      except:
+          content_data = json.loads(content)
+          content_entry = {
+              "content": content_data,
+          }
+          response_entry = {
+              "response": verify_response.text,
+              "timestamp": datetime.datetime.now().isoformat(),
+          }
+      responses.append(content_entry)
+      responses.append(response_entry)
+      with open(file_path, 'w', encoding='utf-8') as f:
+          json.dump(responses, f, indent=2, ensure_ascii=False)
 
 end_time = time.time()
 print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")

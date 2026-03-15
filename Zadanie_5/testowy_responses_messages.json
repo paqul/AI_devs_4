@@ -1,0 +1,117 @@
+[
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "close",
+      "message": "Reconfigure mode enabled for this route."
+    },
+    "timestamp": "2026-03-15T21:46:21.695497",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:46:51.942319",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:47:21.847083",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:47:51.614684",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:48:21.114993",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "code": -925,
+      "message": "Temporary server outage. Please retry in a moment."
+    },
+    "timestamp": "2026-03-15T21:48:23.239969",
+    "error": "'retry_after'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:48:51.206595",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:49:21.496228",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:49:51.283880",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "ok": true,
+      "route": "X-01",
+      "mode": "reconfigure",
+      "status": "open",
+      "message": "Status updated."
+    },
+    "timestamp": "2026-03-15T21:50:21.872844",
+    "error": "'code'"
+  },
+  {
+    "response": {
+      "code": -930,
+      "message": "Reconfigure mode was automatically disabled due to inactivity. Run action \"reconfigure\" before changing the status."
+    },
+    "timestamp": "2026-03-15T21:50:51.469589",
+    "error": "'retry_after'"
+  }
+]
