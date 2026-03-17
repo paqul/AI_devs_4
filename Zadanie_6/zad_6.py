@@ -154,7 +154,7 @@ try:
         verify_response = requests.post("https://hub.ag3nts.org/verify", json=content)
         print(f"Status Code: {verify_response.status_code}")
         print(f"Response: {verify_response.text}")
-        log_path = Path(__file__).parent / "log_4.json"
+        log_path = Path(__file__).parent / "log_5.json"
         with open(log_path, mode='a', encoding='utf-8') as file:
             json.dump({"timestamp": datetime.datetime.now().isoformat(), "request": content, "response": json.loads(verify_response.text)}, file, indent=2, ensure_ascii=False)
             file.write("\n")

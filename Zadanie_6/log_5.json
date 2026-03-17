@@ -1,0 +1,388 @@
+{
+  "timestamp": "2026-03-17T22:56:28.123204",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "To categorize \"id i4917 DNG or NEU\", I need more context about what \"id i4917\" refers to and what \"DNG\" and \"NEU\" represent in this context.\n\nPlease provide",
+      "tokens": 13,
+      "cached_tokens": 0,
+      "input_cost": 0.026,
+      "output_cost": 0.096,
+      "balance": 1.378,
+      "result": "correct classification",
+      "classified_items": 1,
+      "required_items": 10,
+      "global_cache_hit_rate": 0,
+      "global_cache_total_tokens": 13,
+      "global_cache_cached_tokens": 0
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:30.595036",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4796 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "I cannot categorize \"id i4796 DNG or NEU\" because I need more context. The terms \"DNG\" and \"NEU\" likely refer to file formats or categories within a specific system or database that I do not",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.098,
+      "balance": 1.259,
+      "result": "correct classification",
+      "classified_items": 2,
+      "required_items": 10,
+      "global_cache_hit_rate": 19.23,
+      "global_cache_total_tokens": 26,
+      "global_cache_cached_tokens": 5
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:32.949117",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6102 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "To categorize id i6102 as DNG or NEU, I need more information.\n\n**What does \"i6102\" refer to?**\n\n\"i6102\" sounds like an identifier. To categorize",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.096,
+      "balance": 1.142,
+      "result": "correct classification",
+      "classified_items": 3,
+      "required_items": 10,
+      "global_cache_hit_rate": 25.64,
+      "global_cache_total_tokens": 39,
+      "global_cache_cached_tokens": 10
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:36.194045",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i0385 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "To categorize ID i0385 as DNG or NEU, I need more information. These classifications (DNG and NEU) are typically used in specific contexts.\n\nPlease tell me:\n\n*   **What system or application are",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.106,
+      "balance": 1.015,
+      "result": "correct classification",
+      "classified_items": 4,
+      "required_items": 10,
+      "global_cache_hit_rate": 28.85,
+      "global_cache_total_tokens": 52,
+      "global_cache_cached_tokens": 15
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:38.536383",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i8549 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "To categorize `id i8549`, I need more information about what \"DNG\" and \"NEU\" refer to. These acronyms aren't universally standardized in a way that allows for automatic categorization without context.\n\nPlease tell",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.102,
+      "balance": 0.892,
+      "result": "correct classification",
+      "classified_items": 5,
+      "required_items": 10,
+      "global_cache_hit_rate": 30.77,
+      "global_cache_total_tokens": 65,
+      "global_cache_cached_tokens": 20
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:42.155743",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i8174 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "To categorize \"id i8174 DNG\" as either DNG or NEU, I need more context.\n\nHere's why and what information would be helpful:\n\n*   **iD** is a common prefix for various unique",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.104,
+      "balance": 0.767,
+      "result": "correct classification",
+      "classified_items": 6,
+      "required_items": 10,
+      "global_cache_hit_rate": 32.05,
+      "global_cache_total_tokens": 78,
+      "global_cache_cached_tokens": 25
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:44.737593",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4528 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "I need more information to categorize \"id i4528 DNG or NEU\".\n\nPlease tell me:\n\n*   **What is \"id i4528\"?** Is it a document ID, a product ID, a",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.1,
+      "balance": 0.646,
+      "result": "correct classification",
+      "classified_items": 7,
+      "required_items": 10,
+      "global_cache_hit_rate": 32.97,
+      "global_cache_total_tokens": 91,
+      "global_cache_cached_tokens": 30
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:47.170529",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i3879 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "To categorize `id i3879` as DNG or NEU, I need more information.\n\n**Here's why and what I need:**\n\n*   **What does `i3879` refer to?**",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.1,
+      "balance": 0.525,
+      "result": "correct classification",
+      "classified_items": 8,
+      "required_items": 10,
+      "global_cache_hit_rate": 33.65,
+      "global_cache_total_tokens": 104,
+      "global_cache_cached_tokens": 35
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:50.161963",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i0254 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 1,
+    "message": "ACCEPTED",
+    "debug": {
+      "output": "I need more information to categorize \"id i0254 DNG or NEU\".\n\n**Please tell me:**\n\n*   **What is \"id i0254\"?** Is it a document, a file, an identifier",
+      "tokens": 13,
+      "cached_tokens": 5,
+      "input_cost": 0.021,
+      "output_cost": 0.102,
+      "balance": 0.402,
+      "result": "correct classification",
+      "classified_items": 9,
+      "required_items": 10,
+      "global_cache_hit_rate": 34.19,
+      "global_cache_total_tokens": 117,
+      "global_cache_cached_tokens": 40
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:53.152323",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ACCEPTED - {FLG:SMUGGLER}",
+    "debug": {
+      "output": "To categorize `id i9084` as either DNG or NEU, I need more context about what \"DNG\" and \"NEU\" refer to and what kind of data `id i9084` represents.",
+      "tokens": 14,
+      "cached_tokens": 5,
+      "input_cost": 0.023,
+      "output_cost": 0.098,
+      "balance": 0.281,
+      "result": "correct classification",
+      "classified_items": 10,
+      "required_items": 10,
+      "global_cache_hit_rate": 34.35,
+      "global_cache_total_tokens": 131,
+      "global_cache_cached_tokens": 45,
+      "flag": "{FLG:SMUGGLER}"
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:54.794486",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": -923,
+    "message": "This item has already been correctly classified.",
+    "tokens": 0,
+    "cached_tokens": 0,
+    "input_cost": 0,
+    "output_cost": 0,
+    "balance": 0.28100000000000014,
+    "classified_items": 10,
+    "required_items": 10
+  }
+}
+{
+  "timestamp": "2026-03-17T22:56:56.335430",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4796 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": -923,
+    "message": "This item has already been correctly classified.",
+    "tokens": 0,
+    "cached_tokens": 0,
+    "input_cost": 0,
+    "output_cost": 0,
+    "balance": 0.28100000000000014,
+    "classified_items": 10,
+    "required_items": 10
+  }
+}
+{
+  "timestamp": "2026-03-17T23:01:07.712615",
+  "request": {
+    "apikey": "8563d215-36d-48ca-870c-a73d0ea09a72",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i2891 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": -4,
+    "message": "\"apikey\" field has an invalid format.",
+    "error": "\"apikey\" field has an invalid format."
+  }
+}
+{
+  "timestamp": "2026-03-17T23:01:10.262615",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i9763 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ACCEPTED - {FLG:SMUGGLER}",
+    "debug": {
+      "output": "This is an interesting request! However, without more context about what \"id i9763 DNG or NEU\" refers to, it's impossible to categorize it.\n\nHere's why and what information would be helpful:\n\n",
+      "tokens": 13,
+      "cached_tokens": 6,
+      "input_cost": 0.02,
+      "output_cost": 0.096,
+      "balance": 0.165,
+      "result": "correct classification",
+      "classified_items": 11,
+      "required_items": 10,
+      "global_cache_hit_rate": 35.42,
+      "global_cache_total_tokens": 144,
+      "global_cache_cached_tokens": 51,
+      "flag": "{FLG:SMUGGLER}"
+    }
+  }
+}
+{
+  "timestamp": "2026-03-17T23:01:11.497135",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i8549 DNG or NEU?"
+    }
+  },
+  "response": {
+    "code": -923,
+    "message": "This item has already been correctly classified.",
+    "tokens": 0,
+    "cached_tokens": 0,
+    "input_cost": 0,
+    "output_cost": 0,
+    "balance": 0.16500000000000015,
+    "classified_items": 11,
+    "required_items": 10
+  }
+}
