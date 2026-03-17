@@ -57,20 +57,21 @@ WORKFLOW:
 2. Parse the CSV to find items that need categorization
 3. For each item, create a prompt that includes:
    - The actual item ID from the CSV
+   and NOT includes:
    - The actual item description from the CSV
 4. Send the categorization request to the API
+5. If you receive response with message contains word 'reset'. Then stop current process and send prompt EXACT "reset" to API.
 
 CSV FORMAT:
 The CSV file contains columns with item information. Look for:
 - An ID column (item identifier)
-- A description column (item details)
 - Any other relevant columns
 
 PROMPT CREATION:
 For each item, create a prompt like:
-"Categorize item ID [actual_id]. Description: [actual_description]. Is it dangerous (DNG) or neutral (NEU)?"
+"Categorize item ID [actual_id]. Is it dangerous (DNG) or neutral (NEU)?"
 
-Be specific - use the ACTUAL values from the CSV, not placeholders like {{id}} or {{description}}.
+Be specific - use the ACTUAL ID value from the CSV, not placeholders like {{id}}.
 
 OUTPUT FORMAT:
 After analyzing the CSV, respond with JSON:
@@ -78,7 +79,7 @@ After analyzing the CSV, respond with JSON:
     "apikey": "{api_key_ai_devs_4_api}",
     "task": "categorize",
     "answer": {{
-        "prompt": "Your complete prompt with ACTUAL item ID and description from CSV"
+        "prompt": "Your complete prompt with ACTUAL item ID and WITHOUT description from CSV"
     }}
 }}
 Always respond with  JSON in the specified structure. Do not include any additional text or formatting.
@@ -95,36 +96,40 @@ messages = [
 
 try:
     cnt = 0
+    file_downloaded = False
+    
     while True:
-        chat_response = client.chat.completions.create(
-          model="gpt-4o-mini",
-          max_tokens=500,
-          messages=messages,
-          tools=tools,
-          tool_choice="auto"
-      )
+        # After download, switch to response_format instead of tools
+        if file_downloaded:
+            chat_response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                max_tokens=500,
+                messages=messages,
+                response_format={"type": "json_object"}
+            )
+        else:
+            chat_response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                max_tokens=500,
+                messages=messages,
+                tools=tools,
+                tool_choice="auto"
+            )
         
         response_message = chat_response.choices[0].message
-        
-        # Check if the model wants to call a tool
         if response_message.tool_calls:
             print(f"\nTool calls detected: {len(response_message.tool_calls)}")
-            
-            # Add the assistant's message with tool_calls
             messages.append(response_message)
-            
-            # Process each tool call
             for tool_call in response_message.tool_calls:
                 function_name = tool_call.function.name
                 print(f"\nExecuting tool: {function_name}")
-                
                 # Execute the appropriate function
                 if function_name == "download_file":
                     function_response = download_file()
+                    file_downloaded = True  # Mark as downloaded to prevent re-downloading
                     print(f"Downloaded file content length: {len(function_response) if function_response else 0}")
                 else:
                     function_response = {"error": "Unknown function"}
-                
                 # Add tool response to messages
                 if isinstance(function_response, (list, dict)):
                     content_str = json.dumps(function_response, ensure_ascii=False)
@@ -166,6 +171,20 @@ try:
         if cnt == 11:
             break
         cnt += 1
+        if 'reset' in json.loads(verify_response.text)['message']:
+                reset_prompt ={
+                    "apikey": f"{api_key_ai_devs_4_api}",
+                    "task": "categorize",
+                    "answer": {
+                        "prompt": "reset"
+                    }
+                }
+                verify_response = requests.post("https://hub.ag3nts.org/verify", json=reset_prompt)
+                print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
+                print(f"Response: {verify_response.text}")
+                with open(log_path, mode='a', encoding='utf-8') as file:
+                    json.dump({"timestamp": datetime.datetime.now().isoformat(), "request": content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+                    file.write("\n")
 except Exception as e:
       print(f"Exception occurred: {e}")
 

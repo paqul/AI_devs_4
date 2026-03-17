@@ -17,3 +17,322 @@
   },
   "response": "{\n    \"code\": -940,\n    \"message\": \"Prompt does not contain an item identifier.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
 }
+{
+  "timestamp": "2026-03-17T21:15:55.385423",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i7391. Description: Reactor fuel cassette containing enriched uranium pellets for portable nuclear power units. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"The item ID i7391, described as a \\\"Reactor fuel cassette containing enriched uranium pellets for portable nuclear power units,\\\" should be categorized as **dangerous (DNG)**.\\n\\nHere's why:\\n\\n*   **Enriched Uranium\",\n        \"tokens\": 38,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.076,\n        \"output_cost\": 0.108,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 38,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:16:06.359098",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i7391. Description: Reactor fuel cassette containing enriched uranium pellets for portable nuclear power units. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 38,\n    \"cached_tokens\": 38,\n    \"input_cost\": 0.038,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:22:13.468895",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"Let's analyze the item ID i6047:\\n\\n*   **Description:** \\\"Reactor fuel cassette with experimental thorium-based fuel composition.\\\"\\n\\nHere's the categorization:\\n\\n*   **Dangerous (DNG)**\\n\\n**Reason\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.118,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:22:41.033058",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:22:48.193685",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:25:09.285269",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:31:43.465918",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"The item ID i6047, described as a \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" is **Dangerous (DNG)**.\\n\\nHere's why:\\n\\n*   **Reactor Fuel:** The term \\\"reactor fuel\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.116,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:32:09.396502",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:34:20.536810",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:34:20.628453",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:34:34.551487",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"**DNG** - Dangerous\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.012,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:35:09.527291",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:35:15.493631",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:35:21.589309",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"The item ID i6047, described as a \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" should be categorized as **DNG (Dangerous)**.\\n\\nHere's why:\\n\\n*   **Reactor Fuel:** By definition\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:35:33.176816",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:35:58.139299",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:36:05.713318",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"The item ID i6047, described as \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" should be categorized as **Dangerous (DNG)**.\\n\\nHere's why:\\n\\n*   **Reactor Fuel:** The primary purpose\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:37:54.881846",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:37:59.868972",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:38:05.543611",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"Based on the description \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" the item ID i6047 should be categorized as **DNG (Dangerous)**.\\n\\nHere's why:\\n\\n*   **Reactor fuel:** This immediately\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:04.380532",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:07.492779",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:11.964089",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"The item ID i6047, described as a \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" can be categorized as **Dangerous (DNG)**.\\n\\nHere's why:\\n\\n*   **Reactor fuel:** This inherently\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:30.926739",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:33.863137",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:39.988395",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"The item ID i6047, described as a \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" is **Dangerous (DNG)**.\\n\\nHere's why:\\n\\n*   **Reactor Fuel:** By definition, reactor fuel\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:52.792441",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 37,\n    \"cached_tokens\": 37,\n    \"input_cost\": 0.037,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:39:54.825314",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:40:00.258512",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Description: Reactor fuel cassette with experimental thorium-based fuel composition. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"Item ID i6047, described as a \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" is best categorized as **DNG (Dangerous)**.\\n\\nHere's why:\\n\\n*   **Reactor Fuel:** This inherently implies\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
