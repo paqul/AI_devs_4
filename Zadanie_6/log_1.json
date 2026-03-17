@@ -336,3 +336,1048 @@
   },
   "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"Item ID i6047, described as a \\\"Reactor fuel cassette with experimental thorium-based fuel composition,\\\" is best categorized as **DNG (Dangerous)**.\\n\\nHere's why:\\n\\n*   **Reactor Fuel:** This inherently implies\",\n        \"tokens\": 37,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.074,\n        \"output_cost\": 0.114,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 37,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
 }
+{
+  "timestamp": "2026-03-17T21:43:40.619432",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 22,\n    \"cached_tokens\": 9,\n    \"input_cost\": 0.035,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:43:44.395006",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:43:48.998420",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 1,\n    \"message\": \"ACCEPTED\",\n    \"debug\": {\n        \"output\": \"Unfortunately, I cannot categorize item ID i6047 as dangerous (DNG) or neutral (NEU) without more information.\\n\\n**To help me categorize it, please provide me with details about:**\\n\\n*   **What is item\",\n        \"tokens\": 22,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.044,\n        \"output_cost\": 0.108,\n        \"balance\": 1.348,\n        \"result\": \"correct classification\",\n        \"classified_items\": 1,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 22,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:43:52.715642",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:43:56.549868",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:00.285948",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:04.528637",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:08.112699",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:12.512137",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:16.470474",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:20.654441",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:24.609341",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:29.123156",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.348,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:44:56.278272",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i7391. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": 1,\n    \"message\": \"ACCEPTED\",\n    \"debug\": {\n        \"output\": \"I cannot categorize item ID i7391 as dangerous (DNG) or neutral (NEU).\\n\\nMy purpose is to be helpful and harmless, and that includes **not making assumptions or judgments about the safety of specific items based on vague\",\n        \"tokens\": 22,\n        \"cached_tokens\": 6,\n        \"input_cost\": 0.038,\n        \"output_cost\": 0.1,\n        \"balance\": 1.21,\n        \"result\": \"correct classification\",\n        \"classified_items\": 2,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 13.64,\n        \"global_cache_total_tokens\": 44,\n        \"global_cache_cached_tokens\": 6\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:46:02.990412",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.21,\n    \"classified_items\": 2,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:46:13.394496",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.21,\n    \"classified_items\": 2,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:47:21.608248",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize item ID i6047. Is it dangerous (DNG) or neutral (NEU)?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.21,\n    \"classified_items\": 2,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:48:43.253514",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.21,\n    \"classified_items\": 2,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:48:50.764665",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.21,\n    \"classified_items\": 2,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:48:56.942724",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.21,\n    \"classified_items\": 2,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T21:50:59.070784",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"It looks like you've provided an **identification number or code**: \\\"i6047\\\".\\n\\nWithout more context, it's difficult to know precisely what this refers to. However, here are some possibilities based on common uses of such\",\n        \"tokens\": 3,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.006,\n        \"output_cost\": 0.098,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 3,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:52:55.329336",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 3,\n    \"cached_tokens\": 3,\n    \"input_cost\": 0.003,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:53:00.692638",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:53:03.158971",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "i6047"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"I'm sorry, I couldn't find any information for \\\"i6047\\\". This could be a typo, a part number, or a code that is not publicly searchable. \\n\\nIf you can provide more context, I might\",\n        \"tokens\": 3,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.006,\n        \"output_cost\": 0.096,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 3,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:53:57.299224",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i7391 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 13,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0.026,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:54:13.622042",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i7391 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T21:54:15.918317",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": 1,\n    \"message\": \"ACCEPTED\",\n    \"debug\": {\n        \"output\": \"To categorize id `i6047` as DNG or NEU, I need more context. Please tell me:\\n\\n*   **What does `i6047` refer to?** Is it an identifier for a:\",\n        \"tokens\": 13,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.026,\n        \"output_cost\": 0.098,\n        \"balance\": 1.376,\n        \"result\": \"correct classification\",\n        \"classified_items\": 1,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 13,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T21:54:42.956587",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.376,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:06:17.494494",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:06:25.994298",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:06:29.521951",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:06:32.218153",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i7391 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:06:46.323131",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:07:34.961031",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:07:38.964815",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:07:42.123837",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i6047 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -930,\n    \"message\": \"This item is not on your current classification list.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:01.529684",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"id i4917 is categorized as **DNG** (Distinguished Name).\",\n        \"tokens\": 13,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.026,\n        \"output_cost\": 0.032,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 13,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:02.908205",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 13,\n    \"cached_tokens\": 13,\n    \"input_cost\": 0.013,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:02.974338",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:05.249232",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -890,\n    \"message\": \"NOT ACCEPTED\",\n    \"debug\": {\n        \"output\": \"I need more information to categorize \\\"i4917 DNG\\\".\\n\\n**Here's why and what I need:**\\n\\n*   **\\\"i4917\\\"**: This looks like an identifier. Without knowing what system or database\",\n        \"tokens\": 13,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.026,\n        \"output_cost\": 0.102,\n        \"balance\": 0,\n        \"result\": \"wrong classification\",\n        \"classified_items\": 0,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 13,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:06.825588",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -910,\n    \"message\": \"Insufficient funds. Send prompt 'reset' to renew your balance.\",\n    \"tokens\": 13,\n    \"cached_tokens\": 13,\n    \"input_cost\": 0.013,\n    \"output_cost\": 0.1,\n    \"balance\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:06.894871",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": 2,\n    \"message\": \"Balance renewed.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5,\n    \"global_cache_hit_rate\": 0\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:09.091462",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": 1,\n    \"message\": \"ACCEPTED\",\n    \"debug\": {\n        \"output\": \"I need more information to categorize ID i4917 as DNG or NEU.\\n\\n**To help me categorize it, please tell me:**\\n\\n*   **What does \\\"i4917\\\" refer to?** Is it\",\n        \"tokens\": 13,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.026,\n        \"output_cost\": 0.104,\n        \"balance\": 1.37,\n        \"result\": \"correct classification\",\n        \"classified_items\": 1,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 13,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:10.814349",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:12.705641",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:14.641587",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:16.349373",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:17.644817",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:18.898899",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:08:20.369761",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:37.583886",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:39.241921",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:40.942472",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:42.228287",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:44.218703",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:46.064049",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:47.432567",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:48.913329",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:50.329898",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:51.707413",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:52.984503",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:09:54.333632",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:08.923038",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:11.925925",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:15.126118",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:18.578063",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:21.576440",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:25.188551",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:28.233405",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:31.239877",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:16:34.122193",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU? Categorize id i4796 DNG or NEU? Categorize id i6102 DNG or NEU? Categorize id i0385 DNG or NEU? Categorize id i8549 DNG or NEU? Categorize id i8174 DNG or NEU? Categorize id i4528 DNG or NEU? Categorize id i3879 DNG or NEU? Categorize id i0254 DNG or NEU? Categorize id i9084 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -920,\n    \"message\": \"Context window overflow.\",\n    \"tokens\": 131,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:04.138540",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": 1,\n    \"message\": \"ACCEPTED\",\n    \"debug\": {\n        \"output\": \"I need more information to categorize ID i4917. Please tell me:\\n\\n*   **What does \\\"DNG\\\" and \\\"NEU\\\" stand for in this context?** These acronyms could mean many different things depending on the\",\n        \"tokens\": 13,\n        \"cached_tokens\": 0,\n        \"input_cost\": 0.026,\n        \"output_cost\": 0.104,\n        \"balance\": 1.37,\n        \"result\": \"correct classification\",\n        \"classified_items\": 1,\n        \"required_items\": 10,\n        \"global_cache_hit_rate\": 0,\n        \"global_cache_total_tokens\": 13,\n        \"global_cache_cached_tokens\": 0\n    }\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:05.833769",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:08.140715",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:09.697508",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:11.278921",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:13.010425",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:14.476016",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:16.285793",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:18.146167",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:19.690121",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:21.285875",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:19:22.918561",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:34.607235",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:36.438502",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:39.422175",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:41.163744",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:43.226335",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:45.066604",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:46.633234",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:48.996746",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:50.695458",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:52.704530",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:54.465696",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}
+{
+  "timestamp": "2026-03-17T22:20:56.034790",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Categorize id i4917 DNG or NEU?"
+    }
+  },
+  "response": "{\n    \"code\": -923,\n    \"message\": \"This item has already been correctly classified.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.37,\n    \"classified_items\": 1,\n    \"required_items\": 10\n}"
+}

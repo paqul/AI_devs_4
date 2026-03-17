@@ -54,13 +54,12 @@ You are a categorization assistant analyzing items for danger assessment from a 
 
 WORKFLOW:
 1. First, call the "download_file" tool to get the CSV file content
-2. Parse the CSV to find items that need categorization
-3. For each item, create a prompt that includes:
-   - The actual item ID from the CSV
-   and NOT includes:
-   - The actual item description from the CSV
-4. Send the categorization request to the API
-5. If you receive response with message contains word 'reset'. Then stop current process and send prompt EXACT "reset" to API.
+2. Parse the CSV to find ALL items that need categorization
+3. Create a SINGLE prompt that includes ONE item ID from the CSV
+4. Send the categorization request to the API with ALL items at once
+5. Remember context of all responses
+6. Create the same prompt what before but with the next item ID from the CSV and so on until all items are categorized
+7. Remember context of all responses and do not reset context until you receive "reset" prompt from the API
 
 CSV FORMAT:
 The CSV file contains columns with item information. Look for:
@@ -68,21 +67,26 @@ The CSV file contains columns with item information. Look for:
 - Any other relevant columns
 
 PROMPT CREATION:
-For each item, create a prompt like:
-"Categorize item ID [actual_id]. Is it dangerous (DNG) or neutral (NEU)?"
+Extract ALL item IDs from the CSV and create a single prompt that includes only one of them.
+For example, if there are 10 items with IDs i6047, i7391, i8234, etc., create a prompt like:
+"Categorize id i6047 DNG or NEU?" (include one by one item)
+In Next Propmpt, include the next item ID and so on until all items are categorized.
 
-Be specific - use the ACTUAL ID value from the CSV, not placeholders like {{id}}.
+IMPORTANT:
+- Include ONE item from the CSV in a SINGLE prompt
+- Use minimal prompt format: "Categorize id [id] DNG or NEU?" for each item
+- Do NOT include descriptions or any other information
 
 OUTPUT FORMAT:
 After analyzing the CSV, respond with JSON:
 {{
     "apikey": "{api_key_ai_devs_4_api}",
-    "task": "categorize",
+    "task": "categorize", 
     "answer": {{
-        "prompt": "Your complete prompt with ACTUAL item ID and WITHOUT description from CSV"
+        "prompt": "Your complete prompt with ONE item ID (e.g., 'Categorize id i6047')"
     }}
 }}
-Always respond with  JSON in the specified structure. Do not include any additional text or formatting.
+Always respond with JSON in the specified structure. Do not include any additional text or formatting.
 """
 
 print("\nSending POST request to https://hub.ag3nts.org/verify...")
@@ -91,7 +95,7 @@ client = OpenAI(api_key=my_api_key)
 
 messages = [
     {"role": "system", "content": categorize_system_prompt},
-    {"role": "user", "content": "Please download the CSV file, analyze it, and create a categorization prompt for the first item that needs to be categorized."}
+    {"role": "user", "content": "Please download the CSV file, analyze it, and create a categorization prompt for the one by one item that needs to be categorized."}
 ]
 
 try:
@@ -146,27 +150,15 @@ try:
             # Get final response from model with tool results
             print("\nGetting final response from OpenAI with tool results...")
             continue  # Loop back to make another API call with tool results
-        
-        # No tool calls, process the actual response
-
-        chat_response = client.chat.completions.create(
-          model="gpt-4o-mini",
-          max_tokens=500,
-          messages=messages,
-          response_format={"type": "json_object"}
-      )
-        
-        response_message = chat_response.choices[0].message
         raw_content = response_message.content
-
         content = json.loads(raw_content)
         print(datetime.datetime.now().isoformat())
         verify_response = requests.post("https://hub.ag3nts.org/verify", json=content)
         print(f"Status Code: {verify_response.status_code}")
         print(f"Response: {verify_response.text}")
-        log_path = Path(__file__).parent / "log_1.json"
+        log_path = Path(__file__).parent / "log_4.json"
         with open(log_path, mode='a', encoding='utf-8') as file:
-            json.dump({"timestamp": datetime.datetime.now().isoformat(), "request": content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+            json.dump({"timestamp": datetime.datetime.now().isoformat(), "request": content, "response": json.loads(verify_response.text)}, file, indent=2, ensure_ascii=False)
             file.write("\n")
         if cnt == 11:
             break
