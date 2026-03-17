@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-03-17T20:44:52.051730",
+  "request": {
+    "tool": "download_file",
+    "parameters": {}
+  },
+  "response": "{\n    \"code\": -1,\n    \"message\": \"Missing \\\"apikey\\\" field.\",\n    \"error\": \"Missing \\\"apikey\\\" field.\"\n}"
+}
+{
+  "timestamp": "2026-03-17T20:51:36.336250",
+  "request": {
+    "apikey": "[AIDEVS_API_KEY_REDACTED]",
+    "task": "categorize",
+    "answer": {
+      "prompt": "Does item ID {id} pose a danger? Its description is {description}."
+    }
+  },
+  "response": "{\n    \"code\": -940,\n    \"message\": \"Prompt does not contain an item identifier.\",\n    \"tokens\": 0,\n    \"cached_tokens\": 0,\n    \"input_cost\": 0,\n    \"output_cost\": 0,\n    \"balance\": 1.5\n}"
+}

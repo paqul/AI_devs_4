@@ -24,78 +24,148 @@ def download_file():
     try:
         response = requests.get(file_url)
         response.raise_for_status()  # Check if the request was successful
-        with open(f"Zadanie_6/categorize_{current_time}.csv", "wb") as f:
+        file_path = Path(__file__).parent / f"categorize_{current_time}.csv"
+        with open(file_path, "wb") as f:
             f.write(response.content)
-        print("File downloaded successfully.")
-        return response.content
+        print(f"File downloaded successfully to {file_path}")
+        return response.content.decode('utf-8')
     except requests.RequestException as e:
         print(f"Error downloading file: {e}")
+        return None
+
+# Define tools for OpenAI
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "download_file",
+            "description": "Download the latest categorize.csv file from the API. Returns the CSV content as a string.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
+    }
+]
     
 categorize_system_prompt = f"""
-You are a categorization prompt engineer. Your task is send reqest in the proper format to get categorization of the item.
-You will receive description of the item and you need to categorize it as DNG (dangerous) or NEU (neutral).
+You are a categorization assistant analyzing items for danger assessment from a CSV file.
 
-AVAILABLE ACTIONS:
-1. user_prompt - Use the user prompt to ask for categorization of the item. Always use this action when you need to categorize an item based on its description.
-2. reset - Reset the conversation and start over with a new item description. Use this action every time, IF you received  a response with Status Code understood as error (e.g., 4xx or 5xx) from the API after sending categorization request. After reset, you will receive a new item description to categorize.
+WORKFLOW:
+1. First, call the "download_file" tool to get the CSV file content
+2. Parse the CSV to find items that need categorization
+3. For each item, create a prompt that includes:
+   - The actual item ID from the CSV
+   - The actual item description from the CSV
+4. Send the categorization request to the API
 
-AVAILABLE TOOLS:
-1. download_file - Download the latest categorize.csv file from the API after EVERY reset action. Use function download_file() to get the file content. Analyze the file to find relevant information about previously categorized items, their descriptions, and categories. This can help you answer the operator's questions about item categorization and assist in categorizing new items. Do not change format in any document.
+CSV FORMAT:
+The CSV file contains columns with item information. Look for:
+- An ID column (item identifier)
+- A description column (item details)
+- Any other relevant columns
 
-IMPORTANT WORKFLOW:
-To get categorize of a item, you MUST follow this sequence:
-1. First: Call "download_file" tool to get content of the latest categorize.csv file and analyze it to find relevant information about previously categorized items, their descriptions, and categories. This can help you answer the operator's questions about item categorization and assist in categorizing new items. Do not change format in any document.
-2. Get the item description and call "user_prompt" action with the description to get categorization of the item as DNG (dangerous) or NEU (neutral), and remember it for future reference.
-3. If you receive a response with Status Code understood as error (e.g., 4xx or 5xx) from the API after sending categorization request, call "reset" action to reset the conversation and start over with a new item description. After reset, you will receive a new item description to categorize. Always follow this step if you receive an error response from the API.
+PROMPT CREATION:
+For each item, create a prompt like:
+"Categorize item ID [actual_id]. Description: [actual_description]. Is it dangerous (DNG) or neutral (NEU)?"
+
+Be specific - use the ACTUAL values from the CSV, not placeholders like {{id}} or {{description}}.
 
 OUTPUT FORMAT:
-Always respond with JSON in this EXACT structure:
+After analyzing the CSV, respond with JSON:
 {{
     "apikey": "{api_key_ai_devs_4_api}",
     "task": "categorize",
     "answer": {{
-        "action": "action_name",
+        "prompt": "Your complete prompt with ACTUAL item ID and description from CSV"
     }}
 }}
+Always respond with  JSON in the specified structure. Do not include any additional text or formatting.
 """
 
 print("\nSending POST request to https://hub.ag3nts.org/verify...")
-standard_data_request_help = {
-  "apikey": api_key_ai_devs_4_api,
-  "task": "categorize",
-  "answer": {
-    "prompt": "Does item ID {id} pose a danger? Its description is {description}. Respond with DNG or NEU."
-  }
-}
 
 client = OpenAI(api_key=my_api_key)
 
-chat_response = client.chat.completions.create(
-          model="gpt-4o-mini",
-          max_tokens=100,
-          messages=standard_data_request_help,
-          response_format={"type": "json_object"}
-      )
-
-raw_content = chat_response.choices[0].message.content
-content = json.loads(raw_content)
+messages = [
+    {"role": "system", "content": categorize_system_prompt},
+    {"role": "user", "content": "Please download the CSV file, analyze it, and create a categorization prompt for the first item that needs to be categorized."}
+]
 
 try:
+    cnt = 0
     while True:
+        chat_response = client.chat.completions.create(
+          model="gpt-4o-mini",
+          max_tokens=500,
+          messages=messages,
+          tools=tools,
+          tool_choice="auto"
+      )
+        
+        response_message = chat_response.choices[0].message
+        
+        # Check if the model wants to call a tool
+        if response_message.tool_calls:
+            print(f"\nTool calls detected: {len(response_message.tool_calls)}")
+            
+            # Add the assistant's message with tool_calls
+            messages.append(response_message)
+            
+            # Process each tool call
+            for tool_call in response_message.tool_calls:
+                function_name = tool_call.function.name
+                print(f"\nExecuting tool: {function_name}")
+                
+                # Execute the appropriate function
+                if function_name == "download_file":
+                    function_response = download_file()
+                    print(f"Downloaded file content length: {len(function_response) if function_response else 0}")
+                else:
+                    function_response = {"error": "Unknown function"}
+                
+                # Add tool response to messages
+                if isinstance(function_response, (list, dict)):
+                    content_str = json.dumps(function_response, ensure_ascii=False)
+                else:
+                    content_str = str(function_response) if function_response else ""
+                
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "name": function_name,
+                    "content": content_str
+                })
+            
+            # Get final response from model with tool results
+            print("\nGetting final response from OpenAI with tool results...")
+            continue  # Loop back to make another API call with tool results
+        
+        # No tool calls, process the actual response
+
+        chat_response = client.chat.completions.create(
+          model="gpt-4o-mini",
+          max_tokens=500,
+          messages=messages,
+          response_format={"type": "json_object"}
+      )
+        
+        response_message = chat_response.choices[0].message
+        raw_content = response_message.content
+
+        content = json.loads(raw_content)
         print(datetime.datetime.now().isoformat())
         verify_response = requests.post("https://hub.ag3nts.org/verify", json=content)
         print(f"Status Code: {verify_response.status_code}")
         print(f"Response: {verify_response.text}")
-        # if verify_response.status_code == 429:
-        # retry_after = json.loads(verify_response.text)['retry_after']
-        # print(f"Rate limit exceeded. Waiting for {retry_after} seconds before retrying...")
-        # sleep(retry_after + 1)  # Wait for the specified retry time plus a small buffer
-        # elif verify_response.status_code == 503:
-        # print(f"Service unavailable. Waiting for {wait_time_503} seconds before retrying...")
-        # sleep(wait_time_503)
-        # wait_time_503 *= 2  # Exponential backoff for 503 errors
-        # else:
-        break
+        log_path = Path(__file__).parent / "log_1.json"
+        with open(log_path, mode='a', encoding='utf-8') as file:
+            json.dump({"timestamp": datetime.datetime.now().isoformat(), "request": content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+            file.write("\n")
+        if cnt == 11:
+            break
+        cnt += 1
 except Exception as e:
       print(f"Exception occurred: {e}")
 
