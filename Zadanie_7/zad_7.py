@@ -56,7 +56,18 @@ def get_correct_solution_image():
         # Analyze the image with vision
         analysis = analyze_image_with_vision(
             "solved_electricity.png",
-            "Describe this 3x3 grid puzzle image in detail. For each cell, describe the orientation of the pieces and how they connect. Use row and column coordinates (1-3)."
+            """Analyze this 3x3 electricity grid puzzle. Describe EACH cell in this EXACT format:
+
+Cell (Row, Column): [Orientation in degrees: 0/90/180/270] | [Wire connections: List only N, S, E, W sides that have wires]
+
+Example format:
+Cell (1,1): 0° | N,E
+Cell (1,2): 90° | S,W
+...continue for all 9 cells...
+
+Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
+Use ONLY 0°, 90°, 180°, or 270° for orientation.
+List wire connections in alphabetical order (E,N,S,W)."""
         )
         return analysis
     else:
@@ -73,12 +84,33 @@ def get_current_image():
         # Analyze the image with vision
         analysis = analyze_image_with_vision(
             "current_electricity.png",
-            "Describe this 3x3 grid puzzle image in detail. For each cell (row, column), describe the current orientation of the pieces and how they connect. Use row and column coordinates (1-3)."
+            """Analyze this 3x3 electricity grid puzzle. Describe EACH cell in this EXACT format:
+
+Cell (Row, Column): [Orientation in degrees: 0/90/180/270] | [Wire connections: List only N, S, E, W sides that have wires]
+
+Example format:
+Cell (1,1): 0° | N,E
+Cell (1,2): 90° | S,W
+...continue for all 9 cells...
+
+Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
+Use ONLY 0°, 90°, 180°, or 270° for orientation.
+List wire connections in alphabetical order (E,N,S,W)."""
         )
         return analysis
     else:
         print(f"Failed to download current solution image. Status code: {image_response.status_code}")
         return "Failed to download image"
+    
+def comparation_images():
+    correct_analysis = get_correct_solution_image()
+    current_analysis = get_current_image()
+    
+    print("\n--- Correct Solution Analysis ---")
+    print(correct_analysis)
+    
+    print("\n--- Current State Analysis ---")
+    print(current_analysis)
 
 def rotate_image(row, column):
         rotation_request = {
@@ -99,34 +131,60 @@ def rotate_image(row, column):
 modified_image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png?reset=1")
         
 
-system_prompt = """You are solving a 3x3 electricity grid puzzle. Your goal is to rotate pieces until the current grid matches the target solution.
+system_prompt = """You are solving a 3x3 electricity grid puzzle. Your goal is to rotate pieces until the current grid EXACTLY matches the target solution.
 
 AVAILABLE TOOLS:
-- get_correct_solution_image(): Returns description of the TARGET grid (the goal state)
-- get_current_image(): Returns description of the CURRENT grid state
-- rotate_image(row, column): Rotates a piece 90° clockwise. Row and column are 1-3 (1=top/left, 3=bottom/right)
+- get_correct_solution_image(): Returns TARGET grid in format "Cell (R,C): Degrees | Connections"
+- get_current_image(): Returns CURRENT grid in format "Cell (R,C): Degrees | Connections"
+- rotate_image(row, column): Rotates a piece 90° clockwise. Row and column are 1-3
 
-INSTRUCTIONS:
-1. First, call get_correct_solution_image() to see the target
-2. Then call get_current_image() to see current state
-3. Compare both descriptions cell by cell (row 1-3, column 1-3)
-4. For each cell that differs, call rotate_image(row, column) ONCE
-5. After making rotations, call get_current_image() again to check progress
-6. Repeat comparison and rotation until all pieces match
-7. When current matches target completely, provide a final text answer summarizing the solution
+COMPARISON METHOD - Do 1:1 line-by-line comparison:
+1. Get both descriptions (target and current)
+2. For each Cell (R,C) position, compare the two lines directly:
+   
+   TARGET:  Cell (1,1): 0° | E,N
+   CURRENT: Cell (1,1): 90° | N,W
+   
+   ✓ Position matches? (1,1) = (1,1) YES
+   ✓ Orientation matches? 0° = 90° NO → MISMATCH
+   ✓ Connections match? E,N = N,W NO → MISMATCH
+   → ACTION: rotate_image(1, 1)
+
+3. A cell MATCHES only when orientation AND connections are IDENTICAL
+4. Process all 9 cells this way
+
+WORKFLOW:
+1. Call get_correct_solution_image() → save target data
+2. Call get_current_image() → get current data
+3. Compare line-by-line for cells (1,1) through (3,3)
+4. Rotate any cells where orientation OR connections differ
+5. After rotations, call get_current_image() again
+6. Repeat until ALL 9 cells match exactly (same degrees AND same connections)
+7. When all match, provide final answer
 
 IMPORTANT:
-- Only rotate pieces that DON'T match the target
-- Each rotate_image() call rotates 90° clockwise
-- A piece may need 1-3 rotations to match (90°, 180°, or 270°)
-- When all pieces match perfectly, STOP calling tools and provide your final answer
+- Compare EVERY cell position 1:1
+- Both orientation (degrees) AND connections (N/S/E/W) must be identical
+- When all 9 cells match perfectly, STOP and provide final answer
 """
 
 client = OpenAI(api_key=my_api_key)
 
 messages = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": "Solve the electricity puzzle. Compare each cell position carefully and rotate only mismatched pieces. When done, confirm the solution."}
+    {"role": "user", "content": """Solve the electricity puzzle using 1:1 comparison.
+
+STEP BY STEP:
+1. Get target format: Cell (R,C): Degrees | Connections
+2. Get current format: Cell (R,C): Degrees | Connections  
+3. Compare each line directly:
+   - Cell (1,1): Does orientation match? Do connections match?
+   - Cell (1,2): Does orientation match? Do connections match?
+   - ...continue for all 9 cells...
+4. Rotate any cell where EITHER value differs
+5. Re-check after rotations
+
+Only when ALL 9 comparisons show EXACT match (same degrees AND same connections), then confirm completion."""}
 ]
 
 print("First User prompt:")
