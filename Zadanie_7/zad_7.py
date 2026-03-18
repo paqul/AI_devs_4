@@ -64,7 +64,7 @@ def get_correct_solution_image():
         return "Failed to download image"
 
 def get_current_image():
-    image_response = requests.get(f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/electricity.png")
+    image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png")
     if image_response.status_code == 200:
         with open("current_electricity.png", "wb") as f:
             f.write(image_response.content)
@@ -110,6 +110,7 @@ WORKFLOW:
 4. For each piece that needs to be rotated, call rotate(row, column) with the appropriate row and column indices to rotate the piece.
 5. Repeat steps 2-4 until the current image matches the correct solution image, indicating that the puzzle is solved.
 Remember to keep track of the state of the grid after each rotation and adjust your strategy accordingly to efficiently solve the puzzle. Good luck!
+6. Once the puzzle is solved, provide a final answer describing the solution and include the analysis of both the correct image and the current image in the final answer.
 """
 client = OpenAI(api_key=my_api_key)
 
@@ -182,6 +183,11 @@ available_functions = {
 for i in range(10):
     print(f"\n--- Iteration {i+1} ---")
     
+    # Capture messages sent as request
+    request_snapshot = [{"role": m.get("role") if isinstance(m, dict) else m.role, 
+                         "content": m.get("content") if isinstance(m, dict) else m.content} 
+                        for m in messages[-3:]]  # Last 3 messages for context
+    
     chat_response = client.chat.completions.create(
         model="gpt-4o-mini",
         max_completion_tokens=2000,
@@ -192,6 +198,26 @@ for i in range(10):
     
     response_message = chat_response.choices[0].message
     messages.append(response_message)  # Append the whole message object first
+    
+    # Prepare response data for logging
+    if response_message.tool_calls:
+        response_data = {
+            "tool_calls": [{"name": tc.function.name, "arguments": tc.function.arguments} 
+                          for tc in response_message.tool_calls]
+        }
+    else:
+        response_data = {"content": response_message.content}
+    
+    # Log the request and response
+    with open(os.path.join("answer_log_paths", "answer_log_4.json"), mode='a', encoding='utf-8') as file:
+        log_entry = {
+            "timestamp": datetime.datetime.now().isoformat(),
+            "iteration": i+1,
+            "request": request_snapshot,
+            "response": response_data
+        }
+        json.dump(log_entry, file, indent=2, ensure_ascii=False)
+        file.write("\n")
     
     if response_message.tool_calls:
         for tool_call in response_message.tool_calls:
@@ -210,13 +236,7 @@ for i in range(10):
                 "content": str(result) if result else "Success"
             })
     else:
+        # No tool calls - this is the final answer
         print(f"Final answer: {response_message.content}")
-        
-        with open(os.path.join("answer_log_paths", "answer_log_3.json"), mode='a+', encoding='utf-8') as file:
-            json.dump({
-                "timestamp": datetime.datetime.now().isoformat(),
-                "iteration": i+1,
-                "response": response_message.content
-            }, file, indent=2, ensure_ascii=False)
-            file.write("\n")
+        break  # Exit the loop
 
