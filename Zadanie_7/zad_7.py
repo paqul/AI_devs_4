@@ -88,11 +88,16 @@ def rotate_image(row, column):
                 "rotate": f"{row}x{column}"
             }
             }
-        modified_image_response = requests.post(f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/electricity.png", json=rotation_request)
+        modified_image_response = requests.post(f"https://hub.ag3nts.org/verify", json=rotation_request)
         if modified_image_response.status_code == 200:
             print(f"Rotated piece at row {row}, column {column} successfully.")
         else:
             print(f"Failed to rotate piece at row {row}, column {column}. Status code: {modified_image_response.status_code}")
+
+# |RESET|
+# https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png?reset=1
+modified_image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png?reset=1")
+        
 
 system_prompt = f"""You are an agent solving a puzzle called "Electricity". 
 The goal of the puzzle is to rotate the pieces of a grid to connect the power source according to schematic.
@@ -209,7 +214,7 @@ for i in range(10):
         response_data = {"content": response_message.content}
     
     # Log the request and response
-    with open(os.path.join("answer_log_paths", "answer_log_4.json"), mode='a', encoding='utf-8') as file:
+    with open(os.path.join("answer_log_paths", "answer_log_final.json"), mode='a', encoding='utf-8') as file:
         log_entry = {
             "timestamp": datetime.datetime.now().isoformat(),
             "iteration": i+1,
