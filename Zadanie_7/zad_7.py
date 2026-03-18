@@ -21,15 +21,47 @@ def encode_image(image_path):
     with open(image_path, "rb") as image_file:
         return base64.b64encode(image_file.read()).decode('utf-8')
 
+def analyze_image_with_vision(image_path, prompt):
+    """Use GPT-4 Vision to analyze an image"""
+    client_vision = OpenAI(api_key=my_api_key)
+    base64_image = encode_image(image_path)
+    
+    response = client_vision.chat.completions.create(
+        model="gpt-4o-mini",
+        max_tokens=2000,
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:image/png;base64,{base64_image}"
+                        }
+                    }
+                ]
+            }
+        ]
+    )
+    return response.choices[0].message.content
+
 def get_correct_solution_image():
     image_correct_response = requests.get("https://hub.ag3nts.org/i/solved_electricity.png")
     if image_correct_response.status_code == 200:
         with open("solved_electricity.png", "wb") as f:
             f.write(image_correct_response.content)
         print("Correct solution image downloaded successfully.")
-        return image_correct_response.content
+        
+        # Analyze the image with vision
+        analysis = analyze_image_with_vision(
+            "solved_electricity.png",
+            "Describe this 3x3 grid puzzle image in detail. For each cell, describe the orientation of the pieces and how they connect. Use row and column coordinates (1-3)."
+        )
+        return analysis
     else:
         print(f"Failed to download correct solution image. Status code: {image_correct_response.status_code}")
+        return "Failed to download image"
 
 def get_current_image():
     image_response = requests.get(f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/electricity.png")
@@ -37,9 +69,16 @@ def get_current_image():
         with open("current_electricity.png", "wb") as f:
             f.write(image_response.content)
         print("Current solution image downloaded successfully.")
-        return image_response.content
+        
+        # Analyze the image with vision
+        analysis = analyze_image_with_vision(
+            "current_electricity.png",
+            "Describe this 3x3 grid puzzle image in detail. For each cell (row, column), describe the current orientation of the pieces and how they connect. Use row and column coordinates (1-3)."
+        )
+        return analysis
     else:
         print(f"Failed to download current solution image. Status code: {image_response.status_code}")
+        return "Failed to download image"
 
 def rotate_image(row, column):
         rotation_request = {
@@ -145,44 +184,39 @@ for i in range(10):
     
     chat_response = client.chat.completions.create(
         model="gpt-4o-mini",
-        max_tokens=5000,
+        max_completion_tokens=2000,
         messages=messages,
         tools=tools,
         tool_choice="auto"
-        )
-    answer = chat_response.choices[0].message.content
-    if answer is None:
-        answer = "None"
+    )
+    
+    response_message = chat_response.choices[0].message
+    messages.append(response_message)  # Append the whole message object first
+    
+    if response_message.tool_calls:
+        for tool_call in response_message.tool_calls:
+            function_name = tool_call.function.name  # Use dot notation
+            arguments = json.loads(tool_call.function.arguments)  # Parse JSON string
+            print(f"Executing tool: {function_name} with arguments: {arguments}")
+            
+            # Execute the function and capture result
+            result = available_functions[function_name](**arguments) if arguments else available_functions[function_name]()
+            
+            # Add tool result back to messages
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "name": function_name,
+                "content": str(result) if result else "Success"
+            })
     else:
-        answer = json.dumps(answer, ensure_ascii=False)
+        print(f"Final answer: {response_message.content}")
+        
+        with open(os.path.join("answer_log_paths", "answer_log_3.json"), mode='a+', encoding='utf-8') as file:
+            json.dump({
+                "timestamp": datetime.datetime.now().isoformat(),
+                "iteration": i+1,
+                "response": response_message.content
+            }, file, indent=2, ensure_ascii=False)
+            file.write("\n")
 
-    with open(os.path.join("answer_log_paths", "answer_log.json"), mode='a', encoding='utf-8') as file:
-        json.dump({"timestamp": datetime.datetime.now().isoformat(), "request": messages[1]["content"], "response": answer}, file, indent=2, ensure_ascii=False)
-        file.write("\n")
-
-
-
-
-
-
-
-
-# response = client.chat.completions.create(
-#     model="gpt-4o-mini",
-#     messages=[
-#         {
-#             "role": "user",
-#             "content": [
-#                 {"type": "text", "text": "Get the name of road between Gdańsk and Żarnowiec from this image:"},
-#                 {
-#                     "type": "image_url",
-#                     "image_url": {
-#                         "url": f"data:image/jpeg;base64,{base64_image}"
-#                     }
-#                 }
-#             ]
-#         }
-#     ]
-# )
-
-# print(response.choices[0].message.content)
