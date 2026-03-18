@@ -185,7 +185,7 @@ available_functions = {
     "rotate_image": rotate_image
 }
 
-for i in range(10):
+for i in range(70):
     print(f"\n--- Iteration {i+1} ---")
     
     # Capture messages sent as request
