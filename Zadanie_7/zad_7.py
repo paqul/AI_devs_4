@@ -99,29 +99,34 @@ def rotate_image(row, column):
 modified_image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png?reset=1")
         
 
-system_prompt = f"""You are an agent solving a puzzle called "Electricity". 
-The goal of the puzzle is to rotate the pieces of a grid to connect the power source according to schematic.
-The grid is represented as a 3x3 matrix, where each cell can be rotated to connect the paths.
+system_prompt = """You are solving a 3x3 electricity grid puzzle. Your goal is to rotate pieces until the current grid matches the target solution.
 
-Available actions:
-- get_correct_solution_image(): Retrieve the correct solution image of the grid.
-- get_current_image(): Retrieve the current state of the grid as an image.
-- rotate(row, column): Rotate the piece at the specified row and column.
+AVAILABLE TOOLS:
+- get_correct_solution_image(): Returns description of the TARGET grid (the goal state)
+- get_current_image(): Returns description of the CURRENT grid state
+- rotate_image(row, column): Rotates a piece 90° clockwise. Row and column are 1-3 (1=top/left, 3=bottom/right)
 
-WORKFLOW:
-1. call get_correct_solution_image() to get the correct solution image of the grid.
-2. call get_current_image() to get the current state of the grid.
-3. Analyze the differences between the current image and the correct solution image to determine which pieces need to be rotated.
-4. For each piece that needs to be rotated, call rotate(row, column) with the appropriate row and column indices to rotate the piece.
-5. Repeat steps 2-4 until the current image matches the correct solution image, indicating that the puzzle is solved.
-Remember to keep track of the state of the grid after each rotation and adjust your strategy accordingly to efficiently solve the puzzle. Good luck!
-6. Once the puzzle is solved, provide a final answer describing the solution and include the analysis of both the correct image and the current image in the final answer.
+INSTRUCTIONS:
+1. First, call get_correct_solution_image() to see the target
+2. Then call get_current_image() to see current state
+3. Compare both descriptions cell by cell (row 1-3, column 1-3)
+4. For each cell that differs, call rotate_image(row, column) ONCE
+5. After making rotations, call get_current_image() again to check progress
+6. Repeat comparison and rotation until all pieces match
+7. When current matches target completely, provide a final text answer summarizing the solution
+
+IMPORTANT:
+- Only rotate pieces that DON'T match the target
+- Each rotate_image() call rotates 90° clockwise
+- A piece may need 1-3 rotations to match (90°, 180°, or 270°)
+- When all pieces match perfectly, STOP calling tools and provide your final answer
 """
+
 client = OpenAI(api_key=my_api_key)
 
 messages = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": "Start solving the puzzle."}
+    {"role": "user", "content": "Solve the electricity puzzle. Compare each cell position carefully and rotate only mismatched pieces. When done, confirm the solution."}
 ]
 
 print("First User prompt:")
@@ -185,7 +190,7 @@ available_functions = {
     "rotate_image": rotate_image
 }
 
-for i in range(70):
+for i in range(60):
     print(f"\n--- Iteration {i+1} ---")
     
     # Capture messages sent as request
@@ -194,7 +199,7 @@ for i in range(70):
                         for m in messages[-3:]]  # Last 3 messages for context
     
     chat_response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-4o",
         max_completion_tokens=2000,
         messages=messages,
         tools=tools,
