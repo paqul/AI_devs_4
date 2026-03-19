@@ -289,8 +289,12 @@ for i in range(60):
         file.write("\n")
     
     # Check if we got a final text answer (no more function calls)
-    if response.text and not any(hasattr(part, 'function_call') and part.function_call 
-                                  for part in response.candidates[0].content.parts):
-        print(f"\nFinal answer: {response.text}")
+    has_function_calls = any(hasattr(part, 'function_call') and part.function_call 
+                             for part in response.candidates[0].content.parts)
+    
+    if not has_function_calls and response_text:
+        print(f"\nFinal answer: {response_text}")
         break
-
+    
+    
+    time.sleep(120)
