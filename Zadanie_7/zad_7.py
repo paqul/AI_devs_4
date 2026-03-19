@@ -15,8 +15,9 @@ import datetime
 import base64
 import google.generativeai as genai
 from google.generativeai.types import content_types
-# model_name = "gemini-2.5-flash-image"
-model_name = "gemini-3.1-flash-image-preview"
+model_name = "gemini-2.5-flash-image"
+# model_name = "gemini-3.1-flash-image-preview"
+model_name = "gemini-3.1-pro-preview"
 # Configure Gemini
 genai.configure(api_key=gemini_api_key)
 
