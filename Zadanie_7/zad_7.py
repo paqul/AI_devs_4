@@ -43,7 +43,7 @@ def analyze_image_with_vision(image_path, prompt):
 def get_correct_solution_image():
     """
     Retrieve the correct solution image of the grid.
-    Returns: Analysis of the target grid in format 'Cell (R,C): Degrees | Connections'
+    Returns: Analysis of the target grid in format 'Cell (R,C): Connections'
     """
     image_correct_response = requests.get("https://hub.ag3nts.org/i/solved_electricity.png")
     if image_correct_response.status_code == 200:
@@ -56,15 +56,14 @@ def get_correct_solution_image():
             "solved_electricity.png",
             """Analyze this 3x3 electricity grid puzzle. Describe EACH cell in this EXACT format:
 
-Cell (Row, Column): [Orientation in degrees: 0/90/180/270] | [Wire connections: List only N, S, E, W sides that have wires]
+Cell (Row, Column): [Wire connections: List only N, S, E, W sides that have wires]
 
 Example format:
-Cell (1,1): 0° | N,E
-Cell (1,2): 90° | S,W
+Cell (1,1): N,E
+Cell (1,2): S,W
 ...continue for all 9 cells...
 
 Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
-Use ONLY 0°, 90°, 180°, or 270° for orientation.
 List wire connections in alphabetical order (E,N,S,W)."""
         )
         return analysis
@@ -75,7 +74,7 @@ List wire connections in alphabetical order (E,N,S,W)."""
 def get_current_image():
     """
     Retrieve the current state of the grid as an image.
-    Returns: Analysis of the current grid in format 'Cell (R,C): Degrees | Connections'
+    Returns: Analysis of the current grid in format 'Cell (R,C): Connections'
     """
     image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png")
     if image_response.status_code == 200:
@@ -88,15 +87,14 @@ def get_current_image():
             "current_electricity.png",
             """Analyze this 3x3 electricity grid puzzle. Describe EACH cell in this EXACT format:
 
-Cell (Row, Column): [Orientation in degrees: 0/90/180/270] | [Wire connections: List only N, S, E, W sides that have wires]
+Cell (Row, Column): [Wire connections: List only N, S, E, W sides that have wires]
 
 Example format:
-Cell (1,1): 0° | N,E
-Cell (1,2): 90° | S,W
+Cell (1,1): N,E
+Cell (1,2): S,W
 ...continue for all 9 cells...
 
 Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
-Use ONLY 0°, 90°, 180°, or 270° for orientation.
 List wire connections in alphabetical order (E,N,S,W)."""
         )
         return analysis
@@ -144,74 +142,84 @@ def rotate_image(row: int, column: int):
 modified_image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png?reset=1")
         
 
-system_prompt = """You are solving a 3x3 electricity grid puzzle. Your goal is to rotate pieces until the current grid EXACTLY matches the target solution.
+system_prompt = """You are solving a 3x3 electricity grid puzzle by rotating pieces to match a target configuration.
+
+YOUR TASK: Make the current grid connections EXACTLY match the target solution provided in your first message.
+
+CRITICAL: The TARGET SOLUTION is given to you in the initial message. MEMORIZE it - you will NOT call get_correct_solution_image().
 
 AVAILABLE TOOLS:
-- get_correct_solution_image() ONLY ONCE at the start: Returns TARGET grid in format "Cell (R,C): Degrees | Connections"
-- get_current_image(): Returns CURRENT grid in format "Cell (R,C): Degrees | Connections"
-- rotate_image(row, column): Rotates a piece 90° clockwise. Row and column are 1-3
+- get_current_image(): Returns current grid with connections for each cell
+- rotate_image(row, column): Rotates piece at position (row, column) by 90° clockwise
 
-COMPARISON METHOD - Do 1:1 line-by-line comparison:
-1. Get both descriptions (target and current)
-2. For each Cell (R,C) position, compare the two lines directly:
-   
-   TARGET:  Cell (1,1): 0° | E,N
-   CURRENT: Cell (1,1): 90° | N,W
-   
-   ✓ Position matches? (1,1) = (1,1) YES
-   ✓ Orientation matches? 0° = 90° NO → MISMATCH
-   ✓ Connections match? E,N = N,W NO → MISMATCH
-   → ACTION: rotate_image(1, 1)
+SOLVING STRATEGY:
+1. REMEMBER the target solution from the initial message (it never changes)
+2. Call get_current_image() to get current state
+3. Compare target vs current for ALL 9 cells:
+   - Check if connections match for each cell
+   - A cell MATCHES only when connections are IDENTICAL
+4. Rotate cells where connections differ from target
+5. After rotations, call get_current_image() again to verify changes
+6. Repeat until all 9 cells have matching connections
 
-3. A cell MATCHES only when orientation AND connections are IDENTICAL
-4. Process all 9 cells this way
+MATCHING RULES:
+- Connections must match exactly (e.g., E,N is different from N,E)
+- All 9 cells must match before puzzle is solved
 
-WORKFLOW:
-1. Call get_correct_solution_image() → save target data
-2. Call get_current_image() → get current data
-3. Compare line-by-line for cells (1,1) through (3,3)
-4. Rotate any cells where orientation OR connections differ
-5. After rotations, call get_current_image() again
-6. Repeat until ALL 9 cells match exactly (same degrees AND same connections)
-7. When all match, provide final answer
+ROTATION MECHANICS:
+- Each rotate_image(row, column) rotates that piece 90° clockwise
+- Rotating changes the wire connections
+- Continue rotating and checking until connections match
 
-IMPORTANT:
-- Compare EVERY cell position 1:1
-- Both orientation (degrees) AND connections (N/S/E/W) must be identical
-- When all 9 cells match perfectly, STOP and provide final answer
-"""
+EFFICIENCY:
+- Call get_current_image() once per iteration to check all cells
+- Rotate multiple pieces if needed before checking again
+- Compare systematically: (1,1), (1,2), (1,3), (2,1)... through (3,3)
 
-# Map function names to actual functions
+SUCCESS CONDITION:
+When ALL 9 cells show EXACT connection match, provide final confirmation."""
+
+# Get the target solution once before the loop (never changes)
+print("Getting target solution...")
+target_solution = get_correct_solution_image()
+print("\n--- TARGET SOLUTION ---")
+print(target_solution)
+print("="*50)
+
+# Map function names to actual functions (excluding get_correct_solution_image)
 available_functions = {
-    "get_correct_solution_image": get_correct_solution_image,
     "get_current_image": get_current_image,
     "rotate_image": rotate_image
 }
 
-# Create Gemini model with function calling (pass Python functions directly)
+# Create Gemini model with function calling (only tools that can be called)
 model = genai.GenerativeModel(
     model_name='gemini-3-flash-preview',
-    tools=[get_correct_solution_image, get_current_image, rotate_image],
+    tools=[get_current_image, rotate_image],
     system_instruction=system_prompt
 )
 
 # Start chat session
 chat = model.start_chat()
 
-# Initial user message
-initial_message = """Solve the electricity puzzle using 1:1 comparison.
+# Initial user message with pre-loaded target solution
+initial_message = f"""Solve this 3x3 electricity grid puzzle.
+
+=== TARGET SOLUTION (MEMORIZE THIS - IT NEVER CHANGES) ===
+{target_solution}
 
 STEP BY STEP:
-1. Get target format: Cell (R,C): Degrees | Connections
-2. Get current format: Cell (R,C): Degrees | Connections  
-3. Compare each line directly:
-   - Cell (1,1): Does orientation match? Do connections match?
-   - Cell (1,2): Does orientation match? Do connections match?
+1. Call get_current_image() to get current grid state
+2. Compare each cell's connections with the target:
+   - Cell (1,1): Do connections match?
+   - Cell (1,2): Do connections match?
    - ...continue for all 9 cells...
-4. Rotate any cell where EITHER value differs
-5. Re-check after rotations
+3. Rotate any cell where connections differ from target
+4. After rotations, call get_current_image() again to check new state
+5. Repeat until all cells match
 
-Only when ALL 9 comparisons show EXACT match (same degrees AND same connections), then confirm completion."""
+Only when ALL 9 cells show EXACT connection match, then confirm completion.
+"""
 
 print("First User prompt:")
 print(initial_message)
@@ -299,6 +307,4 @@ for i in range(60):
     if not has_function_calls and response_text:
         print(f"\nFinal answer: {response_text}")
         break
-    
-    
-    time.sleep(1)
+
