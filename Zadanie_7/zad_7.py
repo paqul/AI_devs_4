@@ -122,6 +122,10 @@ def rotate_image(row: int, column: int):
             row: The row index of the piece to rotate (1-3)
             column: The column index of the piece to rotate (1-3)
         """
+        # Convert to int in case Gemini passes floats
+        row = int(row)
+        column = int(column)
+        
         rotation_request = {
             "apikey": api_key_ai_devs_4_api,
             "task": "electricity",
@@ -143,7 +147,7 @@ modified_image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API
 system_prompt = """You are solving a 3x3 electricity grid puzzle. Your goal is to rotate pieces until the current grid EXACTLY matches the target solution.
 
 AVAILABLE TOOLS:
-- get_correct_solution_image(): Returns TARGET grid in format "Cell (R,C): Degrees | Connections"
+- get_correct_solution_image() ONLY ONCE at the start: Returns TARGET grid in format "Cell (R,C): Degrees | Connections"
 - get_current_image(): Returns CURRENT grid in format "Cell (R,C): Degrees | Connections"
 - rotate_image(row, column): Rotates a piece 90° clockwise. Row and column are 1-3
 
@@ -297,4 +301,4 @@ for i in range(60):
         break
     
     
-    time.sleep(120)
+    time.sleep(1)
