@@ -15,7 +15,8 @@ import datetime
 import base64
 import google.generativeai as genai
 from google.generativeai.types import content_types
-
+# model_name = "gemini-2.5-flash-image"
+model_name = "gemini-3.1-flash-image-preview"
 # Configure Gemini
 genai.configure(api_key=gemini_api_key)
 
@@ -25,9 +26,9 @@ def encode_image(image_path):
 
 def analyze_image_with_vision(image_path, prompt):
     """Use Gemini Flash to analyze an image"""
-    # Use Gemini 3 Flash Preview
-    model = genai.GenerativeModel('gemini-3-flash-preview')
-    
+    # Use Gemini 2 Flash Lite
+
+    model = genai.GenerativeModel(model_name)
     # Read the image file
     with open(image_path, 'rb') as f:
         image_data = f.read()
@@ -55,21 +56,19 @@ def get_correct_solution_image():
         analysis = analyze_image_with_vision(
             "solved_electricity.png",
             """Analyze this 3x3 electricity grid puzzle. Describe EACH cell in this EXACT format:
-
-Cell (Row, Column): [Wire connections: List only N, S, E, W sides that have wires]
-
-Example format:
-Cell (1,1): N,E
-Cell (1,2): S,W
-...continue for all 9 cells...
-
-Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
-List wire connections in alphabetical order (E,N,S,W)."""
+            Cell (Row, Column): [Wire connections: List only N, S, E, W sides that have wires]
+            Example format:
+            Cell (1,1): N,E
+            Cell (1,2): S,W
+            ...continue for all 9 cells...
+            Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
+            List wire connections in alphabetical order (E,N,S,W)."""
         )
         return analysis
     else:
         print(f"Failed to download correct solution image. Status code: {image_correct_response.status_code}")
         return "Failed to download image"
+
 
 def get_current_image():
     """
@@ -86,31 +85,18 @@ def get_current_image():
         analysis = analyze_image_with_vision(
             "current_electricity.png",
             """Analyze this 3x3 electricity grid puzzle. Describe EACH cell in this EXACT format:
-
-Cell (Row, Column): [Wire connections: List only N, S, E, W sides that have wires]
-
-Example format:
-Cell (1,1): N,E
-Cell (1,2): S,W
-...continue for all 9 cells...
-
-Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
-List wire connections in alphabetical order (E,N,S,W)."""
+            Cell (Row, Column): [Wire connections: List only N, S, E, W sides that have wires]
+            Example format:
+            Cell (1,1): N,E
+            Cell (1,2): S,W
+            ...continue for all 9 cells...
+            Go systematically: Row 1 (columns 1-3), Row 2 (columns 1-3), Row 3 (columns 1-3).
+            List wire connections in alphabetical order (E,N,S,W)."""
         )
         return analysis
     else:
         print(f"Failed to download current solution image. Status code: {image_response.status_code}")
         return "Failed to download image"
-    
-def comparation_images():
-    correct_analysis = get_correct_solution_image()
-    current_analysis = get_current_image()
-    
-    print("\n--- Correct Solution Analysis ---")
-    print(correct_analysis)
-    
-    print("\n--- Current State Analysis ---")
-    print(current_analysis)
 
 def rotate_image(row: int, column: int):
         """
@@ -142,84 +128,85 @@ def rotate_image(row: int, column: int):
 modified_image_response = requests.get(f"https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/electricity.png?reset=1")
         
 
-system_prompt = """You are solving a 3x3 electricity grid puzzle by rotating pieces to match a target configuration.
-
-YOUR TASK: Make the current grid connections EXACTLY match the target solution provided in your first message.
-
-CRITICAL: The TARGET SOLUTION is given to you in the initial message. MEMORIZE it - you will NOT call get_correct_solution_image().
+system_prompt = """You are solving a 3x3 electricity grid puzzle. Your goal is to rotate pieces until the current grid EXACTLY matches the target solution.
 
 AVAILABLE TOOLS:
-- get_current_image(): Returns current grid with connections for each cell
-- rotate_image(row, column): Rotates piece at position (row, column) by 90° clockwise
+- get_correct_solution_image(): Returns TARGET grid in format "Cell (R,C): Degrees | Connections" - CALL THIS FIRST
+- get_current_image(): Returns CURRENT grid in format "Cell (R,C): Degrees | Connections"
+- rotate_image(row, column): Rotates a piece 90° clockwise. Row and column are 1-3
 
-SOLVING STRATEGY:
-1. REMEMBER the target solution from the initial message (it never changes)
-2. Call get_current_image() to get current state
-3. Compare target vs current for ALL 9 cells:
-   - Check if connections match for each cell
-   - A cell MATCHES only when connections are IDENTICAL
-4. Rotate cells where connections differ from target
-5. After rotations, call get_current_image() again to verify changes
-6. Repeat until all 9 cells have matching connections
+COMPARISON METHOD - Do 1:1 line-by-line comparison:
+1. First call get_correct_solution_image() and MEMORIZE the target
+2. Then call get_current_image() for current data
+3. For each Cell (R,C) position, compare the two lines directly:
+   
+   TARGET:  Cell (1,1): 0° | E,N
+   CURRENT: Cell (1,1): 90° | N,W
+   
+   ✓ Position matches? (1,1) = (1,1) YES
+   ✓ Orientation matches? 0° = 90° NO → MISMATCH
+   ✓ Connections match? E,N = N,W NO → MISMATCH
+   → ACTION: rotate_image(1, 1)
 
-MATCHING RULES:
-- Connections must match exactly (e.g., E,N is different from N,E)
-- All 9 cells must match before puzzle is solved
+4. A cell MATCHES only when orientation AND connections are IDENTICAL
+5. Process all 9 cells this way
 
-ROTATION MECHANICS:
-- Each rotate_image(row, column) rotates that piece 90° clockwise
-- Rotating changes the wire connections
-- Continue rotating and checking until connections match
+WORKFLOW:
+1. FIRST ITERATION: Call get_correct_solution_image() ONCE and MEMORIZE the target (it never changes)
+2. Call get_current_image() → get current data
+3. Compare line-by-line for cells (1,1) through (3,3)
+4. Rotate any cells where orientation OR connections differ
+5. After rotations, call get_current_image() again
+6. Repeat steps 3-5 until ALL 9 cells match exactly (same degrees AND same connections)
+7. When all match, call get_current_image() one last time to confirm, then respond with "Puzzle solved!" and stop.
 
-EFFICIENCY:
-- Call get_current_image() once per iteration to check all cells
-- Rotate multiple pieces if needed before checking again
-- Compare systematically: (1,1), (1,2), (1,3), (2,1)... through (3,3)
+IMPORTANT:
+- Call get_correct_solution_image() ONLY ONCE at the very start
+- MEMORIZE the target - it never changes
+- Compare EVERY cell position 1:1
+- Both orientation (degrees) AND connections (N/S/E/W) must be identical
+- When all 9 cells match perfectly, STOP and provide final answer
+"""
 
-SUCCESS CONDITION:
-When ALL 9 cells show EXACT connection match, provide final confirmation."""
-
-# Get the target solution once before the loop (never changes)
-print("Getting target solution...")
-target_solution = get_correct_solution_image()
-print("\n--- TARGET SOLUTION ---")
-print(target_solution)
+# Don't pre-load target - let AI discover it
+print("Starting puzzle solver...")
 print("="*50)
 
-# Map function names to actual functions (excluding get_correct_solution_image)
+# Map function names to actual functions
 available_functions = {
+    "get_correct_solution_image": get_correct_solution_image,
     "get_current_image": get_current_image,
     "rotate_image": rotate_image
 }
 
 # Create Gemini model with function calling (only tools that can be called)
 model = genai.GenerativeModel(
-    model_name='gemini-3-flash-preview',
-    tools=[get_current_image, rotate_image],
+    model_name=model_name,
+    tools=[get_correct_solution_image, get_current_image, rotate_image],
     system_instruction=system_prompt
 )
 
 # Start chat session
 chat = model.start_chat()
 
-# Initial user message with pre-loaded target solution
-initial_message = f"""Solve this 3x3 electricity grid puzzle.
-
-=== TARGET SOLUTION (MEMORIZE THIS - IT NEVER CHANGES) ===
-{target_solution}
+# Initial user message
+initial_message = """Solve the electricity puzzle using 1:1 comparison.
 
 STEP BY STEP:
-1. Call get_current_image() to get current grid state
-2. Compare each cell's connections with the target:
-   - Cell (1,1): Do connections match?
-   - Cell (1,2): Do connections match?
+1. FIRST: Call get_correct_solution_image() ONCE and memorize the target (it never changes)
+2. Call get_current_image() to get current grid state
+3. Compare each cell directly:
+   - Cell (1,1): Does orientation match? Do connections match?
+   - Cell (1,2): Does orientation match? Do connections match?
    - ...continue for all 9 cells...
-3. Rotate any cell where connections differ from target
-4. After rotations, call get_current_image() again to check new state
-5. Repeat until all cells match
+4. Rotate any cell where EITHER orientation OR connections differ
+5. After rotations, call get_current_image() again to re-check
+6. Repeat steps 3-5 until solved
 
-Only when ALL 9 cells show EXACT connection match, then confirm completion.
-"""
+Only when ALL 9 comparisons show EXACT match (same degrees AND same connections), then confirm completion.
+
+Start now by calling get_correct_solution_image()."""
+
 
 print("First User prompt:")
 print(initial_message)
