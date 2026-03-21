@@ -7,9 +7,6 @@ import requests
 from pathlib import Path
 import threading
 import re
-start_time = time.time()
-sys.path.append(str(Path(__file__).parent.parent))
-
 from openai import OpenAI
 from api_key_openai import my_api_key
 from api_key_openai import api_key_ai_devs_4_api
@@ -17,27 +14,10 @@ from api_key_openai import port
 from api_key_openai import session_id
 from time import sleep
 import tiktoken
+start_time = time.time()
+sys.path.append(str(Path(__file__).parent.parent))
 
 
-
-# def count_tokens_messages(messages, model="gpt-4"):
-#     try:
-#         encoding = tiktoken.encoding_for_model(model)
-#     except KeyError:
-#         encoding = tiktoken.get_encoding("cl100k_base")
-#     tokens_per_message = 3  # Every message follows <|start|>{role/name}\n{content}<|end|>\n
-#     tokens_per_name = 1  # If there's a name, the role is omitted
-#     num_tokens = 0
-#     for message in messages:
-#         num_tokens += tokens_per_message
-#         for key, value in message.items():
-#             num_tokens += len(encoding.encode(value))
-#             if key == "name":
-#                 num_tokens += tokens_per_name
-#     num_tokens += 3  # Every reply is primed with <|start|>assistant<|message|>
-#     return num_tokens
-
-# Download file
 def download_file():
     current_time = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     file_url = f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/failure.log"
@@ -76,24 +56,71 @@ def count_tokens(text, model="gpt-4"):
     tokens = encoding.encode(text)
     return len(tokens)
 
-mlines = search_file(looking_content="pump")
-print(mlines)
-
-
-
-x = count_tokens(mlines, "gpt-4o-mini")
-print(x)
+def create_prompt_for_llm(log_entry):
+    entry_prompt = ""
+    prompt  = {
+        "apikey": f"{api_key_ai_devs_4_api}",
+        "task": "failure",
+        "answer": {
+            "logs": f"{log_entry}"
+        }
+        }
+    return prompt
 
 tools = [
     {
         "type": "function",
         "function": {
-            "name": "download_file",
-            "description": "Download the latest failure.log file from the API. Returns the log content as a string.",
+            "name": "search_file",
+            "description": "Search the latest failure.log file from the API for specific content. Returns the matching log entries as a string.",
             "parameters": {
                 "type": "object",
-                "properties": {},
-                "required": []
+                "properties": {
+                    "looking_content": {
+                        "type": "string",
+                        "description": "The content to search for in the log file"
+                    }
+                },
+                "required": ["looking_content"]
+            }
+        }
+    },
+        {
+        "type": "function",
+        "function": {
+            "name": "count_tokens",
+            "description": "Count the number of tokens in a given text using the specified model.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "description": "The text to count tokens for"
+                    },
+                    "model": {
+                        "type": "string",
+                        "description": "The model to use for tokenization (e.g., 'gpt-4', 'gpt-4o-mini')",
+                        "default": "gpt-4o-mini"
+                    }
+                },
+                "required": ["text"]
+            }
+        }
+    },
+            {
+        "type": "function",
+        "function": {
+            "name": "create_prompt_for_llm",
+            "description": "Create a prompt for the LLM based on the given log entry.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "log_entry": {
+                        "type": "string",
+                        "description": "The log entry or entries to create a prompt for"
+                    }
+                },
+                "required": ["log_entry"]
             }
         }
     }
@@ -102,76 +129,97 @@ tools = [
 ### Format leveel ###
 # [2026-03-20 21:25:10] [ERRO] STMTURB12 feedback loop exceeded correction budget. Thermal conversion rate is reduced.
 # [2026-03-20 21:25:36] [ERRO] FIRMWARE validation queue returned nonblocking fault set. Runtime proceeds in constrained mode.
-# [2026-03-20 21:26:02] [INFO] Reservoir telemetry from WTANK07 updated. Fill estimate remains under observation.
-# [2026-03-20 21:26:28] [CRIT] ECCS8 cannot remove heat with the current WTANK07 volume. Reactor protection initiates critical stop.
-# [2026-03-20 21:26:55] [WARN] Fill trajectory in WTANK07 is slower than expected. Cooling reserve may become constrained.
+
         
 failure_system_prompt = f"""
 You are a log analysis assistant analyzing entrys in logs.
+Build Context from log entries and analyze them one by one and REMEMBER it.
 
-WORKFLOW:
-1. First, call the "download_file" tool to get the log file content
-2. Parse the log to find ALL entries that need analysis
-3. Create a SINGLE prompt that includes ONE log entry from the file
-4. Send the analysis request to the API with ONE entry at a time
-5. Remember context of all responses
-6. Create the same prompt what before but with the next item ID from the CSV and so on until all items are categorized
-7. Remember context of all responses and do not reset context until you receive "reset" prompt from the API
-
-CSV FORMAT:
-The CSV file contains columns with item information. Look for:
-- An ID column (item identifier)
-- Any other relevant columns
-
-PROMPT CREATION:
-Extract ALL item IDs from the CSV and create a single prompt that includes only one of them.
-For example, if there are 10 items with IDs i6047, i7391, i8234, etc., create a prompt like:
-"Categorize id i6047 DNG or NEU?" (include one by one item). If you receive response with message "This item has already been correctly classified." go to next ID.
-In next prompt, include the next item ID and so on until all items are categorized.
-
-
-IMPORTANT:
-- Include ONE item from the CSV in a SINGLE prompt
-- Use minimal prompt format: "Categorize id [id] DNG or NEU?" for each item
-- Do NOT include descriptions or any other information
+You have access to the following tools:
+1. search_file: Search the latest failure.log file from the API for specific content. Returns the matching log entries as a string.
+2. count_tokens: Count the number of tokens in a given text using the specified model.
+3. create_prompt_for_llm: Create a prompt for the LLM based on the given log entry.
 
 OUTPUT FORMAT:
-After analyzing the CSV, respond with JSON:
-{{
-    "apikey": "{api_key_ai_devs_4_api}",
-    "task": "categorize", 
-    "answer": {{
-        "prompt": "Your complete prompt with ONE item ID (e.g., 'Categorize id i<number>')"
-    }}
-}}
+use create_prompt_for_llm tool, snend the prompt to the API and respond with JSON in the specified structure:
+"prompt", because create_prompt_for_llm tool already creates the prompt for you, so just send it to the API and respond with JSON.
 Always respond with JSON in the specified structure. Do not include any additional text or formatting.
 """
-
-print("\nSending POST request to https://hub.ag3nts.org/verify...")
 
 client = OpenAI(api_key=my_api_key)
 
 messages = [
     {"role": "system", "content": failure_system_prompt},
-    {"role": "user", "content": "Please download the log file, parse all entries, and process them one by one. Start with the first entry."}
+    {"role": "user", "content": "Use availale tools to analyze the log entries and create prompts for the LLM. Answer for requirement from reposnse from API and remember context of all responses."}
 ]
 
+cnt = 0
+while True:
+    chat_response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        max_tokens=1500,
+        messages=messages,
+        tools=tools,
+        tool_choice="auto"
+    )
+    response_message = chat_response.choices[0].message
+
+    often_tool_calls = response_message.tool_calls
+    if often_tool_calls:
+        print(f"\nTool calls detected: {len(often_tool_calls)}")
+        messages.append(response_message)
+        for tool_call in often_tool_calls:
+            function_name = tool_call.function.name
+            print(f"\nExecuting tool: {function_name}")
+            if function_name == "search_file":
+                function_response = search_file(looking_content="pump")
+                tool_call_response = {
+                    "type": "tool_response",
+                    "tool_response": {
+                        "name": function_name,
+                        "response": function_response
+                    }
+                }
+                messages.append(tool_call_response)
+            elif function_name == "count_tokens":
+                text_to_count = tool_call.arguments.get("text", "")
+                model_to_use = tool_call.arguments.get("model", "gpt-4o-mini")
+                token_count = count_tokens(text=text_to_count, model=model_to_use)
+                tool_call_response = {
+                    "type": "tool_response",
+                    "tool_response": {
+                        "name": function_name,
+                        "response": token_count
+                    }
+                }
+                messages.append(tool_call_response)
+            elif function_name == "create_prompt_for_llm":
+                log_entry = tool_call.arguments.get("log_entry", "")
+                prompt_for_llm = create_prompt_for_llm(log_entry=log_entry)
+                tool_call_response = {
+                    "type": "tool_response",
+                    "tool_response": {
+                        "name": function_name,
+                        "response": prompt_for_llm
+                    }
+                }
+                messages.append(tool_call_response)
+
+        # raw_content = response_message.content
+        # content = json.loads(raw_content)
+        # print(datetime.datetime.now().isoformat())
+        # messages.append({"role": "assistant", "content": raw_content})
+    if cnt == 8:
+        break
+
+verify_response = requests.post("https://hub.ag3nts.org/verify", json=messages)
+print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
+print(f"Response: {verify_response.text}")
+with open("First_test_task8.json", mode='a', encoding='utf-8') as file:
+    json.dump({"request": messages, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+    file.write("\n")
 
 
-
-if 'reset' in json.loads(verify_response.text)['message']:
-        verify_prompt = {
-        "apikey": "tutaj-twój-klucz",
-        "task": "failure",
-        "answer": {
-            "logs": "[2026-02-26 06:04] [CRIT] ECCS8 runaway outlet temp. Protection interlock initiated reactor trip."
-            "\\n[2026-02-26 06:11] [WARN] PWR01 input ripple crossed warning limits."
-            "\\n[2026-02-26 10:15] [CRIT] WTANK07 coolant below critical threshold. Hard trip initiated."
-        }
-        }
-        verify_response = requests.post("https://hub.ag3nts.org/verify", json=verify_prompt)
-        print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
-        print(f"Response: {verify_response.text}")
-        with open(log_path, mode='a', encoding='utf-8') as file:
-            json.dump({"request": content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
-            file.write("\n")
+end_time = time.time()
+print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
+print("END SCRIPT")
