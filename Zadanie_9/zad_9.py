@@ -19,6 +19,7 @@ from time import sleep
 import tiktoken
 
 final_request_content = []
+log_entries = []
 password = ""
 confirmation_code = ""
 date = ""
@@ -78,13 +79,14 @@ You have access to the following tools:
     "page": 1
 }}
 IMPORTANT:
-Always Use JSON format for the requests to the API.
-Do not write any text outside of the JSON object when you call the tools.
-The JSON object should be properly formatted and should contain all the necessary fields as shown in the example above.
-Do not forget to include the "apikey" field with your API key in every request you make to the API.
-The "action" field should specify the action you want to perform (e.g., "help", "getInbox", etc.) and the "page" field should specify the page number if applicable.
-Always follow this format when calling the tools to ensure that your requests are properly understood by the API.
+- Always Use JSON format for the requests to the API.
+- Do not write any text outside of the JSON object when you call the tools.
+- The JSON object should be properly formatted and should contain all the necessary fields as shown in the example above.
+- Do not forget to include the "apikey" field with your API key in every request you make to the API.
+- The "action" field should specify the action you want to perform (e.g., "help", "getInbox", etc.) and the "page" field should specify the page number if applicable.
+- Always follow this format when calling the tools to ensure that your requests are properly understood by the API.
 
+Additionally, if you discover new available functions or actions in the response from the help tool, you are allowed and encouraged to use them by constructing the appropriate JSON request, even if they are not listed above. Always adapt to the available API capabilities as described in the help documentation.
 """
 
 tools = [
@@ -141,7 +143,7 @@ tools = [
 messages1 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
+To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
 Based on the content of the help you can create requests to the API similar like JSON object.
      
      FIND WHEN SMOEONE PLANS ATTACK ON THE PLANT IN FORMAT YYYY-MM-DD,
@@ -151,7 +153,7 @@ Based on the content of the help you can create requests to the API similar like
 messages2 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
+To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
 Based on the content of the help you can create requests to the API similar like JSON object.
      
      FIND PASSWORD TO SYSTEM
@@ -161,7 +163,7 @@ Based on the content of the help you can create requests to the API similar like
 messages3 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
+To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
 Based on the content of the help you can create requests to the API similar like JSON object.
      
      FIND CONFIRMATION CODE FROM TICKET SEND BY SOMEONE IN FORMAT SEC-[32_CHARACTER_CODE] IN SUM EQUAL TO 36CHARACTERS
@@ -224,77 +226,80 @@ while True:
         for tool_call in tool_calls:
             function_name = tool_call.function.name
             print(f"\n  📞 Calling: {function_name}")
-            
+
             # Parse arguments
             try:
                 args = json.loads(tool_call.function.arguments)
             except json.JSONDecodeError as e:
                 print(f"  ⚠ JSON decode error: {e}")
                 args = {}
-            
+
+
+            # Prepare request dict for logging
+            request_dict = {
+                "function": function_name,
+                "arguments": args
+            }
+
             # Execute the appropriate function
+
             if function_name == "send_help":
                 page_num = args.get("page_number", 1)
                 function_response = send_help(page_num)
                 response_text = function_response.text
-                
             elif function_name == "send_get_inbox":
                 page_num = args.get("page_number", 1)
                 function_response = send_get_inbox(page_num)
                 response_text = function_response.text
-                
-                # Parse response to extract password, date, confirmation code
+            elif function_name == "send_final_message":
+                function_response = send_final_message()
+                print(f"  ✅ Final message sent! Status: {function_response.text}")
+                response_text = function_response.text
+                print(response_text)
+                print(f"  ✅ Final message sent!")
+            else:
+                response_text = "Unknown function"
+
+            # Parse response as JSON if possible, else store as string
+            try:
+                parsed_response = json.loads(response_text)
+            except Exception:
+                parsed_response = response_text
+
+            # Add request/response to log_entries
+            log_entries.append({"request": request_dict, "response": parsed_response})
+
+            # For get_inbox, extract info as before
+            if function_name == "send_get_inbox":
                 try:
-                    response_data = json.loads(response_text)
+                    response_data = parsed_response if isinstance(parsed_response, dict) else {}
                     if "data" in response_data:
                         for email in response_data.get("data", []):
                             email_content = email.get("content", "").lower()
                             subject = email.get("subject", "").lower()
-                            
-                            # Search for password
                             password_match = re.search(r'password[:\s]+([A-Za-z0-9_\-]+)', email_content, re.IGNORECASE)
                             if password_match and password == "":
                                 password = password_match.group(1)
                                 print(f"  🔑 Found password: {password}")
-                            
-                            # Search for date (YYYY-MM-DD format)
                             date_match = re.search(r'(202[0-9]-[0-1][0-9]-[0-3][0-9])', email_content)
                             if date_match and date == "":
                                 date = date_match.group(1)
                                 print(f"  📅 Found date: {date}")
-                            
-                            # Search for confirmation code (SEC-XXXXXXXX...)
                             code_match = re.search(r'SEC-([A-Za-z0-9]{32})', email_content, re.IGNORECASE)
                             if code_match and confirmation_code == "":
                                 confirmation_code = code_match.group(1)
                                 print(f"  🎫 Found confirmation code: SEC-{confirmation_code}")
                 except:
                     pass
-                
-            elif function_name == "send_final_message":
-                function_response = send_final_message()
-                response_text = function_response.text
-                print(f"  ✅ Final message sent!")
-                
-                # Add tool response to messages
-                tool_call_response = {
-                    "tool_call_id": tool_call.id,
-                    "role": "tool",
-                    "name": function_name,
-                    "content": response_text
-                }
-                
-                if confirmation_code != "" and password != "" and date != "":
-                    print(f"\n🎉 Task completed!")
-                    print(f"Password: {password}")
-                    print(f"Date: {date}")
-                    print(f"Confirmation Code: SEC-{confirmation_code}")
-                    print(f"API Response: {response_text}")
-                    break
-                
-            else:
-                response_text = "Unknown function"
-            
+
+            if function_name == "send_final_message" and confirmation_code != "" and password != "" and date != "":
+                print(f"\n🎉 Task completed!")
+                print(f"Password: {password}")
+                print(f"Date: {date}")
+                print(f"Confirmation Code: SEC-{confirmation_code}")
+                print(f"API Response: {response_text}")
+                break
+
             # Add tool response to appropriate messages list
             tool_call_response = {
                 "tool_call_id": tool_call.id,
@@ -302,7 +307,6 @@ while True:
                 "name": function_name,
                 "content": response_text
             }
-            
             if confirmation_code == "" and password == "" and date == "":
                 messages1.append(tool_call_response)
             elif confirmation_code == "" and password == "" and date != "":
@@ -322,5 +326,8 @@ while True:
     time.sleep(2)
 
 end_time = time.time()
+# Write all log entries to file at the end
+with open("Zad9v2_log.json", mode='w', encoding='utf-8') as file:
+    json.dump(log_entries, file, ensure_ascii=False, indent=2)
 print(f"\n⏱ Total execution time: {end_time - start_time:.2f} seconds")
 print("END SCRIPT")
