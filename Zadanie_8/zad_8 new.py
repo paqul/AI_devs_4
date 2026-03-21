@@ -45,8 +45,6 @@ def search_file(file_content=None, looking_content=None):
     for line in lines:
         splited_line = re.split(r'\[|\] \[|\] ', line)
         splited_line = [s for s in splited_line if s]
-        
-        # Only process ERRO, WARN, CRIT lines
         if len(splited_line) >= 3 and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
             # If looking_content is provided, filter by it; otherwise return all critical logs
             if looking_content is None or looking_content == "" or looking_content.lower() in line.lower():
@@ -184,6 +182,8 @@ IMPORTANT:
 - search_file() with no parameters returns ALL critical logs - use this first to see what's available
 - Then use specific phrases to filter if there's too much data
 - Choose search terms dynamically based on API feedback
+- NEVER remove all WARN logs - they can be critical for understanding issues, even if CRIT logs are more severe
+- NEVER add to additonal numeration to any logs.
 """
 
 client = OpenAI(api_key=my_api_key)
@@ -318,10 +318,82 @@ while True:
                     json.dump({"request": message_content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
                     file.write("\n")
                 api_feedback = verify_response.text
-                messages.append({
-                    "role": "user",
-                    "content": f"API Response: {api_feedback}\n\nBased on this response, continue your analysis. If the API needs more specific logs, search for relevant keywords and create an updated prompt."
-                })
+                
+                # Handle "Stronger compression is needed" response
+                if "Stronger compression is needed" in api_feedback:
+                    print(f"\n⚠️ API requested stronger compression. Analyzing token usage...")
+                    
+                    # Parse token usage from API response (e.g., "Token usage: 2032/1500 (135.47%)")
+                    token_match = re.search(r'Token usage:\s*(\d+)\s*/\s*(\d+)', api_feedback)
+                    token_match = re.search(r'Token usage:\s*(\d+)\s*/\s*(\d+)', api_feedback)
+                    if token_match:
+                        current_tokens = int(token_match.group(1))
+                        max_tokens = int(token_match.group(2))
+                        usage_percent = (current_tokens / max_tokens) * 100
+                        print(f"  → Current: {current_tokens} tokens, Max: {max_tokens} tokens ({usage_percent:.1f}%)")
+                        print(f"  → Need to reduce by: {current_tokens - max_tokens} tokens")
+                    else:
+                        # Fallback if no token info found
+                        current_tokens = None
+                        max_tokens = None
+                        print(f"  → No token info found in response, using heuristic compression")
+                    
+                    original_count = len(final_request_content)
+                    
+                    # Prioritize by severity: CRIT > ERRO > WARN
+                    crit_entries = [line for line in final_request_content if "CRIT" in line]
+                    erro_entries = [line for line in final_request_content if "ERRO" in line and "CRIT" not in line]
+                    warn_entries = [line for line in final_request_content if "WARN" in line]
+                    
+                    print(f"  → Current distribution: {len(crit_entries)} CRIT, {len(erro_entries)} ERRO, {len(warn_entries)} WARN")
+                    
+                    # Token-aware compression
+                    if current_tokens and max_tokens:
+                        # Build compressed list progressively
+                        compressed = []
+                        compressed.extend(crit_entries)  # Keep all CRIT
+                        
+                        # Calculate current token count
+                        current_log = "\n".join(compressed + erro_entries + warn_entries)
+                        token_count = count_tokens(current_log, "gpt-4o-mini")
+                        
+                        # Add ERRO entries if we have budget
+                        if token_count < max_tokens:
+                            compressed.extend(erro_entries)
+                            current_log = "\n".join(compressed)
+                            token_count = count_tokens(current_log, "gpt-4o-mini")
+                        
+                        # Add WARN entries only if still under budget
+                        if token_count < max_tokens and warn_entries:
+                            # Add WARN entries one by one until we hit the limit
+                            for warn_entry in warn_entries:
+                                test_log = "\n".join(compressed + [warn_entry])
+                                test_tokens = count_tokens(test_log, "gpt-4o-mini")
+                                if test_tokens < max_tokens * 0.9:  # Stay at 90% to be safe
+                                    compressed.append(warn_entry)
+                                else:
+                                    break
+                        
+                        final_request_content[:] = compressed
+                        final_tokens = count_tokens("\n".join(final_request_content), "gpt-4o-mini")
+                        print(f"  → Compressed to {final_tokens} tokens ({(final_tokens/max_tokens)*100:.1f}% of limit)")
+                    else:
+                        # Fallback: Remove WARN, then half of ERRO if needed
+                        final_request_content[:] = crit_entries + erro_entries
+                        if len(final_request_content) > 20:
+                            final_request_content[:] = crit_entries + erro_entries[:len(erro_entries)//2]
+                    
+                    print(f"  → Reduced from {original_count} to {len(final_request_content)} entries")
+                    
+                    messages.append({
+                        "role": "user",
+                        "content": f"API Response: {api_feedback}\n\nThe API needs stronger compression. I've reduced the log data to fit within token limits (prioritizing CRIT > ERRO > WARN). Now create a new prompt with ONLY the compressed data from final_request_content."
+                    })
+                else:
+                    messages.append({
+                        "role": "user",
+                        "content": f"API Response: {api_feedback}\n\nBased on this response, continue your analysis. If the API needs more specific logs, search for relevant keywords and create an updated prompt."
+                    })
     
     # Small delay to prevent rate limiting
     time.sleep(1)
