@@ -1,10 +1,12 @@
 import sys
+import time
+from pathlib import Path
+start_time = time.time()
+sys.path.append(str(Path(__file__).parent.parent))
 import json
 import csv
-import time
 import datetime
 import requests
-from pathlib import Path
 import threading
 import re
 from openai import OpenAI
@@ -14,8 +16,6 @@ from api_key_openai import port
 from api_key_openai import session_id
 from time import sleep
 import tiktoken
-start_time = time.time()
-sys.path.append(str(Path(__file__).parent.parent))
 
 
 def download_file():
@@ -37,13 +37,16 @@ def download_file():
 def search_file(file_content=None, looking_content=None):
     text = ""
     if file_content is None:
-        file_content = download_file()
+        return "No file content provided"
+    if looking_content is None:
+        return "No search term provided"
+    
     lines = file_content.splitlines()
     for line in lines:
         splited_line = re.split(r'\[|\] \[|\] ', line)
         splited_line = [s for s in splited_line if s]
-        if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
-        # if looking_content.lower() in splited_line[2].lower():
+        # if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
+        if looking_content.lower() in splited_line[2].lower():
             print(f"Found line with content '{line}'")
             text += line + "\n"
     return text
@@ -71,17 +74,33 @@ tools = [
     {
         "type": "function",
         "function": {
+            "name": "download_file",
+            "description": "Download the failure.log file from the API and return its contents as a string.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_file",
-            "description": "Search the latest failure.log file from the API for specific content. Returns the matching log entries as a string.",
+            "description": "Search the failure.log file content for specific keywords or phrases. Returns matching log entries (ERRO, WARN, CRIT levels only) as a string.",
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "file_content": {
+                        "type": "string",
+                        "description": "The log file content to search in (obtained from download_file)"
+                    },
                     "looking_content": {
                         "type": "string",
-                        "description": "The content to search for in the log file"
+                        "description": "Keyword or phrase to search for (e.g., 'pump', 'reactor', 'coolant', 'temperature', 'power')"
                     }
                 },
-                "required": ["looking_content"]
+                "required": ["file_content", "looking_content"]
             }
         }
     },
@@ -132,29 +151,41 @@ tools = [
 
         
 failure_system_prompt = f"""
-You are a log analysis assistant analyzing entrys in logs.
-Build Context from log entries and analyze them one by one and REMEMBER it.
+You are a log analysis assistant analyzing entries in logs.
+Build context from log entries and analyze them strategically.
 
 You have access to the following tools:
-1. search_file: Search the latest failure.log file from the API for specific content. Returns the matching log entries as a string.
-2. count_tokens: Count the number of tokens in a given text using the specified model.
-3. create_prompt_for_llm: Create a prompt for the LLM based on the given log entry.
+1. download_file: Download the latest failure.log file and return its contents, USE this tool first time ONLY ONCE to get the log file content. Do not call it again, use the content you got from the first call for all your analysis. Do not call this tool multiple times.
+2. search_file: Search log file content for specific keywords/phrases (returns ERRO/WARN/CRIT entries only)
+3. count_tokens: Count tokens in text using specified model
+4. create_prompt_for_llm: Create API prompt based on log entries
 
-OUTPUT FORMAT:
-use create_prompt_for_llm tool, snend the prompt to the API and respond with JSON in the specified structure:
-"prompt", because create_prompt_for_llm tool already creates the prompt for you, so just send it to the API and respond with JSON.
-Always respond with JSON in the specified structure. Do not include any additional text or formatting.
+WORKFLOW:
+1. Download the log file using download_file()
+2. Search for relevant failure-related keywords (e.g., "pump", "reactor", "coolant", "temperature", "power", "trip", "failure", "critical", etc.)
+3. Analyze results and search for additional related terms as needed
+4. Create final prompt with create_prompt_for_llm()
+
+IMPORTANT: Choose search keywords dynamically based on what failures you find. Don't use generic terms.
 """
 
 client = OpenAI(api_key=my_api_key)
 
 messages = [
     {"role": "system", "content": failure_system_prompt},
-    {"role": "user", "content": "Use availale tools to analyze the log entries and create prompts for the LLM. Answer for requirement from reposnse from API and remember context of all responses."}
+    {"role": "user", "content": """Analyze the failure log:
+    1. Download the log file
+    2. Search for critical failure keywords (reactor, pump, coolant, temperature, power, etc.)
+    3. Find all relevant error entries
+    4. Create the final prompt with all critical logs
+    
+    Choose search terms intelligently based on what you discover in the logs.
+    """}
 ]
 
 cnt = 0
 while True:
+    print(f"ITERATION {cnt}...")
     chat_response = client.chat.completions.create(
         model="gpt-4o-mini",
         max_tokens=1500,
@@ -162,63 +193,77 @@ while True:
         tools=tools,
         tool_choice="auto"
     )
+    
     response_message = chat_response.choices[0].message
-
     often_tool_calls = response_message.tool_calls
-    if often_tool_calls:
+    if response_message.content:
+        print(f"\nAssistant response: {response_message.content}")
+    elif often_tool_calls:
         print(f"\nTool calls detected: {len(often_tool_calls)}")
         messages.append(response_message)
         for tool_call in often_tool_calls:
             function_name = tool_call.function.name
             print(f"\nExecuting tool: {function_name}")
-            if function_name == "search_file":
-                function_response = search_file(looking_content="pump")
+            if function_name == "download_file":
+                function_response = download_file()
                 tool_call_response = {
-                    "type": "tool_response",
-                    "tool_response": {
-                        "name": function_name,
-                        "response": function_response
-                    }
+                    "tool_call_id": tool_call.id,
+                    "role": "tool",
+                    "name": function_name,
+                    "content": str(function_response)
+                }
+                messages.append(tool_call_response)
+                downloaded_file_content = function_response
+            elif function_name == "search_file":
+                args = json.loads(tool_call.function.arguments)
+                file_content = args.get("file_content")
+                looking_content = args.get("looking_content")
+                print(f"  → LLM searching for: '{looking_content}'")
+                function_response = search_file(file_content, looking_content)
+                print(f"  → Found {len(function_response.splitlines()) if function_response else 0} lines")
+                tool_call_response = {
+                    "tool_call_id": tool_call.id,
+                    "role": "tool",
+                    "name": function_name,
+                    "content": str(function_response)
                 }
                 messages.append(tool_call_response)
             elif function_name == "count_tokens":
-                text_to_count = tool_call.arguments.get("text", "")
-                model_to_use = tool_call.arguments.get("model", "gpt-4o-mini")
+                args = json.loads(tool_call.function.arguments)
+                text_to_count = args.get("text", "")
+                model_to_use = args.get("model", "gpt-4o-mini")
                 token_count = count_tokens(text=text_to_count, model=model_to_use)
                 tool_call_response = {
-                    "type": "tool_response",
-                    "tool_response": {
-                        "name": function_name,
-                        "response": token_count
-                    }
+                    "tool_call_id": tool_call.id,
+                    "role": "tool",
+                    "name": function_name,
+                    "content": str(token_count)
                 }
                 messages.append(tool_call_response)
             elif function_name == "create_prompt_for_llm":
-                log_entry = tool_call.arguments.get("log_entry", "")
+                args = json.loads(tool_call.function.arguments)
+                log_entry = args.get("log_entry", "")
                 prompt_for_llm = create_prompt_for_llm(log_entry=log_entry)
                 tool_call_response = {
-                    "type": "tool_response",
-                    "tool_response": {
-                        "name": function_name,
-                        "response": prompt_for_llm
-                    }
+                    "tool_call_id": tool_call.id,
+                    "role": "tool",
+                    "name": function_name,
+                    "content": json.dumps(prompt_for_llm)
                 }
                 messages.append(tool_call_response)
 
-        # raw_content = response_message.content
-        # content = json.loads(raw_content)
-        # print(datetime.datetime.now().isoformat())
-        # messages.append({"role": "assistant", "content": raw_content})
-    if cnt == 8:
+    if cnt == 5:
         break
+    cnt += 1
 
-verify_response = requests.post("https://hub.ag3nts.org/verify", json=messages)
-print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
-print(f"Response: {verify_response.text}")
-with open("First_test_task8.json", mode='a', encoding='utf-8') as file:
-    json.dump({"request": messages, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
-    file.write("\n")
 
+for message in messages:
+    verify_response = requests.post("https://hub.ag3nts.org/verify", json=message)
+    print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
+    print(f"Response: {verify_response.text}")
+    with open("First_test_task8.json", mode='a', encoding='utf-8') as file:
+        json.dump({"request": messages, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+        file.write("\n")
 
 end_time = time.time()
 print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
