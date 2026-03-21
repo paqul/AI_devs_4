@@ -17,8 +17,8 @@ from api_key_openai import session_id
 from time import sleep
 import tiktoken
 
-ultimate_prompt = []
-ultimate_prompt2 = []
+final_request_content = []
+
 def download_file():
     current_time = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     file_url = f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/failure.log"
@@ -46,14 +46,18 @@ def search_file(file_content=None, looking_content=None):
     for line in lines:
         splited_line = re.split(r'\[|\] \[|\] ', line)
         splited_line = [s for s in splited_line if s]
-        # Only include ERRO, WARN, CRIT log levels (skip INFO)
+        # if looking_content.lower() in splited_line[2].lower():
         if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
-            print(f"Found line with content '{line}'")
             text += line + "\n"
-            ultimate_prompt.append(splited_line[2])
-            ultimate_prompt2.append(line) #od 29 znaku
-            
-    return text
+            log_without_timestamp = line[22:]  # Skip "[2026-03-20 21:25:10] " part for comparison
+            if log_without_timestamp not in [entry[22:] for entry in final_request_content]:
+                final_request_content.append(line)  # Store full line including timestamp
+                print(f"FINAL REQUEST CONTENT:Found line with content '{line}'")
+    if len(final_request_content) > 60:
+        text = "\n".join(final_request_content[-40:])  # Keep only the last 50 unique entries
+        return text
+    else:
+        return text
 
 def count_tokens(text, model="gpt-4"):
     try:
@@ -195,7 +199,7 @@ while True:
     print(f"ITERATION {cnt}...")
     chat_response = client.chat.completions.create(
         model="gpt-4o-mini",
-        max_tokens=1500,
+        max_tokens=9000,
         messages=messages,
         tools=tools,
         tool_choice="auto"
@@ -285,7 +289,7 @@ while True:
                 verify_response = requests.post("https://hub.ag3nts.org/verify", json=message_content)
                 print(f"\n📤 Sent to API. Status: {verify_response.status_code}")
                 print(f"📥 API Response: {verify_response.text}")
-                with open("Third_test_task8.json", mode='a', encoding='utf-8') as file:
+                with open("Seventh_test_task8.json", mode='a', encoding='utf-8') as file:
                     json.dump({"request": message_content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
                     file.write("\n")
                 api_feedback = verify_response.text
@@ -293,9 +297,6 @@ while True:
                     "role": "user",
                     "content": f"API Response: {api_feedback}\n\nBased on this response, continue your analysis. If the API needs more specific logs, search for relevant keywords and create an updated prompt."
                 })
-
-
-        
     if cnt >= 15:
         print("Reached maximum iterations.")
         break
