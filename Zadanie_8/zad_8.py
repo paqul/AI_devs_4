@@ -45,8 +45,8 @@ def search_file(file_content=None, looking_content=None):
     for line in lines:
         splited_line = re.split(r'\[|\] \[|\] ', line)
         splited_line = [s for s in splited_line if s]
-        # if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
-        if looking_content.lower() in splited_line[2].lower():
+        # Only include ERRO, WARN, CRIT log levels (skip INFO)
+        if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
             print(f"Found line with content '{line}'")
             text += line + "\n"
     return text
@@ -87,7 +87,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "search_file",
-            "description": "Search the downloaded failure.log file for specific keywords or phrases. Returns matching log entries as a string. The log file is already downloaded and stored - just provide the search term.",
+            "description": "Search the downloaded failure.log file for specific keywords or phrases. Returns ONLY critical log entries (ERRO, WARN, CRIT levels) - INFO messages are filtered out. The log file is already downloaded and stored - just provide the search term.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -151,7 +151,7 @@ You are a log analysis assistant analyzing entries in logs.
 
 You have access to the following tools:
 1. download_file: Download the latest failure.log file - call this ONCE at the start
-2. search_file: Search the downloaded log for keywords - only pass the 'looking_content' parameter (e.g., "pump", "reactor", "coolant")
+2. search_file: Search the downloaded log for keywords - returns ONLY critical logs (ERRO/WARN/CRIT, no INFO)
 3. count_tokens: Count tokens in text
 4. create_prompt_for_llm: Create API prompt based on log entries
 
@@ -160,8 +160,15 @@ WORKFLOW:
 2. Call search_file multiple times with different keywords (reactor, pump, coolant, temperature, power, trip, critical, etc.)
 3. Analyze results and search for additional terms as needed
 4. Create final prompt with ALL critical log entries using create_prompt_for_llm()
+5. AFTER submitting, you'll receive API feedback - react to it!
+   - If API says "need more logs", search for more specific keywords
+   - If API gives hints about what's missing, search for those terms
+   - If API says "success", you're done
 
-IMPORTANT: Choose search keywords dynamically. The file content is stored automatically - you only need to provide search terms.
+IMPORTANT: 
+- search_file automatically filters to ERRO/WARN/CRIT only (no INFO logs)
+- Choose search keywords dynamically based on API feedback
+- Read API responses carefully and adjust your search strategy
 """
 
 client = OpenAI(api_key=my_api_key)
@@ -254,8 +261,14 @@ while True:
                 }
                 messages.append(tool_call_response)
             elif function_name == "create_prompt_for_llm":
+                if tool_call.function.arguments[-1] != "}":
+                    tool_call.function.arguments += '"}'
                 args = json.loads(tool_call.function.arguments)
                 log_entry = args.get("log_entry", "")
+                token_cnt = count_tokens(log_entry, "gpt-4o-mini")
+                print(f"  → Log entry size: {token_cnt} tokens ({len(log_entry)} chars)")
+                if token_cnt > 10000:
+                    print(f"  ⚠ WARNING: Log entry is very large ({token_cnt} tokens)!")
                 prompt_for_llm = create_prompt_for_llm(log_entry=log_entry)
                 tool_call_response = {
                     "tool_call_id": tool_call.id,
@@ -266,28 +279,21 @@ while True:
                 messages.append(tool_call_response)
                 message_content = json.loads(tool_call_response.get("content", "{}"))
                 verify_response = requests.post("https://hub.ag3nts.org/verify", json=message_content)
-                print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
-                print(f"Response: {verify_response.text}")
-                with open("Second_test_task8.json", mode='a', encoding='utf-8') as file:
+                print(f"\n📤 Sent to API. Status: {verify_response.status_code}")
+                print(f"📥 API Response: {verify_response.text}")
+                with open("Third_test_task8.json", mode='a', encoding='utf-8') as file:
                     json.dump({"request": message_content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
                     file.write("\n")
-                verify_response.text
-    if cnt == 8:
+                api_feedback = verify_response.text
+                messages.append({
+                    "role": "user",
+                    "content": f"API Response: {api_feedback}\n\nBased on this response, continue your analysis. If the API needs more specific logs, search for relevant keywords and create an updated prompt."
+                })
+        
+    if cnt >= 15:
+        print("Reached maximum iterations.")
         break
     cnt += 1
-
-
-# for message in messages:
-#     try:
-#         message_content = json.loads(message.get("content", "{}"))
-#         verify_response = requests.post("https://hub.ag3nts.org/verify", json=message_content)
-#         print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
-#         print(f"Response: {verify_response.text}")
-#         with open("First_test_task8.json", mode='a', encoding='utf-8') as file:
-#             json.dump({"request": message_content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
-#             file.write("\n")
-#     except Exception as e:
-#         print(f"Error processing message content: {e}")
 
 end_time = time.time()
 print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
