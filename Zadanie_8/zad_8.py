@@ -6,6 +6,7 @@ import datetime
 import requests
 from pathlib import Path
 import threading
+import re
 start_time = time.time()
 sys.path.append(str(Path(__file__).parent.parent))
 
@@ -15,6 +16,26 @@ from api_key_openai import api_key_ai_devs_4_api
 from api_key_openai import port
 from api_key_openai import session_id
 from time import sleep
+import tiktoken
+
+
+
+# def count_tokens_messages(messages, model="gpt-4"):
+#     try:
+#         encoding = tiktoken.encoding_for_model(model)
+#     except KeyError:
+#         encoding = tiktoken.get_encoding("cl100k_base")
+#     tokens_per_message = 3  # Every message follows <|start|>{role/name}\n{content}<|end|>\n
+#     tokens_per_name = 1  # If there's a name, the role is omitted
+#     num_tokens = 0
+#     for message in messages:
+#         num_tokens += tokens_per_message
+#         for key, value in message.items():
+#             num_tokens += len(encoding.encode(value))
+#             if key == "name":
+#                 num_tokens += tokens_per_name
+#     num_tokens += 3  # Every reply is primed with <|start|>assistant<|message|>
+#     return num_tokens
 
 # Download file
 def download_file():
@@ -33,21 +54,36 @@ def download_file():
         print(f"Error downloading file: {e}")
         return None
 
-def search_file(file_content, log_level):
+def search_file(file_content=None, looking_content=None):
+    text = ""
     if file_content is None:
         file_content = download_file()
     lines = file_content.splitlines()
-    matching_lines = [line for line in lines if f"[{log_level}]" in line]
-    return matching_lines
+    for line in lines:
+        splited_line = re.split(r'\[|\] \[|\] ', line)
+        splited_line = [s for s in splited_line if s]
+        if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
+        # if looking_content.lower() in splited_line[2].lower():
+            print(f"Found line with content '{line}'")
+            text += line + "\n"
+    return text
 
-mlines = search_file(downloade_f, "ERRO")
-print(len(mlines))
-mlines = search_file(downloade_f, "WARN")
-print(len(mlines))
-mlines = search_file(downloade_f, "CRIT")
-print(len(mlines))
+def count_tokens(text, model="gpt-4"):
+    try:
+        encoding = tiktoken.encoding_for_model(model)
+    except KeyError:
+        encoding = tiktoken.get_encoding("cl100k_base")
+    tokens = encoding.encode(text)
+    return len(tokens)
+
+mlines = search_file(looking_content="pump")
 print(mlines)
-# Define tools for OpenAI
+
+
+
+x = count_tokens(mlines, "gpt-4o-mini")
+print(x)
+
 tools = [
     {
         "type": "function",
