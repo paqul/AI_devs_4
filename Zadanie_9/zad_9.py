@@ -67,16 +67,16 @@ REMEMBER YOUR CONTEXT AND ALL THE INFORMATION YOU HAVE SEEN IN THE PREVIOUSLY.
 
 You have access to the following tools:
 1. send_help(page_number) - returns the content of the help page with the given page number
-2. send_get_inbox(page_number) - returns the content of the inbox page with the given page number.SystemError
+2. send_get_inbox(page_number) - returns the content of the inbox page with the given page number.
 3. send_final_message() - sends the final message with the password, date and confirmation code to the API.
 4. You can use the tools by calling them with the appropriate parameters. For example, to get the content of the help page 1, you can call send_help(1). To get the content of the inbox page 2, you can call send_get_inbox(2). To send the final message, you can call send_final_message().
 5. You can get the content of the help and inbox pages by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
 6. Based on the content of the help you can create requests to the API similar like JSON object in the example below:
-{
-  "apikey": "api_key_ai_devs_4_api",
-  "action": "help",
-  "page": 1
-}
+{{
+    "apikey": "api_key_ai_devs_4_api",
+    "action": "help",
+    "page": 1
+}}
 IMPORTANT:
 Always Use JSON format for the requests to the API.
 Do not write any text outside of the JSON object when you call the tools.
@@ -168,7 +168,7 @@ Based on the content of the help you can create requests to the API similar like
      """}
 ]
 
-client = OpenAI(my_api_key)
+client = OpenAI(api_key=my_api_key)
 cnt = 0
 
 while True:
@@ -319,7 +319,7 @@ while True:
         break
     
     # Small delay
-    time.sleep(0.5)
+    time.sleep(2)
 
 end_time = time.time()
 print(f"\n⏱ Total execution time: {end_time - start_time:.2f} seconds")
