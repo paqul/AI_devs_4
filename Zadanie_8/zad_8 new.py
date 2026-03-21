@@ -398,7 +398,7 @@ while True:
     # Small delay to prevent rate limiting
     time.sleep(1)
     
-    if cnt >= 50:
+    if cnt >= 5:
         print("Reached maximum iterations.")
         break
     cnt += 1
