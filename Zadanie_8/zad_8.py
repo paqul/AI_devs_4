@@ -87,20 +87,16 @@ tools = [
         "type": "function",
         "function": {
             "name": "search_file",
-            "description": "Search the failure.log file content for specific keywords or phrases. Returns matching log entries (ERRO, WARN, CRIT levels only) as a string.",
+            "description": "Search the downloaded failure.log file for specific keywords or phrases. Returns matching log entries as a string. The log file is already downloaded and stored - just provide the search term.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "file_content": {
-                        "type": "string",
-                        "description": "The log file content to search in (obtained from download_file)"
-                    },
                     "looking_content": {
                         "type": "string",
                         "description": "Keyword or phrase to search for (e.g., 'pump', 'reactor', 'coolant', 'temperature', 'power')"
                     }
                 },
-                "required": ["file_content", "looking_content"]
+                "required": ["looking_content"]
             }
         }
     },
@@ -152,21 +148,20 @@ tools = [
         
 failure_system_prompt = f"""
 You are a log analysis assistant analyzing entries in logs.
-Build context from log entries and analyze them strategically.
 
 You have access to the following tools:
-1. download_file: Download the latest failure.log file and return its contents, USE this tool first time ONLY ONCE to get the log file content. Do not call it again, use the content you got from the first call for all your analysis. Do not call this tool multiple times.
-2. search_file: Search log file content for specific keywords/phrases (returns ERRO/WARN/CRIT entries only)
-3. count_tokens: Count tokens in text using specified model
+1. download_file: Download the latest failure.log file - call this ONCE at the start
+2. search_file: Search the downloaded log for keywords - only pass the 'looking_content' parameter (e.g., "pump", "reactor", "coolant")
+3. count_tokens: Count tokens in text
 4. create_prompt_for_llm: Create API prompt based on log entries
 
 WORKFLOW:
-1. Download the log file using download_file()
-2. Search for relevant failure-related keywords (e.g., "pump", "reactor", "coolant", "temperature", "power", "trip", "failure", "critical", etc.)
-3. Analyze results and search for additional related terms as needed
-4. Create final prompt with create_prompt_for_llm()
+1. Call download_file() once
+2. Call search_file multiple times with different keywords (reactor, pump, coolant, temperature, power, trip, critical, etc.)
+3. Analyze results and search for additional terms as needed
+4. Create final prompt with ALL critical log entries using create_prompt_for_llm()
 
-IMPORTANT: Choose search keywords dynamically based on what failures you find. Don't use generic terms.
+IMPORTANT: Choose search keywords dynamically. The file content is stored automatically - you only need to provide search terms.
 """
 
 client = OpenAI(api_key=my_api_key)
@@ -183,6 +178,7 @@ messages = [
     """}
 ]
 
+downloaded_file_content = None
 cnt = 0
 while True:
     print(f"ITERATION {cnt}...")
@@ -215,12 +211,29 @@ while True:
                 messages.append(tool_call_response)
                 downloaded_file_content = function_response
             elif function_name == "search_file":
-                args = json.loads(tool_call.function.arguments)
-                file_content = args.get("file_content")
+                try:
+                    args = json.loads(tool_call.function.arguments)
+                except json.JSONDecodeError as e:
+                    print(f"  ⚠ JSON decode error: {e}")
+                    print(f"  Arguments preview: {tool_call.function.arguments[:200]}...")
+                    tool_call_response = {
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": function_name,
+                        "content": "Error: Could not parse arguments."
+                    }
+                    messages.append(tool_call_response)
+                    continue
+                    
                 looking_content = args.get("looking_content")
                 print(f"  → LLM searching for: '{looking_content}'")
-                function_response = search_file(file_content, looking_content)
-                print(f"  → Found {len(function_response.splitlines()) if function_response else 0} lines")
+                
+                if downloaded_file_content is None:
+                    function_response = "Error: No file downloaded yet. Call download_file first."
+                else:
+                    function_response = search_file(downloaded_file_content, looking_content)
+                    print(f"  → Found {len(function_response.splitlines()) if function_response else 0} lines")
+                
                 tool_call_response = {
                     "tool_call_id": tool_call.id,
                     "role": "tool",
@@ -251,19 +264,30 @@ while True:
                     "content": json.dumps(prompt_for_llm)
                 }
                 messages.append(tool_call_response)
-
-    if cnt == 5:
+                message_content = json.loads(tool_call_response.get("content", "{}"))
+                verify_response = requests.post("https://hub.ag3nts.org/verify", json=message_content)
+                print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
+                print(f"Response: {verify_response.text}")
+                with open("Second_test_task8.json", mode='a', encoding='utf-8') as file:
+                    json.dump({"request": message_content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+                    file.write("\n")
+                verify_response.text
+    if cnt == 8:
         break
     cnt += 1
 
 
-for message in messages:
-    verify_response = requests.post("https://hub.ag3nts.org/verify", json=message)
-    print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
-    print(f"Response: {verify_response.text}")
-    with open("First_test_task8.json", mode='a', encoding='utf-8') as file:
-        json.dump({"request": messages, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
-        file.write("\n")
+# for message in messages:
+#     try:
+#         message_content = json.loads(message.get("content", "{}"))
+#         verify_response = requests.post("https://hub.ag3nts.org/verify", json=message_content)
+#         print(f"Sent reset prompt. Status Code: {verify_response.status_code}")
+#         print(f"Response: {verify_response.text}")
+#         with open("First_test_task8.json", mode='a', encoding='utf-8') as file:
+#             json.dump({"request": message_content, "response": verify_response.text}, file, indent=2, ensure_ascii=False)
+#             file.write("\n")
+#     except Exception as e:
+#         print(f"Error processing message content: {e}")
 
 end_time = time.time()
 print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
