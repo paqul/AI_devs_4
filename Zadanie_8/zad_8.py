@@ -17,7 +17,8 @@ from api_key_openai import session_id
 from time import sleep
 import tiktoken
 
-
+ultimate_prompt = []
+ultimate_prompt2 = []
 def download_file():
     current_time = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     file_url = f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/failure.log"
@@ -49,6 +50,9 @@ def search_file(file_content=None, looking_content=None):
         if looking_content.lower() in splited_line[2].lower() and ("ERRO" in splited_line[1] or "WARN" in splited_line[1] or "CRIT" in splited_line[1]):
             print(f"Found line with content '{line}'")
             text += line + "\n"
+            ultimate_prompt.append(splited_line[2])
+            ultimate_prompt2.append(line) #od 29 znaku
+            
     return text
 
 def count_tokens(text, model="gpt-4"):
@@ -289,6 +293,8 @@ while True:
                     "role": "user",
                     "content": f"API Response: {api_feedback}\n\nBased on this response, continue your analysis. If the API needs more specific logs, search for relevant keywords and create an updated prompt."
                 })
+
+
         
     if cnt >= 15:
         print("Reached maximum iterations.")
