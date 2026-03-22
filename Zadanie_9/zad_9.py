@@ -67,17 +67,18 @@ system_prompt = f"""You are a data searcher assistant that helps to solve the ta
 REMEMBER YOUR CONTEXT AND ALL THE INFORMATION YOU HAVE SEEN IN THE PREVIOUSLY.
 
 You have access to the following tools:
-1. send_help(page_number) - returns the content of the help page with the given page number
-2. send_get_inbox(page_number) - returns the content of the inbox page with the given page number.
-3. send_final_message() - sends the final message with the password, date and confirmation code to the API.
-4. You can use the tools by calling them with the appropriate parameters. For example, to get the content of the help page 1, you can call send_help(1). To get the content of the inbox page 2, you can call send_get_inbox(2). To send the final message, you can call send_final_message().
-5. You can get the content of the help and inbox pages by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
-6. Based on the content of the help you can create requests to the API similar like JSON object in the example below:
+1. send_help(page_number) - returns the content of the help page with the given page number.
+2. Learning the content of the help pages is crucial as it provides information about the available actions and how to use the API effectively. The help pages may contain details about the structure of requests, required parameters, and examples of how to interact with the API. By analyzing the help content, you can understand what actions you can perform (e.g., retrieving inbox content, sending messages, etc.) and how to format your requests correctly in JSON format. This knowledge will guide you in making informed requests to the API to find the password, date, and confirmation code needed to solve the task.
+3. You can use the tools by calling them with the appropriate parameters. For example, to get the content of the help page 1, you can call send_help(1). To get the content of the inbox page 2, you can call send_get_inbox(2). To send the final message, you can call send_final_message().
+4. You can get the content of the help and inbox pages by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
+5. Based on the content of the help you can create requests to the API similar like JSON object in the example below:
 {{
     "apikey": "api_key_ai_devs_4_api",
     "action": "help",
     "page": 1
 }}
+6. send_final_message() - sends the final message with the password, date and confirmation code to the API.
+
 IMPORTANT:
 - Always Use JSON format for the requests to the API.
 - Do not write any text outside of the JSON object when you call the tools.
@@ -89,56 +90,61 @@ IMPORTANT:
 Additionally, if you discover new available functions or actions in the response from the help tool, you are allowed and encouraged to use them by constructing the appropriate JSON request, even if they are not listed above. Always adapt to the available API capabilities as described in the help documentation.
 """
 
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "send_help",
-            "description": "Get help documentation from the ZMail API. Returns information about available actions and API usage. Use this to understand API capabilities and available commands.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "page_number": {
-                        "type": "integer",
-                        "description": "The page number of the help documentation to retrieve. Default is 1.",
-                        "default": 1
-                    }
-                },
-                "required": []
+tools = []
+
+def update_tools_from_help(help_response):
+    """Parse help response and update tools list with new actions."""
+    global tools
+    try:
+        help_data = json.loads(help_response)
+    except Exception as e:
+        print(f"[update_tools_from_help] Could not parse help response as JSON: {e}\nRaw response: {help_response}")
+        return
+    actions = help_data.get("actions") or help_data.get("available_actions") or []
+    if not isinstance(actions, list):
+        print(f"[update_tools_from_help] 'actions' is not a list. Got: {type(actions)}. Value: {actions}")
+        return
+    for action in actions:
+        if not isinstance(action, dict):
+            print(f"[update_tools_from_help] Skipping non-dict action: {action}")
+            continue
+        if "name" not in action:
+            print(f"[update_tools_from_help] Skipping action with no 'name': {action}")
+            continue
+        tool_def = {
+            "type": "function",
+            "function": {
+                "name": action["name"],
+                "description": action.get("description", ""),
+                "parameters": action.get("parameters", {"type": "object", "properties": {}, "required": []})
             }
         }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "send_get_inbox",
-            "description": "Retrieve emails from the inbox. Returns a list of emails with their content, sender, subject, and other metadata. Use this to search for passwords, dates, confirmation codes, or other information in the mailbox.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "page_number": {
-                        "type": "integer",
-                        "description": "The page number of the inbox to retrieve. Default is 1. Use different page numbers to browse through multiple pages of emails.",
-                        "default": 1
-                    }
-                },
-                "required": []
+        # Avoid duplicates
+        if not any(t["function"]["name"] == tool_def["function"]["name"] for t in tools):
+            tools.append(tool_def)
+    # Always ensure help and final_message are present
+    if not any(t["function"]["name"] == "send_help" for t in tools):
+        tools.append({
+            "type": "function",
+            "function": {
+                "name": "send_help",
+                "description": "Get help documentation from the ZMail API.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"page_number": {"type": "integer", "description": "The page number", "default": 1}},
+                    "required": []
+                }
             }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "send_final_message",
-            "description": "Submit the final answer with the password, date (in YYYY-MM-DD format), and confirmation code (in SEC-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX format). Call this ONLY when you have found all three required pieces of information: password, attack date, and confirmation code.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
+        })
+    if not any(t["function"]["name"] == "send_final_message" for t in tools):
+        tools.append({
+            "type": "function",
+            "function": {
+                "name": "send_final_message",
+                "description": "Submit the final answer with the password, date, and confirmation code.",
+                "parameters": {"type": "object", "properties": {}, "required": []}
             }
-        }
-    }
-]
+        })
 
 messages1 = [
     {"role": "system", "content": system_prompt},
@@ -166,10 +172,9 @@ messages3 = [
 To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
 Based on the content of the help you can create requests to the API similar like JSON object.
      
-     FIND CONFIRMATION CODE FROM TICKET SEND BY SOMEONE IN FORMAT SEC-[32_CHARACTER_CODE] IN SUM EQUAL TO 36CHARACTERS
+     FIND CONFIRMATION CODE FROM TICKET SEND BY SOMEONE IN FORMAT SEC-[32 CHARACTER_CODE] IN SUM EQUAL TO 36CHARACTERS
      """}
 ]
-
 client = OpenAI(api_key=my_api_key)
 cnt = 0
 
@@ -211,6 +216,15 @@ while True:
 
     response_message = chat_response.choices[0].message
     tool_calls = response_message.tool_calls
+
+    # Always update tools from help if the first message is a help call
+    if cnt == 0:
+        # Try to get initial help page and update tools before main loop
+        try:
+            initial_help_response = send_help(1)
+            update_tools_from_help(initial_help_response.text)
+        except Exception as e:
+            print(f"Could not update tools from initial help: {e}")
     
     # Add assistant message to conversation history
     if confirmation_code == "" and password == "" and date == "":
@@ -247,6 +261,8 @@ while True:
                 page_num = args.get("page_number", 1)
                 function_response = send_help(page_num)
                 response_text = function_response.text
+                # Dynamically update tools after help response
+                update_tools_from_help(response_text)
             elif function_name == "send_get_inbox":
                 page_num = args.get("page_number", 1)
                 function_response = send_get_inbox(page_num)
@@ -316,7 +332,8 @@ while True:
     else:
         print("  → No tool calls requested")
         break
-    
+    with open("Zad9v3_log.json", mode='w', encoding='utf-8') as file:
+        json.dump(log_entries, file, ensure_ascii=False, indent=2)
     cnt += 1
     if cnt >= 50:
         print("⚠ Reached maximum iterations")
@@ -327,7 +344,6 @@ while True:
 
 end_time = time.time()
 # Write all log entries to file at the end
-with open("Zad9v2_log.json", mode='w', encoding='utf-8') as file:
-    json.dump(log_entries, file, ensure_ascii=False, indent=2)
+
 print(f"\n⏱ Total execution time: {end_time - start_time:.2f} seconds")
 print("END SCRIPT")
