@@ -26,8 +26,8 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation_7.json"
-HELP_RESPONSES_FILE = "full_help_responses_7.json"
+STATE_FILE = "full_conversation_II.json"
+HELP_RESPONSES_FILE = "full_help_responses_II.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -125,7 +125,7 @@ def send_final_message():
     "answer": {
         "password": password,
         "date": date,
-        "confirmation_code": f"SEC-{confirmation_code}"
+        "confirmation_code": f"{confirmation_code}"
     }}
 
     final_response = requests.post("https://hub.ag3nts.org/verify", json=final_message)
@@ -435,7 +435,7 @@ Study the available actions and their parameters. You'll use these tools in the 
                 model="gpt-4o-mini",
                 max_tokens=8000,
                 messages=[{"role": "system", "content": system_prompt},
-                          {"role": "user", "content": f"""Send final message with password: {password}, date: {date} and confirmation code: SEC-{confirmation_code} to the API using the send_final_message() tool."""}],
+                          {"role": "user", "content": f"""Send final message with password: {password}, date: {date} and confirmation code: {confirmation_code} to the API using the send_final_message() tool."""}],
                 tools=tools,
                 tool_choice="auto"
             )
@@ -617,8 +617,8 @@ Study the available actions and their parameters. You'll use these tools in the 
                         if confirmation_code == "":
                             code_match = re.search(r'SEC-([A-Za-z0-9]{32})', content_text, re.IGNORECASE)
                             if code_match:
-                                confirmation_code = code_match.group(1)
-                                print(f"  🎫 Found confirmation code: SEC-{confirmation_code}")
+                                confirmation_code = code_match.group(0)
+                                print(f"  🎫 Found confirmation code: {confirmation_code}")
                 except Exception as e:
                     print(f"  ⚠ Error extracting info: {e}")
 
@@ -626,7 +626,7 @@ Study the available actions and their parameters. You'll use these tools in the 
                 print(f"\n🎉 Task completed!")
                 print(f"Password: {password}")
                 print(f"Date: {date}")
-                print(f"Confirmation Code: SEC-{confirmation_code}")
+                print(f"Confirmation Code: {confirmation_code}")
                 print(f"API Response: {response_text}")
                 break
 
@@ -688,7 +688,7 @@ Study the available actions and their parameters. You'll use these tools in the 
     if not confirmation_code:
         print(f"     ❌ Confirmation Code: NOT FOUND")
     else:
-        print(f"     ✅ Confirmation Code: SEC-{confirmation_code}")
+        print(f"     ✅ Confirmation Code: {confirmation_code}")
     
     # Inject summary of actions already taken from log file to help LLM make informed decisions
     if cnt > 0:  # After first action iteration
@@ -750,11 +750,17 @@ Study the available actions and their parameters. You'll use these tools in the 
         print(f"\n❌ FAILED TO FIND ALL ITEMS:")
         print(f"   Password: {password if password else 'NOT FOUND'}")
         print(f"   Date: {date if date else 'NOT FOUND'}")
-        print(f"   Confirmation Code: {'SEC-' + confirmation_code if confirmation_code else 'NOT FOUND'}")
+        print(f"   Confirmation Code: {confirmation_code if confirmation_code else 'NOT FOUND'}")
         break
     
     # Small delay
     time.sleep(2)
+
+function_response = send_final_message()
+print(f"  ✅ Final message sent! Status: {function_response.text}")
+response_text = function_response.text
+print(response_text)
+print(f"  ✅ Final message sent!")
 
 end_time = time.time()
 
