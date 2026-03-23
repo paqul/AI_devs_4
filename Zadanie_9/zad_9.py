@@ -26,7 +26,7 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "zad_9_conversation_state2.json"
+STATE_FILE = "zad_9_conversation_state3.json"
 HELP_RESPONSES_FILE = "help_responses4.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
@@ -213,7 +213,7 @@ messages1 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
 Use the tools you learned about from the help documentation to retrieve and analyze emails.
-
+ALWAYS USE THE JSON FORMAT FOR API REQUESTS AND RESPONSES.
 PRIORITY: Find when someone plans ATTACK ON THE PLANT in format YYYY-MM-DD
 """}
 ]
@@ -222,7 +222,7 @@ messages2 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
 Use the tools you learned about from the help documentation to retrieve and analyze emails.
-
+ALWAYS USE THE JSON FORMAT FOR API REQUESTS AND RESPONSES.
 PRIORITY: Find PASSWORD TO SYSTEM
 """}
 ]
@@ -231,7 +231,7 @@ messages3 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
 Use the tools you learned about from the help documentation to retrieve and analyze emails.
-
+ALWAYS USE THE JSON FORMAT FOR API REQUESTS AND RESPONSES.
 PRIORITY: Find CONFIRMATION CODE in format SEC-[32 CHARACTER CODE] (total 36 characters)
 """}
 ]
