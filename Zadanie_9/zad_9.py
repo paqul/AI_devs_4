@@ -23,6 +23,63 @@ log_entries = []
 password = ""
 confirmation_code = ""
 date = ""
+help_responses = []  # Store only help responses
+
+# File to save conversation state
+STATE_FILE = "zad_9_conversation_state2.json"
+HELP_RESPONSES_FILE = "help_responses3.json"
+
+def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
+    """Save the current conversation state to a JSON file."""
+    state = {
+        "messages1": messages1,
+        "messages2": messages2,
+        "messages3": messages3,
+        "password": password,
+        "date": date,
+        "confirmation_code": confirmation_code,
+        "iteration": cnt,
+        "log_entries": log_entries,
+        "timestamp": datetime.datetime.now().isoformat()
+    }
+    try:
+        with open(STATE_FILE, 'w', encoding='utf-8') as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+        print(f"  💾 State saved to {STATE_FILE}")
+    except Exception as e:
+        print(f"  ⚠ Failed to save state: {e}")
+
+def load_conversation_state():
+    """Load conversation state from JSON file if it exists."""
+    try:
+        if Path(STATE_FILE).exists():
+            with open(STATE_FILE, 'r', encoding='utf-8') as f:
+                state = json.load(f)
+            print(f"     Loaded previous state from {STATE_FILE}")
+            print(f"     Previous iteration: {state.get('iteration', 0)}")
+            print(f"     Password: {state.get('password', 'Not found')}")
+            print(f"     Date: {state.get('date', 'Not found')}")
+            print(f"     Code: {state.get('confirmation_code', 'Not found')}")
+            return state
+    except Exception as e:
+        print(f"  ⚠ Failed to load state: {e}")
+    return None
+
+def save_help_response(page_number, response_text):
+    """Save help response to a separate JSON file."""
+    global help_responses
+    help_entry = {
+        "page": page_number,
+        "timestamp": datetime.datetime.now().isoformat(),
+        "response": response_text
+    }
+    help_responses.append(help_entry)
+    try:
+        with open(HELP_RESPONSES_FILE, 'w', encoding='utf-8') as f:
+            json.dump(json.loads(help_entry['response']), f, ensure_ascii=False, indent=2)
+        print(f"  📝 Help response saved to {HELP_RESPONSES_FILE}")
+    except Exception as e:
+        print(f"  ⚠ Failed to save help response: {e}")
 
 
 
@@ -35,6 +92,8 @@ def send_help(page_number=1):
     verify_response = requests.post("https://hub.ag3nts.org/api/zmail", json=message_help)
     print(f"\nSent to API. Status: {verify_response.status_code}")
     print(f"API Response: {verify_response.text}")
+    save_help_response(page_number, verify_response.text)
+    
     return verify_response
 
 def send_get_inbox(page_number=1):
@@ -175,6 +234,28 @@ Based on the content of the help you can create requests to the API similar like
      FIND CONFIRMATION CODE FROM TICKET SEND BY SOMEONE IN FORMAT SEC-[32 CHARACTER_CODE] IN SUM EQUAL TO 36CHARACTERS
      """}
 ]
+
+# Load previous conversation state if exists
+loaded_state = load_conversation_state()
+if loaded_state:
+    messages1 = loaded_state.get("messages1", messages1)
+    messages2 = loaded_state.get("messages2", messages2)
+    messages3 = loaded_state.get("messages3", messages3)
+    password = loaded_state.get("password", password)
+    date = loaded_state.get("date", date)
+    confirmation_code = loaded_state.get("confirmation_code", confirmation_code)
+    log_entries = loaded_state.get("log_entries", log_entries)
+    print("  ✅ Resumed from previous state\n")
+
+# Load previous help responses if they exist
+try:
+    if Path(HELP_RESPONSES_FILE).exists():
+        with open(HELP_RESPONSES_FILE, 'r', encoding='utf-8') as f:
+            help_responses = json.load(f)
+        print(f"  📂 Loaded {len(help_responses)} previous help responses\n")
+except Exception as e:
+    print(f"  ⚠ Failed to load help responses: {e}")
+
 client = OpenAI(api_key=my_api_key)
 cnt = 0
 
@@ -332,6 +413,9 @@ while True:
     else:
         print("  → No tool calls requested")
         break
+    
+    # Save conversation state and log after each iteration
+    save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
     with open("Zad9v3_log.json", mode='w', encoding='utf-8') as file:
         json.dump(log_entries, file, ensure_ascii=False, indent=2)
     cnt += 1
@@ -343,7 +427,10 @@ while True:
     time.sleep(2)
 
 end_time = time.time()
-# Write all log entries to file at the end
+
+# Final save of conversation state
+print("\n💾 Saving final conversation state...")
+save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
 
 print(f"\n⏱ Total execution time: {end_time - start_time:.2f} seconds")
 print("END SCRIPT")
