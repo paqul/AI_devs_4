@@ -26,8 +26,8 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "zad_9_conversation_state3.json"
-HELP_RESPONSES_FILE = "help_responses4.json"
+STATE_FILE = "full_conversation.json"
+HELP_RESPONSES_FILE = "full_help_responses.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -163,10 +163,28 @@ def update_tools_from_help(help_response):
     except Exception as e:
         print(f"[update_tools_from_help] Could not parse help response as JSON: {e}\nRaw response: {help_response}")
         return
-    actions = help_data.get("actions") or help_data.get("available_actions") or []
-    if not isinstance(actions, list):
-        print(f"[update_tools_from_help] 'actions' is not a list. Got: {type(actions)}. Value: {actions}")
+    
+    # Get actions - can be dict or list
+    actions_data = help_data.get("actions") or help_data.get("available_actions") or {}
+    
+    # Convert dict to list of action objects with names
+    if isinstance(actions_data, dict):
+        actions = []
+        for action_name, action_info in actions_data.items():
+            action_obj = {
+                "name": action_name,
+                "description": action_info.get("description", ""),
+                "params": action_info.get("params", {})
+            }
+            actions.append(action_obj)
+    elif isinstance(actions_data, list):
+        actions = actions_data
+    else:
+        print(f"[update_tools_from_help] 'actions' format not recognized. Got: {type(actions_data)}")
         return
+    
+    print(f"  🔧 Found {len(actions)} actions in help documentation")
+    
     for action in actions:
         if not isinstance(action, dict):
             print(f"[update_tools_from_help] Skipping non-dict action: {action}")
@@ -174,17 +192,50 @@ def update_tools_from_help(help_response):
         if "name" not in action:
             print(f"[update_tools_from_help] Skipping action with no 'name': {action}")
             continue
+        
+        # Build OpenAI function schema
+        params_info = action.get("params", {})
+        
+        # Convert params to OpenAI format
+        properties = {}
+        required = []
+        
+        if isinstance(params_info, dict):
+            for param_name, param_desc in params_info.items():
+                if param_name == "action":
+                    continue  # Skip the action parameter as it's implicit
+                
+                param_type = "string"  # Default type
+                if "integer" in str(param_desc).lower() or param_name == "page":
+                    param_type = "integer"
+                
+                properties[param_name] = {
+                    "type": param_type,
+                    "description": str(param_desc)
+                }
+                
+                # Mark as required if description contains "Required"
+                if "required" in str(param_desc).lower():
+                    required.append(param_name)
+        
         tool_def = {
             "type": "function",
             "function": {
                 "name": action["name"],
                 "description": action.get("description", ""),
-                "parameters": action.get("parameters", {"type": "object", "properties": {}, "required": []})
+                "parameters": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": required
+                }
             }
         }
+        
         # Avoid duplicates
         if not any(t["function"]["name"] == tool_def["function"]["name"] for t in tools):
             tools.append(tool_def)
+            print(f"    ✓ Added tool: {action['name']}")
+    
     # Always ensure help and final_message are present
     if not any(t["function"]["name"] == "send_help" for t in tools):
         tools.append({
@@ -275,6 +326,10 @@ while True:
         try:
             initial_help_response = send_help(1)
             update_tools_from_help(initial_help_response.text)
+            
+            print(f"\n  📋 Total tools available: {len(tools)}")
+            for tool in tools:
+                print(f"     - {tool['function']['name']}: {tool['function']['description'][:60]}...")
             
             # Add help response to all message lists for learning
             help_learning_message = {
@@ -430,7 +485,22 @@ In the next iteration, you will use this knowledge to solve the task."""
                 print(response_text)
                 print(f"  ✅ Final message sent!")
             else:
-                response_text = "Unknown function"
+                # Generic API call handler for dynamically discovered actions
+                print(f"  🌐 Making generic API call for action: {function_name}")
+                api_request = {
+                    "apikey": api_key_ai_devs_4_api,
+                    "action": function_name
+                }
+                # Add any additional parameters from args
+                api_request.update(args)
+                
+                try:
+                    function_response = requests.post("https://hub.ag3nts.org/api/zmail", json=api_request)
+                    response_text = function_response.text
+                    print(f"  📥 API Response Status: {function_response.status_code}")
+                except Exception as e:
+                    response_text = json.dumps({"error": str(e)})
+                    print(f"  ❌ API call failed: {e}")
 
             # Parse response as JSON if possible, else store as string
             try:
@@ -441,28 +511,55 @@ In the next iteration, you will use this knowledge to solve the task."""
             # Add request/response to log_entries
             log_entries.append({"request": request_dict, "response": parsed_response})
 
-            # For get_inbox, extract info as before
-            if function_name == "send_get_inbox":
+            # Extract info from any API response that contains data
+            if function_name in ["send_get_inbox", "getInbox", "getThread", "getMessages", "search"]:
                 try:
                     response_data = parsed_response if isinstance(parsed_response, dict) else {}
+                    
+                    # Handle different response structures
+                    data_to_check = []
+                    
+                    # For inbox/search results
                     if "data" in response_data:
-                        for email in response_data.get("data", []):
-                            email_content = email.get("content", "").lower()
-                            subject = email.get("subject", "").lower()
-                            password_match = re.search(r'password[:\s]+([A-Za-z0-9_\-]+)', email_content, re.IGNORECASE)
-                            if password_match and password == "":
-                                password = password_match.group(1)
-                                print(f"  🔑 Found password: {password}")
-                            date_match = re.search(r'(202[0-9]-[0-1][0-9]-[0-3][0-9])', email_content)
-                            if date_match and date == "":
-                                date = date_match.group(1)
-                                print(f"  📅 Found date: {date}")
-                            code_match = re.search(r'SEC-([A-Za-z0-9]{32})', email_content, re.IGNORECASE)
-                            if code_match and confirmation_code == "":
-                                confirmation_code = code_match.group(1)
-                                print(f"  🎫 Found confirmation code: SEC-{confirmation_code}")
-                except:
-                    pass
+                        data_to_check = response_data.get("data", [])
+                    # For getMessages results (might be direct content)
+                    elif "messages" in response_data:
+                        data_to_check = response_data.get("messages", [])
+                    # For single message response
+                    elif isinstance(response_data, dict) and ("content" in response_data or "subject" in response_data):
+                        data_to_check = [response_data]
+                    
+                    for item in data_to_check:
+                        if not isinstance(item, dict):
+                            continue
+                        
+                        content_text = ""
+                        if "content" in item:
+                            content_text = item.get("content", "")
+                        if "subject" in item:
+                            content_text += " " + item.get("subject", "")
+                        
+                        content_lower = content_text.lower()
+                        
+                        # Search for password
+                        password_match = re.search(r'password[:\s]+([A-Za-z0-9_\-]+)', content_text, re.IGNORECASE)
+                        if password_match and password == "":
+                            password = password_match.group(1)
+                            print(f"  🔑 Found password: {password}")
+                        
+                        # Search for date
+                        date_match = re.search(r'(202[0-9]-[0-1][0-9]-[0-3][0-9])', content_text)
+                        if date_match and date == "":
+                            date = date_match.group(1)
+                            print(f"  📅 Found date: {date}")
+                        
+                        # Search for confirmation code
+                        code_match = re.search(r'SEC-([A-Za-z0-9]{32})', content_text, re.IGNORECASE)
+                        if code_match and confirmation_code == "":
+                            confirmation_code = code_match.group(1)
+                            print(f"  🎫 Found confirmation code: SEC-{confirmation_code}")
+                except Exception as e:
+                    print(f"  ⚠ Error extracting info: {e}")
 
             if function_name == "send_final_message" and confirmation_code != "" and password != "" and date != "":
                 print(f"\n🎉 Task completed!")
@@ -495,6 +592,10 @@ In the next iteration, you will use this knowledge to solve the task."""
     save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
     with open("Zad9v3_log.json", mode='w', encoding='utf-8') as file:
         json.dump(log_entries, file, ensure_ascii=False, indent=2)
+    
+    # Log state file at end of iteration
+    print(f"  📋 State file: {STATE_FILE}")
+    
     cnt += 1
     if cnt >= 50:
         print("⚠ Reached maximum iterations")
