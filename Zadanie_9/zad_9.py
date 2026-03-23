@@ -26,8 +26,8 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation.json"
-HELP_RESPONSES_FILE = "full_help_responses.json"
+STATE_FILE = "full_conversation_3.json"
+HELP_RESPONSES_FILE = "full_help_responses_2.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -122,35 +122,20 @@ def send_final_message():
     print(f"API Response: {final_response.text}")
     return final_response
 
-system_prompt = f"""You are a data searcher assistant that helps to solve the task. 
-REMEMBER YOUR CONTEXT AND ALL THE INFORMATION YOU HAVE SEEN PREVIOUSLY.
+system_prompt = f"""You are a data search assistant. You MUST find ALL three pieces of information from the mailbox:
+1. PASSWORD - system access password
+2. DATE - attack date in YYYY-MM-DD format  
+3. CONFIRMATION CODE - format SEC-[32 characters]
 
-WORKFLOW:
-1. First, you will receive help documentation that describes all available API actions
-2. Analyze the help documentation to understand what tools/actions are available
-3. Then use the available tools to solve the task by finding the password, date, and confirmation code
+MANDATORY REQUIREMENTS:
+- You MUST use the API actions to search ALL emails thoroughly
+- You MUST try multiple search queries if the first one doesn't work
+- You MUST use getInbox, search, getThread, and getMessages to find the information
+- DO NOT STOP until you have found ALL THREE items
+- If you don't find something in one email, search more emails
 
-AVAILABLE TOOLS:
-The tools available to you will be dynamically discovered from the help documentation. Pay close attention to:
-- Available actions and their names
-- Required and optional parameters for each action
-- Response formats and data structures
-
-TASK:
-Your goal is to find three pieces of information from the mailbox:
-1. PASSWORD - access password to the system
-2. DATE - when someone plans an attack on the plant (format: YYYY-MM-DD)
-3. CONFIRMATION CODE - a security code in format SEC-[32 CHARACTER CODE] (total 36 characters)
-
-IMPORTANT RULES:
-- Always use JSON format for API requests
-- Include the "apikey" field in every request
-- The "action" field specifies what operation to perform
-- Use "page" parameter for paginated results
-- Analyze all available information before making requests
-- Use the tools strategically to find all three required pieces of information
-
-Once you have all three pieces of information (password, date, and confirmation code), call send_final_message() to submit your answer.
+Once you have ALL THREE items, call send_final_message to submit your answer.
+DO NOT call send_final_message until you have all three items.
 """
 
 tools = []
@@ -182,8 +167,6 @@ def update_tools_from_help(help_response):
     else:
         print(f"[update_tools_from_help] 'actions' format not recognized. Got: {type(actions_data)}")
         return
-    
-    print(f"  🔧 Found {len(actions)} actions in help documentation")
     
     for action in actions:
         if not isinstance(action, dict):
@@ -234,7 +217,6 @@ def update_tools_from_help(help_response):
         # Avoid duplicates
         if not any(t["function"]["name"] == tool_def["function"]["name"] for t in tools):
             tools.append(tool_def)
-            print(f"    ✓ Added tool: {action['name']}")
     
     # Always ensure help and final_message are present
     if not any(t["function"]["name"] == "send_help" for t in tools):
@@ -262,29 +244,41 @@ def update_tools_from_help(help_response):
 
 messages1 = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-Use the tools you learned about from the help documentation to retrieve and analyze emails.
-ALWAYS USE THE JSON FORMAT FOR API REQUESTS AND RESPONSES.
-PRIORITY: Find when someone plans ATTACK ON THE PLANT in format YYYY-MM-DD
-"""}
+    {"role": "user", "content": """CRITICAL TASK: Find the date when someone plans an attack on the plant (format: YYYY-MM-DD).
+
+You MUST:
+1. Use search action with query="attack" to find relevant emails
+2. Use getMessages to read the full content of any emails found
+3. Look for any date in YYYY-MM-DD format
+4. If not found, try search with query="plant" or use getInbox to browse all emails
+
+DO NOT STOP until you find the date."""}
 ]
 
 messages2 = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-Use the tools you learned about from the help documentation to retrieve and analyze emails.
-ALWAYS USE THE JSON FORMAT FOR API REQUESTS AND RESPONSES.
-PRIORITY: Find PASSWORD TO SYSTEM
-"""}
+    {"role": "user", "content": """CRITICAL TASK: Find the PASSWORD to the system.
+
+You MUST:
+1. Use search action with query="password" to find relevant emails
+2. Use getMessages to read the full content of any emails found
+3. Look for patterns like "password: value" or "password = value" or "Your password is value"
+4. If not found, try getInbox and check ALL emails systematically
+
+DO NOT STOP until you find the password."""}
 ]
 
 messages3 = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-Use the tools you learned about from the help documentation to retrieve and analyze emails.
-ALWAYS USE THE JSON FORMAT FOR API REQUESTS AND RESPONSES.
-PRIORITY: Find CONFIRMATION CODE in format SEC-[32 CHARACTER CODE] (total 36 characters)
-"""}
+    {"role": "user", "content": """CRITICAL TASK: Find the CONFIRMATION CODE in format SEC-[32 characters].
+
+You MUST:
+1. Use search action with query="SEC-" to find relevant emails
+2. Use getMessages to read the full content of any emails found
+3. Look for pattern SEC-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX (32 alphanumeric characters after SEC-)
+4. If not found, try search with query="confirmation" or use getInbox
+
+DO NOT STOP until you find the confirmation code."""}
 ]
 
 # Load previous conversation state if exists
@@ -327,23 +321,14 @@ while True:
             initial_help_response = send_help(1)
             update_tools_from_help(initial_help_response.text)
             
-            print(f"\n  📋 Total tools available: {len(tools)}")
-            for tool in tools:
-                print(f"     - {tool['function']['name']}: {tool['function']['description'][:60]}...")
-            
             # Add help response to all message lists for learning
             help_learning_message = {
                 "role": "user",
-                "content": f"""Here is the help documentation from the API:
+                "content": f"""API Help Documentation:
 
 {initial_help_response.text}
 
-Please analyze this help documentation carefully. It contains information about:
-1. Available actions/functions you can call
-2. Required parameters for each action
-3. How to format requests
-
-In the next iteration, you will use this knowledge to solve the task."""
+Study the available actions and their parameters. You'll use these tools in the next iteration to find the required information."""
             }
             messages1.append(help_learning_message)
             messages2.append(help_learning_message)
@@ -369,7 +354,7 @@ In the next iteration, you will use this knowledge to solve the task."""
             messages2.append(response_dict)
             messages3.append(response_dict)
             
-            print(f"✅ LLM learned from help: {response_message.content[:100] if response_message.content else 'No content'}...")
+            print(f"✅ Phase 1 complete - LLM learned available API actions")
             cnt += 1
             time.sleep(2)
             continue
@@ -380,6 +365,10 @@ In the next iteration, you will use this knowledge to solve the task."""
     
     # ITERATION 1+: Let LLM solve the task with learned tools
     if confirmation_code == "" and password == "" and date == "":
+        # Add reminder about missing items
+        missing_items = "ALL THREE items (password, date, confirmation code)"
+        print(f"  🎯 Target: Find {missing_items}")
+        
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
                 max_tokens=8000,
@@ -388,6 +377,9 @@ In the next iteration, you will use this knowledge to solve the task."""
                 tool_choice="auto"
             )
     elif confirmation_code == "" and password == "" and  date != "":
+        missing_items = "password and confirmation code"
+        print(f"  🎯 Target: Find {missing_items}")
+        
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
                 max_tokens=8000,
@@ -396,6 +388,9 @@ In the next iteration, you will use this knowledge to solve the task."""
                 tool_choice="auto"
             )
     elif confirmation_code == "" and password != "" and date != "":
+        missing_items = "confirmation code"
+        print(f"  🎯 Target: Find {missing_items}")
+        
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
                 max_tokens=8000,
@@ -404,6 +399,7 @@ In the next iteration, you will use this knowledge to solve the task."""
                 tool_choice="auto"
             )
     else:
+        print(f"  ✅ All items found! Submitting final answer...")
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
                 max_tokens=8000,
@@ -539,25 +535,29 @@ In the next iteration, you will use this knowledge to solve the task."""
                         if "subject" in item:
                             content_text += " " + item.get("subject", "")
                         
-                        content_lower = content_text.lower()
+                        if not content_text:
+                            continue
                         
-                        # Search for password
-                        password_match = re.search(r'password[:\s]+([A-Za-z0-9_\-]+)', content_text, re.IGNORECASE)
-                        if password_match and password == "":
-                            password = password_match.group(1)
-                            print(f"  🔑 Found password: {password}")
+                        # Search for password (simple pattern)
+                        if password == "":
+                            password_match = re.search(r'password[:\s=]+([A-Za-z0-9_\-!@#$%^&*()+=]+)', content_text, re.IGNORECASE)
+                            if password_match:
+                                password = password_match.group(1)
+                                print(f"  🔑 Found password: {password}")
                         
                         # Search for date
-                        date_match = re.search(r'(202[0-9]-[0-1][0-9]-[0-3][0-9])', content_text)
-                        if date_match and date == "":
-                            date = date_match.group(1)
-                            print(f"  📅 Found date: {date}")
+                        if date == "":
+                            date_match = re.search(r'(202[0-9]-[0-1][0-9]-[0-3][0-9])', content_text)
+                            if date_match:
+                                date = date_match.group(1)
+                                print(f"  📅 Found date: {date}")
                         
                         # Search for confirmation code
-                        code_match = re.search(r'SEC-([A-Za-z0-9]{32})', content_text, re.IGNORECASE)
-                        if code_match and confirmation_code == "":
-                            confirmation_code = code_match.group(1)
-                            print(f"  🎫 Found confirmation code: SEC-{confirmation_code}")
+                        if confirmation_code == "":
+                            code_match = re.search(r'SEC-([A-Za-z0-9]{32})', content_text, re.IGNORECASE)
+                            if code_match:
+                                confirmation_code = code_match.group(1)
+                                print(f"  🎫 Found confirmation code: SEC-{confirmation_code}")
                 except Exception as e:
                     print(f"  ⚠ Error extracting info: {e}")
 
@@ -576,6 +576,20 @@ In the next iteration, you will use this knowledge to solve the task."""
                 "name": function_name,
                 "content": response_text
             }
+            
+            # Add reminder about what's still needed
+            items_still_needed = []
+            if password == "":
+                items_still_needed.append("password")
+            if date == "":
+                items_still_needed.append("date")
+            if confirmation_code == "":
+                items_still_needed.append("confirmation code")
+            
+            if items_still_needed and function_name != "send_final_message":
+                reminder = f"\n\nREMINDER: You still need to find: {', '.join(items_still_needed)}. Keep searching!"
+                tool_call_response["content"] = response_text + reminder
+            
             if confirmation_code == "" and password == "" and date == "":
                 messages1.append(tool_call_response)
             elif confirmation_code == "" and password == "" and date != "":
@@ -586,19 +600,96 @@ In the next iteration, you will use this knowledge to solve the task."""
         # No tool calls - only break if we're past the learning phase (cnt > 0)
         if cnt > 0:
             print("  → No tool calls requested")
-            break
+            # Check if we have all required items before allowing exit
+            if password == "" or date == "" or confirmation_code == "":
+                print(f"  ⚠️  WARNING: Missing items - Password: {bool(password)}, Date: {bool(date)}, Code: {bool(confirmation_code)}")
+                print(f"  ⚠️  Cannot stop - continuing to search for missing items...")
+                # Don't break, let it continue
+            else:
+                break
     
     # Save conversation state and log after each iteration
     save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
     with open("Zad9v3_log.json", mode='w', encoding='utf-8') as file:
         json.dump(log_entries, file, ensure_ascii=False, indent=2)
     
-    # Log state file at end of iteration
-    print(f"  📋 State file: {STATE_FILE}")
+    # Show progress after each iteration
+    items_found = sum([bool(password), bool(date), bool(confirmation_code)])
+    print(f"\n  📊 Progress: {items_found}/3 items found")
+    if not password:
+        print(f"     ❌ Password: NOT FOUND")
+    else:
+        print(f"     ✅ Password: {password}")
+    if not date:
+        print(f"     ❌ Date: NOT FOUND")
+    else:
+        print(f"     ✅ Date: {date}")
+    if not confirmation_code:
+        print(f"     ❌ Confirmation Code: NOT FOUND")
+    else:
+        print(f"     ✅ Confirmation Code: SEC-{confirmation_code}")
+    
+    # Inject summary of actions already taken from log file to help LLM make informed decisions
+    if cnt > 0:  # After first action iteration
+        actions_summary = []
+        actions_detail = []
+        
+        # Read the just-saved log file to show LLM what it has already tried
+        for idx, entry in enumerate(log_entries[-10:], 1):  # Last 10 actions
+            func = entry.get("request", {}).get("function", "unknown")
+            args = entry.get("request", {}).get("arguments", {})
+            response_preview = str(entry.get("response", ""))[:200]  # First 200 chars of response
+            
+            args_str = ", ".join([f"{k}={v}" for k, v in args.items()])
+            actions_summary.append(f"{idx}. {func}({args_str})")
+            actions_detail.append(f"{idx}. {func}({args_str}) → {response_preview}...")
+        
+        # Build intelligent guidance based on what's been tried
+        items_still_needed = []
+        if password == "":
+            items_still_needed.append("PASSWORD")
+        if date == "":
+            items_still_needed.append("DATE (YYYY-MM-DD)")
+        if confirmation_code == "":
+            items_still_needed.append("CONFIRMATION CODE (SEC-32chars)")
+        
+        # Create contextual message with action history
+        context_message = {
+            "role": "user",
+            "content": f"""📋 REVIEW YOUR PREVIOUS ACTIONS (from saved log file Zad9v3_log.json):
+
+{chr(10).join(actions_summary)}
+
+🎯 ITEMS STILL NEEDED: {', '.join(items_still_needed)}
+
+💡 SMART NEXT STEPS - Choose based on what you've already tried:
+- If you haven't tried 'search' with specific keywords, do that
+- If 'search' didn't work, try 'getInbox' to list ALL available emails
+- If you see thread_ids in responses, use 'getThread' to explore threads
+- If you see msg_ids in responses, use 'getMessages' to read full messages
+- Try different search queries: "password", "attack", "confirmation", "SEC-", "plant", "security"
+- If getInbox shows pages, try different page numbers
+
+📊 Your progress: {items_found}/3 items found. Keep going until you find ALL THREE items!"""
+        }
+        
+        print(f"  💡 Injecting action history to guide next iteration...")
+        
+        # Add context to the appropriate message list so LLM can read its history
+        if confirmation_code == "" and password == "" and date == "":
+            messages1.append(context_message)
+        elif confirmation_code == "" and password == "" and date != "":
+            messages2.append(context_message)
+        elif confirmation_code == "" and password != "" and date != "":
+            messages3.append(context_message)
     
     cnt += 1
     if cnt >= 50:
         print("⚠ Reached maximum iterations")
+        print(f"\n❌ FAILED TO FIND ALL ITEMS:")
+        print(f"   Password: {password if password else 'NOT FOUND'}")
+        print(f"   Date: {date if date else 'NOT FOUND'}")
+        print(f"   Confirmation Code: {'SEC-' + confirmation_code if confirmation_code else 'NOT FOUND'}")
         break
     
     # Small delay
