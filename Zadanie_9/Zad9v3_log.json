@@ -2392,5 +2392,613 @@
       },
       "items": []
     }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "akcje",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "akcje",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "plan operacyjny",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "plan operacyjny",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "plan działań operacyjnych",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "plan działań operacyjnych",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "wymagane działania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "wymagane działania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne aktualizacje",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne aktualizacje",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "organizacyjne aktualizacje",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "organizacyjne aktualizacje",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "zagrożenia operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "zagrożenia operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "zagadnienia operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "zagadnienia operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "przygotowania wobec zagrożeń",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "przygotowania wobec zagrożeń",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "akty zwykłe",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "akty zwykłe",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 2,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 126,
+          "messageID": "e076e9343c899fb2ccdfbce5f06389fb",
+          "threadID": 62063,
+          "subject": "Standaryzacja pracy hybrydowej w działach wsparcia",
+          "from": "organizacja@corp-system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-08 05:38",
+          "snippet": "Działy wsparcia przechodzą na ..."
+        },
+        {
+          "rowID": 121,
+          "messageID": "0eb152d28f2b83981951bc3928514033",
+          "threadID": 62058,
+          "subject": "Nowy szef działu operacyjnego od marca",
+          "from": "komunikaty@corp-system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-04 02:12",
+          "snippet": "Informujemy, że od 1 marca fun..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "raporty operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "raporty operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "bezpieczeństwo operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "bezpieczeństwo operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne zmiany",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne zmiany",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "aktualizacje operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "aktualizacje operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne przygotowania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne przygotowania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne przygotowania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne przygotowania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne zmiany",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne zmiany",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "informacje",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "informacje",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "realizacja działań",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "realizacja działań",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "powiadomienia operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "powiadomienia operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "plany zabezpieczeń",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "plany zabezpieczeń",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjna synchronizacja",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjna synchronizacja",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "organizacyjne priorytety",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "organizacyjne priorytety",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne zmiany",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne zmiany",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "reagowanie na zagrożenia",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": false,
+      "action": "search",
+      "error": "Search phrase for subject/content must be at least 3 characters long."
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "działania bezpieczeństwa",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "działania bezpieczeństwa",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
   }
 ]
