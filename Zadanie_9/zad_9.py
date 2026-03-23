@@ -26,7 +26,7 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation_3.json"
+STATE_FILE = "full_conversation_10.json"
 HELP_RESPONSES_FILE = "full_help_responses_2.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
@@ -60,6 +60,17 @@ def load_conversation_state():
             print(f"     Password: {state.get('password', 'Not found')}")
             print(f"     Date: {state.get('date', 'Not found')}")
             print(f"     Code: {state.get('confirmation_code', 'Not found')}")
+            
+            # Sanitize message content to ensure all are strings, not None
+            for msg_list_key in ['messages1', 'messages2', 'messages3']:
+                if msg_list_key in state:
+                    for msg in state[msg_list_key]:
+                        if isinstance(msg, dict) and 'content' in msg:
+                            if msg['content'] is None:
+                                msg['content'] = ""
+                            else:
+                                msg['content'] = str(msg['content'])
+            
             return state
     except Exception as e:
         print(f"  ⚠ Failed to load state: {e}")
@@ -128,11 +139,19 @@ system_prompt = f"""You are a data search assistant. You MUST find ALL three pie
 3. CONFIRMATION CODE - format SEC-[32 characters]
 
 MANDATORY REQUIREMENTS:
-- You MUST use the API actions to search ALL emails thoroughly
-- You MUST try multiple search queries if the first one doesn't work
-- You MUST use getInbox, search, getThread, and getMessages to find the information
+- You MUST find ALL THREE items before stopping
+- Choose the most efficient tools and strategies from the available API actions
+- Try different approaches if your first strategy doesn't work
+- Search content thoroughly - passwords, dates, and codes may be in any email
 - DO NOT STOP until you have found ALL THREE items
-- If you don't find something in one email, search more emails
+
+IMPORTANT - SEARCH IN POLISH:
+- When using 'search' action, use POLISH keywords only (mailbox content is in Polish)
+- Examples: "hasło" (password), "atak" (attack), "potwierdzenie" (confirmation), "kod" (code), "data" (date)
+
+RATE LIMIT HANDLING:
+- If you receive message "Za często wykonujesz zapytania. Zwolnij." (rate limit), the system will automatically call 'reset' action
+- You can also manually call 'reset' action if needed to clear the mailbox state
 
 Once you have ALL THREE items, call send_final_message to submit your answer.
 DO NOT call send_final_message until you have all three items.
@@ -241,44 +260,56 @@ def update_tools_from_help(help_response):
                 "parameters": {"type": "object", "properties": {}, "required": []}
             }
         })
+    if not any(t["function"]["name"] == "reset" for t in tools):
+        tools.append({
+            "type": "function",
+            "function": {
+                "name": "reset",
+                "description": "Reset the mailbox state. Use this if you get a rate limit message 'Za często wykonujesz zapytania. Zwolnij.' or if you need to start fresh.",
+                "parameters": {"type": "object", "properties": {}, "required": []}
+            }
+        })
 
 messages1 = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": """CRITICAL TASK: Find the date when someone plans an attack on the plant (format: YYYY-MM-DD).
+    {"role": "user", "content": """CRITICAL TASK: You need to find THREE items:
+1. PASSWORD to the system
+2. DATE when someone plans an attack on the plant (format: YYYY-MM-DD)
+3. CONFIRMATION CODE in format SEC-[32 characters]
 
-You MUST:
-1. Use search action with query="attack" to find relevant emails
-2. Use getMessages to read the full content of any emails found
-3. Look for any date in YYYY-MM-DD format
-4. If not found, try search with query="plant" or use getInbox to browse all emails
+You have access to ZMail API tools. Choose your strategy:
+- You can use 'search' with POLISH keywords like: "hasło" (password), "atak" (attack), "SEC-", "potwierdzenie" (confirmation), "kod" (code), "fabryka" (plant)
+- You can use 'getInbox' to browse all available emails
+- You can use 'getThread' to explore email conversations
+- You can use 'getMessages' to read full message content
 
-DO NOT STOP until you find the date."""}
+DO NOT STOP until you find ALL THREE items. Choose the most efficient approach."""}
 ]
 
 messages2 = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": """CRITICAL TASK: Find the PASSWORD to the system.
+    {"role": "user", "content": """TASK UPDATE: You've found the DATE. Now find the remaining items:
+1. PASSWORD to the system
+2. CONFIRMATION CODE in format SEC-[32 characters]
 
-You MUST:
-1. Use search action with query="password" to find relevant emails
-2. Use getMessages to read the full content of any emails found
-3. Look for patterns like "password: value" or "password = value" or "Your password is value"
-4. If not found, try getInbox and check ALL emails systematically
+You have access to ZMail API tools. Choose your strategy based on what worked before:
+- Use 'search' with POLISH keywords: "hasło", "password", "dostęp" (access), "SEC-", "potwierdzenie", "kod"
+- Use 'getInbox' to explore emails
+- Use 'getThread' or 'getMessages' to read content
 
-DO NOT STOP until you find the password."""}
+DO NOT STOP until you find BOTH remaining items."""}
 ]
 
 messages3 = [
     {"role": "system", "content": system_prompt},
-    {"role": "user", "content": """CRITICAL TASK: Find the CONFIRMATION CODE in format SEC-[32 characters].
+    {"role": "user", "content": """FINAL TASK: You've found PASSWORD and DATE. Now find the last item:
+- CONFIRMATION CODE in format SEC-[32 characters]
 
-You MUST:
-1. Use search action with query="SEC-" to find relevant emails
-2. Use getMessages to read the full content of any emails found
-3. Look for pattern SEC-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX (32 alphanumeric characters after SEC-)
-4. If not found, try search with query="confirmation" or use getInbox
+Choose your approach using available ZMail API tools:
+- 'search' with POLISH keywords: "SEC-", "potwierdzenie" (confirmation), "kod" (code), "bezpieczeństwo" (security)
+- 'getInbox', 'getThread', or 'getMessages' to browse and read
 
-DO NOT STOP until you find the confirmation code."""}
+DO NOT STOP until you find the CONFIRMATION CODE."""}
 ]
 
 # Load previous conversation state if exists
@@ -347,7 +378,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             # Convert response to dict for storage
             response_dict = {
                 "role": response_message.role,
-                "content": response_message.content
+                "content": response_message.content if response_message.content is not None else ""
             }
             
             messages1.append(response_dict)
@@ -417,7 +448,7 @@ Study the available actions and their parameters. You'll use these tools in the 
         # Convert response_message to dict format
         response_dict = {
             "role": response_message.role,
-            "content": response_message.content
+            "content": response_message.content if response_message.content is not None else ""
         }
         
         # Add tool_calls if present
@@ -504,6 +535,36 @@ Study the available actions and their parameters. You'll use these tools in the 
             except Exception:
                 parsed_response = response_text
 
+            # Check for rate limit message and auto-reset if detected
+            rate_limit_detected = False
+            if isinstance(parsed_response, dict):
+                # Check in message field
+                if parsed_response.get("message") == "Za często wykonujesz zapytania. Zwolnij.":
+                    rate_limit_detected = True
+            elif isinstance(parsed_response, str):
+                if "Za często wykonujesz zapytania. Zwolnij." in parsed_response:
+                    rate_limit_detected = True
+            
+            if rate_limit_detected:
+                print(f"  ⚠️  Rate limit detected! Calling 'reset' action...")
+                reset_request = {
+                    "apikey": api_key_ai_devs_4_api,
+                    "action": "reset"
+                }
+                try:
+                    reset_response = requests.post("https://hub.ag3nts.org/api/zmail", json=reset_request)
+                    print(f"  ✅ Reset successful: {reset_response.text}")
+                    # Update response_text to inform LLM about the reset
+                    response_text = f"Rate limit detected. System has been reset. Response: {reset_response.text}"
+                    try:
+                        parsed_response = json.loads(reset_response.text)
+                    except:
+                        parsed_response = reset_response.text
+                except Exception as e:
+                    print(f"  ❌ Reset failed: {e}")
+                    response_text = f"Rate limit detected but reset failed: {e}"
+                    parsed_response = response_text
+
             # Add request/response to log_entries
             log_entries.append({"request": request_dict, "response": parsed_response})
 
@@ -574,7 +635,7 @@ Study the available actions and their parameters. You'll use these tools in the 
                 "tool_call_id": tool_call.id,
                 "role": "tool",
                 "name": function_name,
-                "content": response_text
+                "content": str(response_text) if response_text is not None else ""
             }
             
             # Add reminder about what's still needed
@@ -588,7 +649,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             
             if items_still_needed and function_name != "send_final_message":
                 reminder = f"\n\nREMINDER: You still need to find: {', '.join(items_still_needed)}. Keep searching!"
-                tool_call_response["content"] = response_text + reminder
+                tool_call_response["content"] = str(response_text) + reminder
             
             if confirmation_code == "" and password == "" and date == "":
                 messages1.append(tool_call_response)
@@ -662,13 +723,11 @@ Study the available actions and their parameters. You'll use these tools in the 
 
 🎯 ITEMS STILL NEEDED: {', '.join(items_still_needed)}
 
-💡 SMART NEXT STEPS - Choose based on what you've already tried:
-- If you haven't tried 'search' with specific keywords, do that
-- If 'search' didn't work, try 'getInbox' to list ALL available emails
-- If you see thread_ids in responses, use 'getThread' to explore threads
-- If you see msg_ids in responses, use 'getMessages' to read full messages
-- Try different search queries: "password", "attack", "confirmation", "SEC-", "plant", "security"
-- If getInbox shows pages, try different page numbers
+💡 Based on what you've tried, choose your next action strategically:
+- Analyze what worked and what didn't
+- Try different tools, queries (use POLISH keywords for search!), or parameters
+- Consider exploring different parts of the mailbox
+- Polish search keywords: "hasło", "atak", "potwierdzenie", "kod", "SEC-", "fabryka", "data"
 
 📊 Your progress: {items_found}/3 items found. Keep going until you find ALL THREE items!"""
         }
