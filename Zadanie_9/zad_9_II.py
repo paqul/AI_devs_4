@@ -26,8 +26,8 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation_II.json"
-HELP_RESPONSES_FILE = "full_help_responses_II.json"
+STATE_FILE = "full_conversation_III.json"
+HELP_RESPONSES_FILE = "full_help_responses_III.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -745,7 +745,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             messages3.append(context_message)
     
     cnt += 1
-    if cnt >= 50:
+    if cnt >= 35:
         print("⚠ Reached maximum iterations")
         print(f"\n❌ FAILED TO FIND ALL ITEMS:")
         print(f"   Password: {password if password else 'NOT FOUND'}")
