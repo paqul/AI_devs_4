@@ -27,7 +27,7 @@ help_responses = []  # Store only help responses
 
 # File to save conversation state
 STATE_FILE = "zad_9_conversation_state2.json"
-HELP_RESPONSES_FILE = "help_responses3.json"
+HELP_RESPONSES_FILE = "help_responses4.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -76,7 +76,7 @@ def save_help_response(page_number, response_text):
     help_responses.append(help_entry)
     try:
         with open(HELP_RESPONSES_FILE, 'w', encoding='utf-8') as f:
-            json.dump(json.loads(help_entry['response']), f, ensure_ascii=False, indent=2)
+            json.dump(help_responses, f, ensure_ascii=False, indent=2)
         print(f"  📝 Help response saved to {HELP_RESPONSES_FILE}")
     except Exception as e:
         print(f"  ⚠ Failed to save help response: {e}")
@@ -123,30 +123,34 @@ def send_final_message():
     return final_response
 
 system_prompt = f"""You are a data searcher assistant that helps to solve the task. 
-REMEMBER YOUR CONTEXT AND ALL THE INFORMATION YOU HAVE SEEN IN THE PREVIOUSLY.
+REMEMBER YOUR CONTEXT AND ALL THE INFORMATION YOU HAVE SEEN PREVIOUSLY.
 
-You have access to the following tools:
-1. send_help(page_number) - returns the content of the help page with the given page number.
-2. Learning the content of the help pages is crucial as it provides information about the available actions and how to use the API effectively. The help pages may contain details about the structure of requests, required parameters, and examples of how to interact with the API. By analyzing the help content, you can understand what actions you can perform (e.g., retrieving inbox content, sending messages, etc.) and how to format your requests correctly in JSON format. This knowledge will guide you in making informed requests to the API to find the password, date, and confirmation code needed to solve the task.
-3. You can use the tools by calling them with the appropriate parameters. For example, to get the content of the help page 1, you can call send_help(1). To get the content of the inbox page 2, you can call send_get_inbox(2). To send the final message, you can call send_final_message().
-4. You can get the content of the help and inbox pages by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information to solve the task.
-5. Based on the content of the help you can create requests to the API similar like JSON object in the example below:
-{{
-    "apikey": "api_key_ai_devs_4_api",
-    "action": "help",
-    "page": 1
-}}
-6. send_final_message() - sends the final message with the password, date and confirmation code to the API.
+WORKFLOW:
+1. First, you will receive help documentation that describes all available API actions
+2. Analyze the help documentation to understand what tools/actions are available
+3. Then use the available tools to solve the task by finding the password, date, and confirmation code
 
-IMPORTANT:
-- Always Use JSON format for the requests to the API.
-- Do not write any text outside of the JSON object when you call the tools.
-- The JSON object should be properly formatted and should contain all the necessary fields as shown in the example above.
-- Do not forget to include the "apikey" field with your API key in every request you make to the API.
-- The "action" field should specify the action you want to perform (e.g., "help", "getInbox", etc.) and the "page" field should specify the page number if applicable.
-- Always follow this format when calling the tools to ensure that your requests are properly understood by the API.
+AVAILABLE TOOLS:
+The tools available to you will be dynamically discovered from the help documentation. Pay close attention to:
+- Available actions and their names
+- Required and optional parameters for each action
+- Response formats and data structures
 
-Additionally, if you discover new available functions or actions in the response from the help tool, you are allowed and encouraged to use them by constructing the appropriate JSON request, even if they are not listed above. Always adapt to the available API capabilities as described in the help documentation.
+TASK:
+Your goal is to find three pieces of information from the mailbox:
+1. PASSWORD - access password to the system
+2. DATE - when someone plans an attack on the plant (format: YYYY-MM-DD)
+3. CONFIRMATION CODE - a security code in format SEC-[32 CHARACTER CODE] (total 36 characters)
+
+IMPORTANT RULES:
+- Always use JSON format for API requests
+- Include the "apikey" field in every request
+- The "action" field specifies what operation to perform
+- Use "page" parameter for paginated results
+- Analyze all available information before making requests
+- Use the tools strategically to find all three required pieces of information
+
+Once you have all three pieces of information (password, date, and confirmation code), call send_final_message() to submit your answer.
 """
 
 tools = []
@@ -208,31 +212,28 @@ def update_tools_from_help(help_response):
 messages1 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
-Based on the content of the help you can create requests to the API similar like JSON object.
-     
-     FIND WHEN SMOEONE PLANS ATTACK ON THE PLANT IN FORMAT YYYY-MM-DD,
-     """}
+Use the tools you learned about from the help documentation to retrieve and analyze emails.
+
+PRIORITY: Find when someone plans ATTACK ON THE PLANT in format YYYY-MM-DD
+"""}
 ]
 
 messages2 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
-Based on the content of the help you can create requests to the API similar like JSON object.
-     
-     FIND PASSWORD TO SYSTEM
-     """}
+Use the tools you learned about from the help documentation to retrieve and analyze emails.
+
+PRIORITY: Find PASSWORD TO SYSTEM
+"""}
 ]
 
 messages3 = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": """Your task is to find the password, date and confirmation code from the mailbox.
-To do this, you need to analyze the content of the help and inbox pages that you can get by calling the respective functions. The content will be returned as a response from the API. You can analyze the content to find the necessary information about API requests in JSON FORMAT.
-Based on the content of the help you can create requests to the API similar like JSON object.
-     
-     FIND CONFIRMATION CODE FROM TICKET SEND BY SOMEONE IN FORMAT SEC-[32 CHARACTER_CODE] IN SUM EQUAL TO 36CHARACTERS
-     """}
+Use the tools you learned about from the help documentation to retrieve and analyze emails.
+
+PRIORITY: Find CONFIRMATION CODE in format SEC-[32 CHARACTER CODE] (total 36 characters)
+"""}
 ]
 
 # Load previous conversation state if exists
@@ -251,20 +252,82 @@ if loaded_state:
 try:
     if Path(HELP_RESPONSES_FILE).exists():
         with open(HELP_RESPONSES_FILE, 'r', encoding='utf-8') as f:
-            help_responses = json.load(f)
+            loaded_data = json.load(f)
+        # Handle both old format (single dict) and new format (list of dicts)
+        if isinstance(loaded_data, list):
+            help_responses = loaded_data
+        elif isinstance(loaded_data, dict):
+            help_responses = [loaded_data]  # Convert single dict to list
         print(f"  📂 Loaded {len(help_responses)} previous help responses\n")
 except Exception as e:
     print(f"  ⚠ Failed to load help responses: {e}")
 
 client = OpenAI(api_key=my_api_key)
 cnt = 0
+learning_phase_complete = False
 
 while True:
     print(f"ITERATION {cnt}...")
+    
+    # ITERATION 0: Get help documentation
+    if cnt == 0:
+        print("📚 Phase 1: Getting help documentation...")
+        try:
+            initial_help_response = send_help(1)
+            update_tools_from_help(initial_help_response.text)
+            
+            # Add help response to all message lists for learning
+            help_learning_message = {
+                "role": "user",
+                "content": f"""Here is the help documentation from the API:
+
+{initial_help_response.text}
+
+Please analyze this help documentation carefully. It contains information about:
+1. Available actions/functions you can call
+2. Required parameters for each action
+3. How to format requests
+
+In the next iteration, you will use this knowledge to solve the task."""
+            }
+            messages1.append(help_learning_message)
+            messages2.append(help_learning_message)
+            messages3.append(help_learning_message)
+            
+            # Ask LLM to acknowledge the learning
+            chat_response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                max_tokens=8000,
+                messages=messages1,
+                tools=[],  # No tools yet, just learning
+                tool_choice="none"
+            )
+            response_message = chat_response.choices[0].message
+            
+            # Convert response to dict for storage
+            response_dict = {
+                "role": response_message.role,
+                "content": response_message.content
+            }
+            
+            messages1.append(response_dict)
+            messages2.append(response_dict)
+            messages3.append(response_dict)
+            
+            print(f"✅ LLM learned from help: {response_message.content[:100] if response_message.content else 'No content'}...")
+            cnt += 1
+            time.sleep(2)
+            continue
+            
+        except Exception as e:
+            print(f"Could not get initial help: {e}")
+            break
+    
+    # ITERATION 1+: Let LLM solve the task with learned tools
     if confirmation_code == "" and password == "" and date == "":
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
-                max_tokens=8000,  # Reduced to avoid rate limits
+                max_tokens=8000,
                 messages=messages1,
                 tools=tools,
                 tool_choice="auto"
@@ -272,7 +335,7 @@ while True:
     elif confirmation_code == "" and password == "" and  date != "":
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
-                max_tokens=8000,  # Reduced to avoid rate limits
+                max_tokens=8000,
                 messages=messages2,
                 tools=tools,
                 tool_choice="auto"
@@ -280,7 +343,7 @@ while True:
     elif confirmation_code == "" and password != "" and date != "":
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
-                max_tokens=8000,  # Reduced to avoid rate limits
+                max_tokens=8000,
                 messages=messages3,
                 tools=tools,
                 tool_choice="auto"
@@ -288,7 +351,7 @@ while True:
     else:
         chat_response = client.chat.completions.create(
                 model="gpt-4o-mini",
-                max_tokens=8000,  # Reduced to avoid rate limits
+                max_tokens=8000,
                 messages=[{"role": "system", "content": system_prompt},
                           {"role": "user", "content": f"""Send final message with password: {password}, date: {date} and confirmation code: SEC-{confirmation_code} to the API using the send_final_message() tool."""}],
                 tools=tools,
@@ -297,23 +360,35 @@ while True:
 
     response_message = chat_response.choices[0].message
     tool_calls = response_message.tool_calls
-
-    # Always update tools from help if the first message is a help call
-    if cnt == 0:
-        # Try to get initial help page and update tools before main loop
-        try:
-            initial_help_response = send_help(1)
-            update_tools_from_help(initial_help_response.text)
-        except Exception as e:
-            print(f"Could not update tools from initial help: {e}")
     
-    # Add assistant message to conversation history
-    if confirmation_code == "" and password == "" and date == "":
-        messages1.append(response_message)
-    elif confirmation_code == "" and password == "" and date != "":
-        messages2.append(response_message)
-    elif confirmation_code == "" and password != "" and date != "":
-        messages3.append(response_message)
+    # Add assistant message to conversation history (skip for iteration 0, already handled)
+    if cnt > 0:
+        # Convert response_message to dict format
+        response_dict = {
+            "role": response_message.role,
+            "content": response_message.content
+        }
+        
+        # Add tool_calls if present
+        if tool_calls:
+            response_dict["tool_calls"] = [
+                {
+                    "id": tc.id,
+                    "type": tc.type,
+                    "function": {
+                        "name": tc.function.name,
+                        "arguments": tc.function.arguments
+                    }
+                }
+                for tc in tool_calls
+            ]
+        
+        if confirmation_code == "" and password == "" and date == "":
+            messages1.append(response_dict)
+        elif confirmation_code == "" and password == "" and date != "":
+            messages2.append(response_dict)
+        elif confirmation_code == "" and password != "" and date != "":
+            messages3.append(response_dict)
     
     if tool_calls:
         print(f"  → LLM wants to call {len(tool_calls)} tool(s)")
@@ -411,8 +486,10 @@ while True:
             elif confirmation_code == "" and password != "" and date != "":
                 messages3.append(tool_call_response)
     else:
-        print("  → No tool calls requested")
-        break
+        # No tool calls - only break if we're past the learning phase (cnt > 0)
+        if cnt > 0:
+            print("  → No tool calls requested")
+            break
     
     # Save conversation state and log after each iteration
     save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
