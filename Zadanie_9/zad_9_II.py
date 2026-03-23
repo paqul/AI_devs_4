@@ -26,8 +26,8 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation_III.json"
-HELP_RESPONSES_FILE = "full_help_responses_III.json"
+STATE_FILE = "full_conversation_IV.json"
+HELP_RESPONSES_FILE = "full_help_responses_IV.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -118,7 +118,31 @@ def send_get_inbox(page_number=1):
     print(f"API Response: {verify_response2.text}")
     return verify_response2
 
+class MockResponse:
+    def __init__(self, text, status_code):
+        self.text = text
+        self.status_code = status_code
+
 def send_final_message():
+    # Validate all fields are populated before sending
+    load_conversation_state()
+    if password == "" or date == "" or confirmation_code == "":
+        missing = []
+        if password == "":
+            missing.append("password")
+        if date == "":
+            missing.append("date")
+        if confirmation_code == "":
+            missing.append("confirmation_code")
+        
+        error_message = {
+            "status": 400,
+            "message": f"Cannot send final message - missing fields: {', '.join(missing)}",
+            "missing": missing
+        }
+        print(f"\n⚠️ WARNING: Cannot send final message - missing: {', '.join(missing)}")
+        return MockResponse(json.dumps(error_message), 400)
+    
     final_message = {
     "apikey": api_key_ai_devs_4_api,
     "task": "mailbox",
@@ -745,7 +769,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             messages3.append(context_message)
     
     cnt += 1
-    if cnt >= 35:
+    if cnt >= 30:
         print("⚠ Reached maximum iterations")
         print(f"\n❌ FAILED TO FIND ALL ITEMS:")
         print(f"   Password: {password if password else 'NOT FOUND'}")

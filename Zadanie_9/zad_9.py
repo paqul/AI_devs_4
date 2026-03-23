@@ -118,7 +118,30 @@ def send_get_inbox(page_number=1):
     print(f"API Response: {verify_response2.text}")
     return verify_response2
 
+class MockResponse:
+    def __init__(self, text, status_code):
+        self.text = text
+        self.status_code = status_code
+
 def send_final_message():
+    # Validate all fields are populated before sending
+    if password == "" or date == "" or confirmation_code == "":
+        missing = []
+        if password == "":
+            missing.append("password")
+        if date == "":
+            missing.append("date")
+        if confirmation_code == "":
+            missing.append("confirmation_code")
+        
+        error_message = {
+            "status": 400,
+            "message": f"Cannot send final message - missing fields: {', '.join(missing)}",
+            "missing": missing
+        }
+        print(f"\n⚠️ WARNING: Cannot send final message - missing: {', '.join(missing)}")
+        return MockResponse(json.dumps(error_message), 400)
+    
     final_message = {
     "apikey": api_key_ai_devs_4_api,
     "task": "mailbox",

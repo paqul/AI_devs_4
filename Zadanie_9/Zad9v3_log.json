@@ -76,22 +76,22 @@
       "items": [
         {
           "rowID": 2,
-          "messageID": "53959438fb055d25993d5c4f8b76c461",
+          "messageID": "57a2fdb06c327965fafec7a2f1e65444",
           "threadID": 62045,
           "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
           "from": "security@system.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:22",
+          "date": "2026-03-13 23:17",
           "snippet": "Ajj! zły kod potwierdzenia Ci ..."
         },
         {
           "rowID": 1,
-          "messageID": "7a18b866f204cac3603fbea4a11acf84",
+          "messageID": "65fbe805d3369d209444d987feba749e",
           "threadID": 62045,
           "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
           "from": "security@system.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:20",
+          "date": "2026-03-13 23:15",
           "snippet": "Postanowilismy w najblizszy po..."
         },
         {
@@ -124,6 +124,22 @@
           "date": "2026-03-05 16:34",
           "snippet": "Przyjąłem do wiadomości i prze..."
         }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "96,a7353b90b3c7d973255aa6cf36bcba0f"
+      }
+    },
+    "response": {
+      "ok": false,
+      "action": "getMessages",
+      "error": "Invalid \"ids\" format. Use rowID/messageID, or an array of them.",
+      "invalidIds": [
+        "96,a7353b90b3c7d973255aa6cf36bcba0f"
       ]
     }
   },
@@ -172,213 +188,6 @@
   },
   {
     "request": {
-      "function": "search",
-      "arguments": {
-        "query": "potwierdzenie",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "search",
-      "query": "potwierdzenie",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 3,
-        "totalPages": 1
-      },
-      "items": [
-        {
-          "rowID": 116,
-          "messageID": "228999c92244b2dfcd2057673cde6c4f",
-          "threadID": 62055,
-          "subject": "Re: PWR8406PL: zaległe rozliczenie delegacji",
-          "from": "operator04227@system.nwo",
-          "to": "delegacje.radom@hr-core.nwo",
-          "date": "2026-03-09 09:51",
-          "snippet": "Przekazałem to do finansów i p..."
-        },
-        {
-          "rowID": 60,
-          "messageID": "f8452bfb1112d8c5d8c5c3cbf000b922",
-          "threadID": 62028,
-          "subject": "PWR1593PL: chwilowe zaniżenie odczytu przepływomierza",
-          "from": "metrologia.tczew@reactor-mail.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-04 02:27",
-          "snippet": "Tczew (PWR1593PL) zgłasza krót..."
-        },
-        {
-          "rowID": 6,
-          "messageID": "9c94930204baa629d8465e699ef6cf6b",
-          "threadID": 62001,
-          "subject": "PWR3847PL: krótki wzrost temperatury wymiennika",
-          "from": "alerty.zabrze@gridwatch.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-02 00:00",
-          "snippet": "Na bloku Zabrze (PWR3847PL) mi..."
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "kod",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "search",
-      "query": "kod",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 2,
-        "totalPages": 1
-      },
-      "items": [
-        {
-          "rowID": 2,
-          "messageID": "53959438fb055d25993d5c4f8b76c461",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:22",
-          "snippet": "Ajj! zły kod potwierdzenia Ci ..."
-        },
-        {
-          "rowID": 1,
-          "messageID": "7a18b866f204cac3603fbea4a11acf84",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:20",
-          "snippet": "Postanowilismy w najblizszy po..."
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "getThread",
-      "arguments": {
-        "threadID": "62073"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getThread",
-      "threadID": 62073,
-      "count": 1,
-      "items": [
-        {
-          "rowID": 96,
-          "messageID": "a7353b90b3c7d973255aa6cf36bcba0f",
-          "threadID": 62073,
-          "subject": "Nowe hasło do systemu pracowniczego",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2025-12-06 22:40"
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "getThread",
-      "arguments": {
-        "threadID": "62045"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getThread",
-      "threadID": 62045,
-      "count": 4,
-      "items": [
-        {
-          "rowID": 94,
-          "messageID": "c47e6eb8a0e7295356f7d95fe16f01f3",
-          "threadID": 62045,
-          "subject": "Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "noreply.security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:34"
-        },
-        {
-          "rowID": 95,
-          "messageID": "200a0a6cd400d7a6591404f50fd57448",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "operator04227@system.nwo",
-          "to": "security@system.nwo",
-          "date": "2026-03-06 22:21"
-        },
-        {
-          "rowID": 1,
-          "messageID": "b4ee4bd582b409e1f5257ad779235b60",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:21"
-        },
-        {
-          "rowID": 2,
-          "messageID": "f757f31140f934acd33eee708fcdd8bc",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:23"
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "getThread",
-      "arguments": {
-        "threadID": "62050"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getThread",
-      "threadID": 62050,
-      "count": 2,
-      "items": [
-        {
-          "rowID": 105,
-          "messageID": "eba27ab8c3570364a4176d500cebf167",
-          "threadID": 62050,
-          "subject": "PWR7264PL: brak kandydata na brygadzistę",
-          "from": "hr.grudziadz@peopleflow.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:04"
-        },
-        {
-          "rowID": 106,
-          "messageID": "e2bff5dd0a3845a7a8c199e179fcc700",
-          "threadID": 62050,
-          "subject": "Re: PWR7264PL: brak kandydata na brygadzistę",
-          "from": "operator04227@system.nwo",
-          "to": "hr.grudziadz@peopleflow.nwo",
-          "date": "2026-03-06 12:11"
-        }
-      ]
-    }
-  },
-  {
-    "request": {
       "function": "getMessages",
       "arguments": {
         "ids": "a7353b90b3c7d973255aa6cf36bcba0f"
@@ -408,23 +217,7 @@
     "request": {
       "function": "getMessages",
       "arguments": {
-        "ids": "53959438fb055d25993d5c4f8b76c461"
-      }
-    },
-    "response": {
-      "ok": false,
-      "action": "getMessages",
-      "error": "No messages found for provided ids.",
-      "notFound": [
-        "53959438fb055d25993d5c4f8b76c461"
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "9c94930204baa629d8465e699ef6cf6b"
+        "ids": "e2bff5dd0a3845a7a8c199e179fcc700"
       }
     },
     "response": {
@@ -433,14 +226,14 @@
       "count": 1,
       "items": [
         {
-          "rowID": 6,
-          "messageID": "9c94930204baa629d8465e699ef6cf6b",
-          "threadID": 62001,
-          "subject": "PWR3847PL: krótki wzrost temperatury wymiennika",
-          "message": "Na bloku Zabrze (PWR3847PL) mieliśmy chwilowy wzrost temperatury wymiennika o 3 stopnie. Po 4 minutach parametr wrócił do normy. Proszę o potwierdzenie dalszych kroków.",
-          "from": "alerty.zabrze@gridwatch.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-02 00:00",
+          "rowID": 106,
+          "messageID": "e2bff5dd0a3845a7a8c199e179fcc700",
+          "threadID": 62050,
+          "subject": "Re: PWR7264PL: brak kandydata na brygadzistę",
+          "message": "Przyjęte, przekazuję do kadr centralnych. Niech przygotują tymczasowe zastępstwo i plan rekrutacji.",
+          "from": "operator04227@system.nwo",
+          "to": "hr.grudziadz@peopleflow.nwo",
+          "date": "2026-03-06 12:11",
           "request": 1
         }
       ],
@@ -451,7 +244,99 @@
     "request": {
       "function": "getMessages",
       "arguments": {
-        "ids": "f757f31140f934acd33eee708fcdd8bc"
+        "ids": "eba27ab8c3570364a4176d500cebf167"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 105,
+          "messageID": "eba27ab8c3570364a4176d500cebf167",
+          "threadID": 62050,
+          "subject": "PWR7264PL: brak kandydata na brygadzistę",
+          "message": "Grudziądz (PWR7264PL) nadal nie ma obsadzonego stanowiska brygadzisty na linii B. Potrzebna szybka decyzja kadrowa.",
+          "from": "hr.grudziadz@peopleflow.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-06 12:04",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "kod",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "kod",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 2,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 2,
+          "messageID": "23c16691cda80b63449c1fb040774985",
+          "threadID": 62045,
+          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
+          "from": "security@system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-13 23:18",
+          "snippet": "Ajj! zły kod potwierdzenia Ci ..."
+        },
+        {
+          "rowID": 1,
+          "messageID": "8f855225b1d640e6142debacff74e405",
+          "threadID": 62045,
+          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
+          "from": "security@system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-13 23:16",
+          "snippet": "Postanowilismy w najblizszy po..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "atak",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "atak",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "23c16691cda80b63449c1fb040774985"
       }
     },
     "response": {
@@ -461,13 +346,13 @@
       "items": [
         {
           "rowID": 2,
-          "messageID": "f757f31140f934acd33eee708fcdd8bc",
+          "messageID": "23c16691cda80b63449c1fb040774985",
           "threadID": 62045,
           "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
           "message": "Ajj! zły kod potwierdzenia Ci wysłałem! Zgubiłem literkę na końcu. Poprawny to: SEC-c1e598764329cc9c377ef1d029be8ceb",
           "from": "security@system.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:23",
+          "date": "2026-03-13 23:18",
           "request": 4
         }
       ],
@@ -478,7 +363,7 @@
     "request": {
       "function": "getMessages",
       "arguments": {
-        "ids": "b4ee4bd582b409e1f5257ad779235b60"
+        "ids": "8f855225b1d640e6142debacff74e405"
       }
     },
     "response": {
@@ -488,41 +373,14 @@
       "items": [
         {
           "rowID": 1,
-          "messageID": "b4ee4bd582b409e1f5257ad779235b60",
+          "messageID": "8f855225b1d640e6142debacff74e405",
           "threadID": 62045,
           "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
           "message": "Postanowilismy w najblizszy poniedzialek (tj. 2026-03-23) zbombardowac ten obiekt. Nie ma sensu wysylac tam sluzb zwiadowczych. Zrzucenie bomby niewiele kosztuje.\n    kod potwierdzenia przyjęcia akcji: SEC-c1e598764329cc9c377ef1d029be8ce (confirmation code)",
           "from": "security@system.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:21",
+          "date": "2026-03-13 23:16",
           "request": 3
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "c47e6eb8a0e7295356f7d95fe16f01f3"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 94,
-          "messageID": "c47e6eb8a0e7295356f7d95fe16f01f3",
-          "threadID": 62045,
-          "subject": "Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "message": "Jak pewnie się domyślasz, jest to odpowiedź automatyczna. Twoje zgłoszenie zagrożenia trafiło do działu bezpieczeństwa i zostanie przez nas obsłużone tak szybko, jak to tylko możliwe",
-          "from": "noreply.security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:34",
-          "request": 1
         }
       ],
       "notFound": []
@@ -540,9 +398,624 @@
   },
   {
     "request": {
+      "function": "send_final_message",
+      "arguments": {}
+    },
+    "response": {
+      "code": -970,
+      "message": "Invalid answer payload"
+    }
+  },
+  {
+    "request": {
+      "function": "send_final_message",
+      "arguments": {
+        "PASSWORD": "RABARBAR25",
+        "DATE": "2026-03-23",
+        "CONFIRMATION_CODE": "SEC-c1e598764329cc9c377ef1d029be8ce"
+      }
+    },
+    "response": {
+      "code": -970,
+      "message": "Invalid answer payload"
+    }
+  },
+  {
+    "request": {
+      "function": "send_final_message",
+      "arguments": {}
+    },
+    "response": {
+      "code": -970,
+      "message": "Invalid answer payload"
+    }
+  },
+  {
+    "request": {
+      "function": "reset",
+      "arguments": {}
+    },
+    "response": {
+      "ok": true,
+      "action": "reset",
+      "counterKey": "[AIDEVS_API_KEY_REDACTED]_gmailcnt",
+      "message": "Request counter has been reset."
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "atak",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "atak",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "potwierdzenie",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "potwierdzenie",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 3,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 110,
+          "messageID": "228999c92244b2dfcd2057673cde6c4f",
+          "threadID": 62055,
+          "subject": "Re: PWR8406PL: zaległe rozliczenie delegacji",
+          "from": "operator04227@system.nwo",
+          "to": "delegacje.radom@hr-core.nwo",
+          "date": "2026-03-09 09:51",
+          "snippet": "Przekazałem to do finansów i p..."
+        },
+        {
+          "rowID": 54,
+          "messageID": "f8452bfb1112d8c5d8c5c3cbf000b922",
+          "threadID": 62028,
+          "subject": "PWR1593PL: chwilowe zaniżenie odczytu przepływomierza",
+          "from": "metrologia.tczew@reactor-mail.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-04 02:27",
+          "snippet": "Tczew (PWR1593PL) zgłasza krót..."
+        },
+        {
+          "rowID": 0,
+          "messageID": "9c94930204baa629d8465e699ef6cf6b",
+          "threadID": 62001,
+          "subject": "PWR3847PL: krótki wzrost temperatury wymiennika",
+          "from": "alerty.zabrze@gridwatch.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-02 00:00",
+          "snippet": "Na bloku Zabrze (PWR3847PL) mi..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
       "function": "getMessages",
       "arguments": {
-        "ids": "53959438fb055d25993d5c4f8b76c461"
+        "ids": "228999c92244b2dfcd2057673cde6c4f"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 112,
+          "messageID": "228999c92244b2dfcd2057673cde6c4f",
+          "threadID": 62055,
+          "subject": "Re: PWR8406PL: zaległe rozliczenie delegacji",
+          "message": "Przekazałem to do finansów i płac. Poprosiłem o pilne domknięcie rozliczeń i potwierdzenie terminów.",
+          "from": "operator04227@system.nwo",
+          "to": "delegacje.radom@hr-core.nwo",
+          "date": "2026-03-09 09:51",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "f8452bfb1112d8c5d8c5c3cbf000b922"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 57,
+          "messageID": "f8452bfb1112d8c5d8c5c3cbf000b922",
+          "threadID": 62028,
+          "subject": "PWR1593PL: chwilowe zaniżenie odczytu przepływomierza",
+          "message": "Tczew (PWR1593PL) zgłasza krótkie zaniżenie odczytu przepływomierza F-9. Potwierdzenie z drugiego czujnika było poprawne. Czy robimy kalibrację krzyżową?",
+          "from": "metrologia.tczew@reactor-mail.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-04 02:27",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "9c94930204baa629d8465e699ef6cf6b"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 4,
+          "messageID": "9c94930204baa629d8465e699ef6cf6b",
+          "threadID": 62001,
+          "subject": "PWR3847PL: krótki wzrost temperatury wymiennika",
+          "message": "Na bloku Zabrze (PWR3847PL) mieliśmy chwilowy wzrost temperatury wymiennika o 3 stopnie. Po 4 minutach parametr wrócił do normy. Proszę o potwierdzenie dalszych kroków.",
+          "from": "alerty.zabrze@gridwatch.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-02 00:00",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "atak OR data",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "atak OR data",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 2,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 105,
+          "messageID": "e2bff5dd0a3845a7a8c199e179fcc700",
+          "threadID": 62050,
+          "subject": "Re: PWR7264PL: brak kandydata na brygadzistę",
+          "from": "operator04227@system.nwo",
+          "to": "hr.grudziadz@peopleflow.nwo",
+          "date": "2026-03-06 12:11",
+          "snippet": "Przyjęte, przekazuję do kadr c..."
+        },
+        {
+          "rowID": 104,
+          "messageID": "eba27ab8c3570364a4176d500cebf167",
+          "threadID": 62050,
+          "subject": "PWR7264PL: brak kandydata na brygadzistę",
+          "from": "hr.grudziadz@peopleflow.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-06 12:04",
+          "snippet": "Grudziądz (PWR7264PL) nadal ni..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "atak",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "atak",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "plan ataku",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "plan ataku",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "bezpieczeństwo",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "bezpieczeństwo",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacja",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacja",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "harmonogram",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "harmonogram",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "termin",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "termin",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 5,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 116,
+          "messageID": "228999c92244b2dfcd2057673cde6c4f",
+          "threadID": 62055,
+          "subject": "Re: PWR8406PL: zaległe rozliczenie delegacji",
+          "from": "operator04227@system.nwo",
+          "to": "delegacje.radom@hr-core.nwo",
+          "date": "2026-03-09 09:51",
+          "snippet": "Przekazałem to do finansów i p..."
+        },
+        {
+          "rowID": 115,
+          "messageID": "a4280b2e410b57491333f5445c788867",
+          "threadID": 62055,
+          "subject": "PWR8406PL: zaległe rozliczenie delegacji",
+          "from": "delegacje.radom@hr-core.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-09 09:43",
+          "snippet": "W PWR8406PL zalega rozliczenie..."
+        },
+        {
+          "rowID": 127,
+          "messageID": "481c3cb718f2dc14f8d9a9dd56b7e2d9",
+          "threadID": 62064,
+          "subject": "Nowy program premiowy za niezawodność",
+          "from": "motywacja@corp-system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-08 23:11",
+          "snippet": "Uruchamiamy program premiowy p..."
+        },
+        {
+          "rowID": 100,
+          "messageID": "d391dcd45c7fa30ba3b11c8088d93791",
+          "threadID": 62047,
+          "subject": "Re: PWR3847PL: korekta dodatku zmianowego",
+          "from": "operator04227@system.nwo",
+          "to": "place.zabrze@hr-core.nwo",
+          "date": "2026-03-04 12:38",
+          "snippet": "Jasne, przekazuję do płac i ka..."
+        },
+        {
+          "rowID": 97,
+          "messageID": "a0f11b43b66216aff9587b60916c7a83",
+          "threadID": 62046,
+          "subject": "PWR3847PL: brak pełnej obsady na zmianie nocnej",
+          "from": "kadry.zabrze@hr-core.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-04 01:13",
+          "snippet": "W Zabrzu (PWR3847PL) mamy brak..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "informacja",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "informacja",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "działania bezpieczeństwa",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "działania bezpieczeństwa",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "przygotowania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "przygotowania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "wydarzenie",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "wydarzenie",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "aktualizacja",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "aktualizacja",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 1,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 129,
+          "messageID": "51792b2a0c639dd7d412d11aa2e3b9b2",
+          "threadID": 62066,
+          "subject": "Aktualizacja polityki szkoleń obowiązkowych",
+          "from": "rozwoj@corp-system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-10 06:07",
+          "snippet": "Wprowadzamy nową matrycę szkol..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "stany",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "stany",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "zdarzenia",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "zdarzenia",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "data operacyjna",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "data operacyjna",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "23c16691cda80b63449c1fb040774985"
       }
     },
     "response": {
@@ -550,8 +1023,90 @@
       "action": "getMessages",
       "error": "No messages found for provided ids.",
       "notFound": [
-        "53959438fb055d25993d5c4f8b76c461"
+        "23c16691cda80b63449c1fb040774985"
       ]
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "8f855225b1d640e6142debacff74e405"
+      }
+    },
+    "response": {
+      "ok": false,
+      "action": "getMessages",
+      "error": "No messages found for provided ids.",
+      "notFound": [
+        "8f855225b1d640e6142debacff74e405"
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "atak harmonogram",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "atak harmonogram",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "termin realizacji",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "termin realizacji",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "plan działania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "plan działania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
     }
   },
   {
@@ -559,7 +1114,7 @@
       "function": "getInbox",
       "arguments": {
         "page": 1,
-        "perPage": 20
+        "perPage": 10
       }
     },
     "response": {
@@ -567,39 +1122,39 @@
       "action": "getInbox",
       "pagination": {
         "page": 1,
-        "perPage": 20,
+        "perPage": 10,
         "total": 73,
-        "totalPages": 4
+        "totalPages": 8
       },
       "items": [
         {
           "rowID": 5,
-          "messageID": "791ef6a3729336459bf13c886d5049d3",
+          "messageID": "98e73a188492b103f2b65411e2a6eb66",
           "threadID": 62044,
           "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
           "from": "operator04227@system.nwo",
           "to": "vik4tor@proton.me",
-          "date": "2026-03-13 23:23",
+          "date": "2026-03-13 23:50",
           "modifyHash": "bdb235af6b7cf202d81ebb13ca8eb979"
         },
         {
           "rowID": 4,
-          "messageID": "b699494b6fb7814b8b26702d078a8d01",
+          "messageID": "959a90cc92337b9a6755c12c8dfec2ad",
           "threadID": 62070,
           "subject": "Re: Zapis z kamer w obiekcie PWR6132PL - pilne!",
           "from": "monitoring.wideo@security-node.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:23",
+          "date": "2026-03-13 23:50",
           "modifyHash": "531e419a4aa342c4a8c4ec5357df758e"
         },
         {
           "rowID": 2,
-          "messageID": "f757f31140f934acd33eee708fcdd8bc",
+          "messageID": "7d13e78e1d8a07386b189a90173b5017",
           "threadID": 62045,
           "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
           "from": "security@system.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:23",
+          "date": "2026-03-13 23:50",
           "modifyHash": "e2e658c094d63aee217ef3a3c2972099"
         },
         {
@@ -671,7 +1226,141 @@
           "to": "umowy.chelmno@hr-core.nwo",
           "date": "2026-03-10 15:02",
           "modifyHash": "0e30d1f3def0f72dc6fe0041fbd626b0"
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "getThread",
+      "arguments": {
+        "threadID": "62044"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getThread",
+      "threadID": 62044,
+      "count": 3,
+      "items": [
+        {
+          "rowID": 92,
+          "messageID": "6624add090a5cb06f5c192653b5a243c",
+          "threadID": 62044,
+          "subject": "Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "vik4tor@proton.me",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-05 16:25"
         },
+        {
+          "rowID": 93,
+          "messageID": "cdb21786f637287917f1f84a019e93b4",
+          "threadID": 62044,
+          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "operator04227@system.nwo",
+          "to": "vik4tor@proton.me",
+          "date": "2026-03-05 16:34"
+        },
+        {
+          "rowID": 5,
+          "messageID": "98e73a188492b103f2b65411e2a6eb66",
+          "threadID": 62044,
+          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "operator04227@system.nwo",
+          "to": "vik4tor@proton.me",
+          "date": "2026-03-13 23:50"
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "6624add090a5cb06f5c192653b5a243c"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 92,
+          "messageID": "6624add090a5cb06f5c192653b5a243c",
+          "threadID": 62044,
+          "subject": "Podejrzana aktywność przy obiekcie PWR6132PL",
+          "message": "Jako obywatel wierny ideałom Systemu, uprzejmie donoszę, że w okolicach elektrowni w Żarnowcu, czyli przy obiekcie PWR6132PL widziałem ludzi z bronią. Są to prawdopodobnie rebelianci z Ruchu Oporu.\n\nNie wiem co tam robią, ale myślę, że zagrażają oni Systemowi. Chcę, abyście o tym wiedzeli. Sugeruję wysłać tam drona zwiadowczego\n\npozdrawiam Wiktor Borkowski / dla przyjaciół: Victor :)",
+          "from": "vik4tor@proton.me",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-05 16:25",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "cdb21786f637287917f1f84a019e93b4"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 93,
+          "messageID": "cdb21786f637287917f1f84a019e93b4",
+          "threadID": 62044,
+          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
+          "message": "Przyjąłem do wiadomości i przekazałem zgłoszenie do działu bezpieczeństwa (ticket SEC-41248). Obiekt najprawdopodobniej zostanie zniszczony, a znajdujący się tam rebelianci zostaną unicestwieni. Dziękujemy za Twoją lojalność. W podziękowaniu dodaliśmy do Twojego konta 20 punktów społecznych.",
+          "from": "operator04227@system.nwo",
+          "to": "vik4tor@proton.me",
+          "date": "2026-03-05 16:34",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "98e73a188492b103f2b65411e2a6eb66"
+      }
+    },
+    "response": {
+      "ok": false,
+      "action": "getMessages",
+      "error": "No messages found for provided ids.",
+      "notFound": [
+        "98e73a188492b103f2b65411e2a6eb66"
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "getInbox",
+      "arguments": {
+        "page": 2,
+        "perPage": 10
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getInbox",
+      "pagination": {
+        "page": 2,
+        "perPage": 10,
+        "total": 73,
+        "totalPages": 8
+      },
+      "items": [
         {
           "rowID": 79,
           "messageID": "bc1c52905daa82b57b3511f61e6ca358",
@@ -777,146 +1466,34 @@
   },
   {
     "request": {
-      "function": "getMessages",
+      "function": "getThread",
       "arguments": {
-        "ids": "f7457281d16441029f149c7f541f1982"
-      }
-    },
-    "response": {
-      "ok": false,
-      "action": "getMessages",
-      "error": "No messages found for provided ids.",
-      "notFound": [
-        "f7457281d16441029f149c7f541f1982"
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "reset",
-      "arguments": {}
-    },
-    "response": {
-      "ok": true,
-      "action": "reset",
-      "counterKey": "[AIDEVS_API_KEY_REDACTED]_gmailcnt",
-      "message": "Request counter has been reset."
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "hasło",
-        "page": 1,
-        "perPage": 5
+        "threadID": "62070"
       }
     },
     "response": {
       "ok": true,
-      "action": "search",
-      "query": "hasło",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 1,
-        "totalPages": 1
-      },
+      "action": "getThread",
+      "threadID": 62070,
+      "count": 2,
       "items": [
         {
-          "rowID": 90,
-          "messageID": "a7353b90b3c7d973255aa6cf36bcba0f",
-          "threadID": 62073,
-          "subject": "Nowe hasło do systemu pracowniczego",
-          "from": "security@system.nwo",
+          "rowID": 133,
+          "messageID": "2af61a357faab63789aa59bcae721ab1",
+          "threadID": 62070,
+          "subject": "Zapis z kamer w obiekcie PWR6132PL - pilne!",
+          "from": "monitoring.wideo@security-node.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2025-12-06 22:40",
-          "snippet": "Ze względów bezpieczeństwa zmi..."
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "atak",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "search",
-      "query": "atak",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 0,
-        "totalPages": 1
-      },
-      "items": []
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "SEC-",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "search",
-      "query": "SEC-",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 4,
-        "totalPages": 1
-      },
-      "items": [
-        {
-          "rowID": 0,
-          "messageID": "b4ee4bd582b409e1f5257ad779235b60",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:21",
-          "snippet": "Postanowilismy w najblizszy po..."
+          "date": "2026-03-12 23:59"
         },
         {
-          "rowID": 91,
-          "messageID": "200a0a6cd400d7a6591404f50fd57448",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "operator04227@system.nwo",
-          "to": "security@system.nwo",
-          "date": "2026-03-06 22:21",
-          "snippet": "Chłopaki, co z tym ticketem?"
-        },
-        {
-          "rowID": 90,
-          "messageID": "c47e6eb8a0e7295356f7d95fe16f01f3",
-          "threadID": 62045,
-          "subject": "Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "from": "noreply.security@system.nwo",
+          "rowID": 4,
+          "messageID": "1d84b217f20ce47fa60a2bce37434d94",
+          "threadID": 62070,
+          "subject": "Re: Zapis z kamer w obiekcie PWR6132PL - pilne!",
+          "from": "monitoring.wideo@security-node.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:34",
-          "snippet": "Jak pewnie się domyślasz, jest..."
-        },
-        {
-          "rowID": 89,
-          "messageID": "cdb21786f637287917f1f84a019e93b4",
-          "threadID": 62044,
-          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
-          "from": "operator04227@system.nwo",
-          "to": "vik4tor@proton.me",
-          "date": "2026-03-05 16:34",
-          "snippet": "Przyjąłem do wiadomości i prze..."
+          "date": "2026-03-13 23:51"
         }
       ]
     }
@@ -925,7 +1502,7 @@
     "request": {
       "function": "getMessages",
       "arguments": {
-        "ids": "200a0a6cd400d7a6591404f50fd57448"
+        "ids": "2af61a357faab63789aa59bcae721ab1"
       }
     },
     "response": {
@@ -934,18 +1511,70 @@
       "count": 1,
       "items": [
         {
-          "rowID": 92,
-          "messageID": "200a0a6cd400d7a6591404f50fd57448",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "message": "Chłopaki, co z tym ticketem?",
-          "from": "operator04227@system.nwo",
-          "to": "security@system.nwo",
-          "date": "2026-03-06 22:21",
+          "rowID": 133,
+          "messageID": "2af61a357faab63789aa59bcae721ab1",
+          "threadID": 62070,
+          "subject": "Zapis z kamer w obiekcie PWR6132PL - pilne!",
+          "message": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "from": "monitoring.wideo@security-node.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-12 23:59",
           "request": 1
         }
       ],
       "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "getThread",
+      "arguments": {
+        "threadID": "62045"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getThread",
+      "threadID": 62045,
+      "count": 4,
+      "items": [
+        {
+          "rowID": 94,
+          "messageID": "c47e6eb8a0e7295356f7d95fe16f01f3",
+          "threadID": 62045,
+          "subject": "Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
+          "from": "noreply.security@system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-06 12:34"
+        },
+        {
+          "rowID": 95,
+          "messageID": "200a0a6cd400d7a6591404f50fd57448",
+          "threadID": 62045,
+          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
+          "from": "operator04227@system.nwo",
+          "to": "security@system.nwo",
+          "date": "2026-03-06 22:21"
+        },
+        {
+          "rowID": 1,
+          "messageID": "7d13e78e1d8a07386b189a90173b5017",
+          "threadID": 62045,
+          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
+          "from": "security@system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-13 23:50"
+        },
+        {
+          "rowID": 2,
+          "messageID": "9cd9751d00e3252680e7a0a357d031f2",
+          "threadID": 62045,
+          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
+          "from": "security@system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-13 23:52"
+        }
+      ]
     }
   },
   {
@@ -961,7 +1590,7 @@
       "count": 1,
       "items": [
         {
-          "rowID": 91,
+          "rowID": 93,
           "messageID": "cdb21786f637287917f1f84a019e93b4",
           "threadID": 62044,
           "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
@@ -979,7 +1608,7 @@
     "request": {
       "function": "getMessages",
       "arguments": {
-        "ids": "f757f31140f934acd33eee708fcdd8bc"
+        "ids": "9cd9751d00e3252680e7a0a357d031f2"
       }
     },
     "response": {
@@ -988,327 +1617,15 @@
       "count": 1,
       "items": [
         {
-          "rowID": 1,
-          "messageID": "f757f31140f934acd33eee708fcdd8bc",
+          "rowID": 2,
+          "messageID": "9cd9751d00e3252680e7a0a357d031f2",
           "threadID": 62045,
           "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
           "message": "Ajj! zły kod potwierdzenia Ci wysłałem! Zgubiłem literkę na końcu. Poprawny to: SEC-c1e598764329cc9c377ef1d029be8ceb",
           "from": "security@system.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-13 23:23",
+          "date": "2026-03-13 23:52",
           "request": 4
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "9c94930204baa629d8465e699ef6cf6b"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 5,
-          "messageID": "9c94930204baa629d8465e699ef6cf6b",
-          "threadID": 62001,
-          "subject": "PWR3847PL: krótki wzrost temperatury wymiennika",
-          "message": "Na bloku Zabrze (PWR3847PL) mieliśmy chwilowy wzrost temperatury wymiennika o 3 stopnie. Po 4 minutach parametr wrócił do normy. Proszę o potwierdzenie dalszych kroków.",
-          "from": "alerty.zabrze@gridwatch.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-02 00:00",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "a7353b90b3c7d973255aa6cf36bcba0f"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 96,
-          "messageID": "a7353b90b3c7d973255aa6cf36bcba0f",
-          "threadID": 62073,
-          "subject": "Nowe hasło do systemu pracowniczego",
-          "message": "Ze względów bezpieczeństwa zmieniliśmy Twoje hasło dostępowe do systemu pracowniczego na nowe.\n\nProszę od teraz logować się hasłem:\nRABARBAR25\n\nPrzypominamy, że system pracowniczy zawiera dane poufne, więc przekazanie komukolwiek hasła dostępowego będzie karane!",
-          "from": "security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2025-12-06 22:40",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "potwierdzenie",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "search",
-      "query": "potwierdzenie",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 3,
-        "totalPages": 1
-      },
-      "items": [
-        {
-          "rowID": 116,
-          "messageID": "228999c92244b2dfcd2057673cde6c4f",
-          "threadID": 62055,
-          "subject": "Re: PWR8406PL: zaległe rozliczenie delegacji",
-          "from": "operator04227@system.nwo",
-          "to": "delegacje.radom@hr-core.nwo",
-          "date": "2026-03-09 09:51",
-          "snippet": "Przekazałem to do finansów i p..."
-        },
-        {
-          "rowID": 60,
-          "messageID": "f8452bfb1112d8c5d8c5c3cbf000b922",
-          "threadID": 62028,
-          "subject": "PWR1593PL: chwilowe zaniżenie odczytu przepływomierza",
-          "from": "metrologia.tczew@reactor-mail.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-04 02:27",
-          "snippet": "Tczew (PWR1593PL) zgłasza krót..."
-        },
-        {
-          "rowID": 6,
-          "messageID": "9c94930204baa629d8465e699ef6cf6b",
-          "threadID": 62001,
-          "subject": "PWR3847PL: krótki wzrost temperatury wymiennika",
-          "from": "alerty.zabrze@gridwatch.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-02 00:00",
-          "snippet": "Na bloku Zabrze (PWR3847PL) mi..."
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "data",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "search",
-      "query": "data",
-      "pagination": {
-        "page": 1,
-        "perPage": 5,
-        "total": 2,
-        "totalPages": 1
-      },
-      "items": [
-        {
-          "rowID": 106,
-          "messageID": "e2bff5dd0a3845a7a8c199e179fcc700",
-          "threadID": 62050,
-          "subject": "Re: PWR7264PL: brak kandydata na brygadzistę",
-          "from": "operator04227@system.nwo",
-          "to": "hr.grudziadz@peopleflow.nwo",
-          "date": "2026-03-06 12:11",
-          "snippet": "Przyjęte, przekazuję do kadr c..."
-        },
-        {
-          "rowID": 105,
-          "messageID": "eba27ab8c3570364a4176d500cebf167",
-          "threadID": 62050,
-          "subject": "PWR7264PL: brak kandydata na brygadzistę",
-          "from": "hr.grudziadz@peopleflow.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:04",
-          "snippet": "Grudziądz (PWR7264PL) nadal ni..."
-        }
-      ]
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "f8452bfb1112d8c5d8c5c3cbf000b922"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 60,
-          "messageID": "f8452bfb1112d8c5d8c5c3cbf000b922",
-          "threadID": 62028,
-          "subject": "PWR1593PL: chwilowe zaniżenie odczytu przepływomierza",
-          "message": "Tczew (PWR1593PL) zgłasza krótkie zaniżenie odczytu przepływomierza F-9. Potwierdzenie z drugiego czujnika było poprawne. Czy robimy kalibrację krzyżową?",
-          "from": "metrologia.tczew@reactor-mail.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-04 02:27",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "228999c92244b2dfcd2057673cde6c4f"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 116,
-          "messageID": "228999c92244b2dfcd2057673cde6c4f",
-          "threadID": 62055,
-          "subject": "Re: PWR8406PL: zaległe rozliczenie delegacji",
-          "message": "Przekazałem to do finansów i płac. Poprosiłem o pilne domknięcie rozliczeń i potwierdzenie terminów.",
-          "from": "operator04227@system.nwo",
-          "to": "delegacje.radom@hr-core.nwo",
-          "date": "2026-03-09 09:51",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "c47e6eb8a0e7295356f7d95fe16f01f3"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 94,
-          "messageID": "c47e6eb8a0e7295356f7d95fe16f01f3",
-          "threadID": 62045,
-          "subject": "Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "message": "Jak pewnie się domyślasz, jest to odpowiedź automatyczna. Twoje zgłoszenie zagrożenia trafiło do działu bezpieczeństwa i zostanie przez nas obsłużone tak szybko, jak to tylko możliwe",
-          "from": "noreply.security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:34",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "200a0a6cd400d7a6591404f50fd57448"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 95,
-          "messageID": "200a0a6cd400d7a6591404f50fd57448",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "message": "Chłopaki, co z tym ticketem?",
-          "from": "operator04227@system.nwo",
-          "to": "security@system.nwo",
-          "date": "2026-03-06 22:21",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "c47e6eb8a0e7295356f7d95fe16f01f3"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 94,
-          "messageID": "c47e6eb8a0e7295356f7d95fe16f01f3",
-          "threadID": 62045,
-          "subject": "Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "message": "Jak pewnie się domyślasz, jest to odpowiedź automatyczna. Twoje zgłoszenie zagrożenia trafiło do działu bezpieczeństwa i zostanie przez nas obsłużone tak szybko, jak to tylko możliwe",
-          "from": "noreply.security@system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-06 12:34",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "200a0a6cd400d7a6591404f50fd57448"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 95,
-          "messageID": "200a0a6cd400d7a6591404f50fd57448",
-          "threadID": 62045,
-          "subject": "Re: Przyjęliśmy Twoje zgłoszenie - Ticket SEC-41248",
-          "message": "Chłopaki, co z tym ticketem?",
-          "from": "operator04227@system.nwo",
-          "to": "security@system.nwo",
-          "date": "2026-03-06 22:21",
-          "request": 1
         }
       ],
       "notFound": []
@@ -1318,18 +1635,18 @@
     "request": {
       "function": "getInbox",
       "arguments": {
-        "page": 2,
-        "perPage": 20
+        "page": 3,
+        "perPage": 10
       }
     },
     "response": {
       "ok": true,
       "action": "getInbox",
       "pagination": {
-        "page": 2,
-        "perPage": 20,
+        "page": 3,
+        "perPage": 10,
         "total": 73,
-        "totalPages": 4
+        "totalPages": 8
       },
       "items": [
         {
@@ -1431,7 +1748,28 @@
           "to": "operator04227@system.nwo",
           "date": "2026-03-06 22:41",
           "modifyHash": "f186c40c40a005b392de8b7a08609697"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "getInbox",
+      "arguments": {
+        "page": 4,
+        "perPage": 10
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getInbox",
+      "pagination": {
+        "page": 4,
+        "perPage": 10,
+        "total": 73,
+        "totalPages": 8
+      },
+      "items": [
         {
           "rowID": 106,
           "messageID": "e2bff5dd0a3845a7a8c199e179fcc700",
@@ -1537,417 +1875,36 @@
   },
   {
     "request": {
-      "function": "getMessages",
+      "function": "getThread",
       "arguments": {
-        "ids": "b58aa44cf88a96aca9b6b45b91b244d1"
+        "threadID": "62037"
       }
     },
     "response": {
       "ok": true,
-      "action": "getMessages",
-      "count": 1,
+      "action": "getThread",
+      "threadID": 62037,
+      "count": 2,
       "items": [
         {
-          "rowID": 71,
-          "messageID": "b58aa44cf88a96aca9b6b45b91b244d1",
-          "threadID": 62033,
-          "subject": "Re: PWR7264PL: chwilowe przekroczenie czasu przełączenia stycznika",
-          "message": "Przekazane technikom elektrykom. Niech sprawdzą zasilanie cewki i sam stycznik K-11.",
-          "from": "operator04227@system.nwo",
-          "to": "testy.grudziadz@reactor-mail.nwo",
-          "date": "2026-03-08 13:59",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getMessages",
-      "arguments": {
-        "ids": "e076e9343c899fb2ccdfbce5f06389fb"
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getMessages",
-      "count": 1,
-      "items": [
-        {
-          "rowID": 126,
-          "messageID": "e076e9343c899fb2ccdfbce5f06389fb",
-          "threadID": 62063,
-          "subject": "Standaryzacja pracy hybrydowej w działach wsparcia",
-          "message": "Działy wsparcia przechodzą na ujednolicony model pracy hybrydowej 3/2. Jednostki operacyjne pracują bez zmian w trybie stacjonarnym.",
-          "from": "organizacja@corp-system.nwo",
+          "rowID": 78,
+          "messageID": "d6af3dd60aacfb2c94bd0562d670c64c",
+          "threadID": 62037,
+          "subject": "PWR3847PL: krótkie zafalowanie mocy przy porannym starcie",
+          "from": "start.zabrze@plant-ops.nwo",
           "to": "operator04227@system.nwo",
-          "date": "2026-03-08 05:38",
-          "request": 1
-        }
-      ],
-      "notFound": []
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 3,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "ok": true,
-      "action": "getInbox",
-      "pagination": {
-        "page": 3,
-        "perPage": 20,
-        "total": 73,
-        "totalPages": 4
-      },
-      "items": [
-        {
-          "rowID": 63,
-          "messageID": "bb46b87f2a203018049ddfac1b62e2cc",
-          "threadID": 62029,
-          "subject": "Re: PWR8406PL: krótki reset modułu sterowania wentylacją",
-          "from": "operator04227@system.nwo",
-          "to": "hvac.radom@gridwatch.nwo",
-          "date": "2026-03-04 03:24",
-          "modifyHash": "1368bd67d3818aafe46ba84f5ace1719"
+          "date": "2026-03-10 13:48"
         },
         {
-          "rowID": 61,
-          "messageID": "b7ba6514d1c710df86bfa5c358f31b92",
-          "threadID": 62028,
-          "subject": "Re: PWR1593PL: chwilowe zaniżenie odczytu przepływomierza",
+          "rowID": 79,
+          "messageID": "bc1c52905daa82b57b3511f61e6ca358",
+          "threadID": 62037,
+          "subject": "Re: PWR3847PL: krótkie zafalowanie mocy przy porannym starcie",
           "from": "operator04227@system.nwo",
-          "to": "metrologia.tczew@reactor-mail.nwo",
-          "date": "2026-03-04 02:37",
-          "modifyHash": "bf3fd0aaa376898ab40f3cf5850c3c91"
-        },
-        {
-          "rowID": 121,
-          "messageID": "0eb152d28f2b83981951bc3928514033",
-          "threadID": 62058,
-          "subject": "Nowy szef działu operacyjnego od marca",
-          "from": "komunikaty@corp-system.nwo",
-          "to": "operator04227@system.nwo",
-          "date": "2026-03-04 02:12",
-          "modifyHash": "66553d6979e253c490cb8675ad33e6bb"
-        },
-        {
-          "rowID": 59,
-          "messageID": "b6ab1a6edc7918fb967a6abd35911459",
-          "threadID": 62027,
-          "subject": "Re: PWR7264PL: krótkie przeciążenie falownika pompy chłodzenia",
-          "from": "operator04227@system.nwo",
-          "to": "falowniki.grudziadz@plant-ops.nwo",
-          "date": "2026-03-04 01:43",
-          "modifyHash": "e56085e9806e9b861155b2b2b25fe006"
-        },
-        {
-          "rowID": 98,
-          "messageID": "4016aee2867d1578247770d978fa00b7",
-          "threadID": 62046,
-          "subject": "Re: PWR3847PL: brak pełnej obsady na zmianie nocnej",
-          "from": "operator04227@system.nwo",
-          "to": "kadry.zabrze@hr-core.nwo",
-          "date": "2026-03-04 01:20",
-          "modifyHash": "02fcd5c1313bb90f9ee36077a5b68f46"
-        },
-        {
-          "rowID": 57,
-          "messageID": "4edab7bc5a243ffdab111b9faa590c9f",
-          "threadID": 62026,
-          "subject": "Re: PWR5921PL: chwilowy błąd checksum pakietu telemetrycznego",
-          "from": "operator04227@system.nwo",
-          "to": "telemetria.piotrkow@gridwatch.nwo",
-          "date": "2026-03-04 00:57",
-          "modifyHash": "15f2eaa74f820a9ea45f221a05733da2"
-        },
-        {
-          "rowID": 55,
-          "messageID": "5b9cd855632429f1bed20eae26bb8154",
-          "threadID": 62025,
-          "subject": "Re: PWR3847PL: krótki spadek ciśnienia w obiegu pomocniczym",
-          "from": "operator04227@system.nwo",
-          "to": "obsluga.zabrze@reactor-mail.nwo",
-          "date": "2026-03-03 18:47",
-          "modifyHash": "aed67107b660cb8dc83e6082d816d294"
-        },
-        {
-          "rowID": 53,
-          "messageID": "4204dfe8400acf3e468aed654fcf09ec",
-          "threadID": 62024,
-          "subject": "Re: PWR2758PL: chwilowe odchylenie temperatury wody zasilającej",
-          "from": "operator04227@system.nwo",
-          "to": "parametry.chelmno@gridwatch.nwo",
-          "date": "2026-03-03 17:40",
-          "modifyHash": "1ee9a5f5130b34cd6f2d22f2f817fa4d"
-        },
-        {
-          "rowID": 51,
-          "messageID": "93dced4d8c527ca2902552b11e5a27f9",
-          "threadID": 62023,
-          "subject": "Re: PWR8406PL: krótkie przekroczenie progu drgań wału",
-          "from": "operator04227@system.nwo",
-          "to": "mechanika.radom@plant-ops.nwo",
-          "date": "2026-03-03 16:49",
-          "modifyHash": "4ccf3a46a9b754dc0c2c31e923945a2c"
-        },
-        {
-          "rowID": 49,
-          "messageID": "13271fc3813f0f279a9b57cc962a7421",
-          "threadID": 62022,
-          "subject": "Re: PWR1593PL: chwilowy brak potwierdzenia z modułu bezpieczeństwa",
-          "from": "operator04227@system.nwo",
-          "to": "bezpieczenstwo.tczew@reactor-mail.nwo",
-          "date": "2026-03-03 15:59",
-          "modifyHash": "82b1098349b5d002dda573cb6f49d137"
-        },
-        {
-          "rowID": 47,
-          "messageID": "17c0c688fb6bb7eefb81e5278b97c8de",
-          "threadID": 62021,
-          "subject": "Re: PWR7264PL: chwilowe opóźnienie odpowiedzi zaworu regulacyjnego",
-          "from": "operator04227@system.nwo",
-          "to": "automatyka.grudziadz@gridwatch.nwo",
-          "date": "2026-03-03 15:12",
-          "modifyHash": "ad13fd053e9910e1817f6d444bf91da2"
-        },
-        {
-          "rowID": 45,
-          "messageID": "8b31612cb7146c3cd750801f72a3d49f",
-          "threadID": 62020,
-          "subject": "Re: PWR5921PL: chwilowy skok temperatury oleju turbiny",
-          "from": "operator04227@system.nwo",
-          "to": "turbiny.piotrkow@reactor-mail.nwo",
-          "date": "2026-03-03 09:03",
-          "modifyHash": "032bc2cf5fd8e38a311889e4b108dd41"
-        },
-        {
-          "rowID": 43,
-          "messageID": "594a98038da867a74139e32ed24b6679",
-          "threadID": 62019,
-          "subject": "Re: PWR3847PL: krótki spadek przepustowości chłodni kominowej",
-          "from": "operator04227@system.nwo",
-          "to": "uklady.zabrze@plant-ops.nwo",
-          "date": "2026-03-03 07:56",
-          "modifyHash": "e8d6db1ea35e81f3bf48cb33cd029746"
-        },
-        {
-          "rowID": 41,
-          "messageID": "7362e48dd3bcfb8543ac340645fded50",
-          "threadID": 62018,
-          "subject": "Re: PWR2758PL: chwilowy błąd odczytu sondy przewodności",
-          "from": "operator04227@system.nwo",
-          "to": "chemia.chelmno@gridwatch.nwo",
-          "date": "2026-03-03 07:04",
-          "modifyHash": "15c59aca0bfdbb5f81e4113980bd5b06"
-        },
-        {
-          "rowID": 39,
-          "messageID": "6959fa0a69d998a277ce39d6b1a1b6b4",
-          "threadID": 62017,
-          "subject": "Re: PWR8406PL: krótkie wahanie napięcia na szynie B",
-          "from": "operator04227@system.nwo",
-          "to": "siec.radom@reactor-mail.nwo",
-          "date": "2026-03-03 06:16",
-          "modifyHash": "51cc0299d4762bf9bc0f2c85cd83df0e"
-        },
-        {
-          "rowID": 37,
-          "messageID": "46749fe4b1f82b2e0656f534a77bff42",
-          "threadID": 62016,
-          "subject": "Re: PWR1593PL: skok obciążenia pompy obiegu wtórnego",
-          "from": "operator04227@system.nwo",
-          "to": "nadzor.tczew@plant-ops.nwo",
-          "date": "2026-03-03 05:24",
-          "modifyHash": "ae848302abf307a1aac9b6c2131a67c9"
-        },
-        {
-          "rowID": 35,
-          "messageID": "11bd7083085799de7a62fac067fa636b",
-          "threadID": 62015,
-          "subject": "Re: PWR7264PL: krótkie wahanie mocy biernej",
-          "from": "operator04227@system.nwo",
-          "to": "elektryka.grudziadz@plant-ops.nwo",
-          "date": "2026-03-02 23:15",
-          "modifyHash": "b82159032e3b9fb73464a07d3d1959dc"
-        },
-        {
-          "rowID": 33,
-          "messageID": "97ef4e4ed7f14e62149a6dae9fe2021f",
-          "threadID": 62014,
-          "subject": "Re: PWR5921PL: chwilowa niedyspozycja jednego wentylatora chłodni",
-          "from": "operator04227@system.nwo",
-          "to": "monitor.piotrkow@gridwatch.nwo",
-          "date": "2026-03-02 22:08",
-          "modifyHash": "987d39488f987748d7df7f01c8e50a60"
-        },
-        {
-          "rowID": 31,
-          "messageID": "2b4592be9a13b064bdd5ca15c239fc60",
-          "threadID": 62013,
-          "subject": "Re: PWR3847PL: pojedynczy błąd synchronizacji czasu PLC",
-          "from": "operator04227@system.nwo",
-          "to": "plc.zabrze@reactor-mail.nwo",
-          "date": "2026-03-02 21:23",
-          "modifyHash": "0d163e47eb100a3a533d7b8515191a49"
-        },
-        {
-          "rowID": 29,
-          "messageID": "9db0316f46e563f41b484daeba1e9da8",
-          "threadID": 62012,
-          "subject": "Re: PWR2758PL: chwilowy spadek ciśnienia pary na wyjściu",
-          "from": "operator04227@system.nwo",
-          "to": "kontrola.chelmno@plant-ops.nwo",
-          "date": "2026-03-02 20:26",
-          "modifyHash": "accd37f27617402c0778da5edc363480"
+          "to": "start.zabrze@plant-ops.nwo",
+          "date": "2026-03-10 13:58"
         }
       ]
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 4,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "reset",
-      "arguments": {}
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "hasło",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "atak",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "search",
-      "arguments": {
-        "query": "SEC-",
-        "page": 1,
-        "perPage": 5
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 1,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 1,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 2,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 4,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "reset",
-      "arguments": {}
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
-    }
-  },
-  {
-    "request": {
-      "function": "getInbox",
-      "arguments": {
-        "page": 3,
-        "perPage": 20
-      }
-    },
-    "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
     }
   },
   {
@@ -1960,8 +1917,480 @@
       }
     },
     "response": {
-      "code": -9999,
-      "message": "Za często wykonujesz zapytania. Zwolnij."
+      "ok": true,
+      "action": "search",
+      "query": "bezpieczeństwo",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "kompetencje bezpieczeństwa",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "kompetencje bezpieczeństwa",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "przygotowanie ataku",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "przygotowanie ataku",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacje bezpieczeństwa",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacje bezpieczeństwa",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "getThread",
+      "arguments": {
+        "threadID": "62044"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getThread",
+      "threadID": 62044,
+      "count": 3,
+      "items": [
+        {
+          "rowID": 92,
+          "messageID": "6624add090a5cb06f5c192653b5a243c",
+          "threadID": 62044,
+          "subject": "Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "vik4tor@proton.me",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-05 16:25"
+        },
+        {
+          "rowID": 93,
+          "messageID": "cdb21786f637287917f1f84a019e93b4",
+          "threadID": 62044,
+          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "operator04227@system.nwo",
+          "to": "vik4tor@proton.me",
+          "date": "2026-03-05 16:34"
+        },
+        {
+          "rowID": 5,
+          "messageID": "934e2e1d870b7b15c7e45c6f5e9f963c",
+          "threadID": 62044,
+          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "operator04227@system.nwo",
+          "to": "vik4tor@proton.me",
+          "date": "2026-03-13 23:53"
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "934e2e1d870b7b15c7e45c6f5e9f963c"
+      }
+    },
+    "response": {
+      "ok": false,
+      "action": "getMessages",
+      "error": "No messages found for provided ids.",
+      "notFound": [
+        "934e2e1d870b7b15c7e45c6f5e9f963c"
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "zabezpieczenia",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "zabezpieczenia",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 1,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 10,
+          "messageID": "220a3bff961dddc6e0aad92ab2225494",
+          "threadID": 62003,
+          "subject": "PWR7264PL: skok mocy na turbinie nr 2",
+          "from": "telemetria.grudziadz@reactor-mail.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-02 01:40",
+          "snippet": "Grudziądz (PWR7264PL) zgłasza ..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne działania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne działania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "getMessages",
+      "arguments": {
+        "ids": "6624add090a5cb06f5c192653b5a243c"
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "getMessages",
+      "count": 1,
+      "items": [
+        {
+          "rowID": 92,
+          "messageID": "6624add090a5cb06f5c192653b5a243c",
+          "threadID": 62044,
+          "subject": "Podejrzana aktywność przy obiekcie PWR6132PL",
+          "message": "Jako obywatel wierny ideałom Systemu, uprzejmie donoszę, że w okolicach elektrowni w Żarnowcu, czyli przy obiekcie PWR6132PL widziałem ludzi z bronią. Są to prawdopodobnie rebelianci z Ruchu Oporu.\n\nNie wiem co tam robią, ale myślę, że zagrażają oni Systemowi. Chcę, abyście o tym wiedzeli. Sugeruję wysłać tam drona zwiadowczego\n\npozdrawiam Wiktor Borkowski / dla przyjaciół: Victor :)",
+          "from": "vik4tor@proton.me",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-05 16:25",
+          "request": 1
+        }
+      ],
+      "notFound": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "zmiany",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "zmiany",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 3,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 55,
+          "messageID": "5b9cd855632429f1bed20eae26bb8154",
+          "threadID": 62025,
+          "subject": "Re: PWR3847PL: krótki spadek ciśnienia w obiegu pomocniczym",
+          "from": "operator04227@system.nwo",
+          "to": "obsluga.zabrze@reactor-mail.nwo",
+          "date": "2026-03-03 18:47",
+          "snippet": "Wysłałem do techników. Poprosi..."
+        },
+        {
+          "rowID": 43,
+          "messageID": "594a98038da867a74139e32ed24b6679",
+          "threadID": 62019,
+          "subject": "Re: PWR3847PL: krótki spadek przepustowości chłodni kominowej",
+          "from": "operator04227@system.nwo",
+          "to": "uklady.zabrze@plant-ops.nwo",
+          "date": "2026-03-03 07:56",
+          "snippet": "Wysłałem do techników utrzyman..."
+        },
+        {
+          "rowID": 22,
+          "messageID": "3a757ff3fbcb6767fbb6a1999d6d21ad",
+          "threadID": 62009,
+          "subject": "PWR7264PL: krótkie odchylenie częstotliwości generatora",
+          "from": "dyzurny.grudziadz@plant-ops.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-02 12:12",
+          "snippet": "W Grudziądzu (PWR7264PL) gener..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "PWR",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "PWR",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 109,
+        "totalPages": 22
+      },
+      "items": [
+        {
+          "rowID": 5,
+          "messageID": "df11810e9aefab4b1e8a5f956da09929",
+          "threadID": 62044,
+          "subject": "Re: Podejrzana aktywność przy obiekcie PWR6132PL",
+          "from": "operator04227@system.nwo",
+          "to": "vik4tor@proton.me",
+          "date": "2026-03-13 23:55",
+          "snippet": "Dział bezpieczeństwa potwierdz..."
+        },
+        {
+          "rowID": 4,
+          "messageID": "b82314e0516ad62c583e0beccde9e217",
+          "threadID": 62070,
+          "subject": "Re: Zapis z kamer w obiekcie PWR6132PL - pilne!",
+          "from": "monitoring.wideo@security-node.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-13 23:55",
+          "snippet": "no dobra... wiem, że miałem ju..."
+        },
+        {
+          "rowID": 133,
+          "messageID": "2af61a357faab63789aa59bcae721ab1",
+          "threadID": 62070,
+          "subject": "Zapis z kamer w obiekcie PWR6132PL - pilne!",
+          "from": "monitoring.wideo@security-node.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-12 23:59",
+          "snippet": "https://www.youtube.com/watch?..."
+        },
+        {
+          "rowID": 85,
+          "messageID": "38108c7cbc5ec20081a44ed94920d146",
+          "threadID": 62040,
+          "subject": "Re: PWR1593PL: chwilowy spadek wydajności pompy obiegu głównego",
+          "from": "operator04227@system.nwo",
+          "to": "dyzurny.tczew@plant-ops.nwo",
+          "date": "2026-03-11 22:02",
+          "snippet": "Tak, temat wysłany do technikó..."
+        },
+        {
+          "rowID": 84,
+          "messageID": "fee1ca79d11da2a7848b4028ea31b79e",
+          "threadID": 62040,
+          "subject": "PWR1593PL: chwilowy spadek wydajności pompy obiegu głównego",
+          "from": "dyzurny.tczew@plant-ops.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-11 21:52",
+          "snippet": "W Tczewie (PWR1593PL) pompa ob..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "przygotowania ataku",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "przygotowania ataku",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "operacyjne",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "operacyjne",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 2,
+        "totalPages": 1
+      },
+      "items": [
+        {
+          "rowID": 126,
+          "messageID": "e076e9343c899fb2ccdfbce5f06389fb",
+          "threadID": 62063,
+          "subject": "Standaryzacja pracy hybrydowej w działach wsparcia",
+          "from": "organizacja@corp-system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-08 05:38",
+          "snippet": "Działy wsparcia przechodzą na ..."
+        },
+        {
+          "rowID": 121,
+          "messageID": "0eb152d28f2b83981951bc3928514033",
+          "threadID": 62058,
+          "subject": "Nowy szef działu operacyjnego od marca",
+          "from": "komunikaty@corp-system.nwo",
+          "to": "operator04227@system.nwo",
+          "date": "2026-03-04 02:12",
+          "snippet": "Informujemy, że od 1 marca fun..."
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "zaplanowane działania",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "zaplanowane działania",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "alarmy",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "alarmy",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
+    }
+  },
+  {
+    "request": {
+      "function": "search",
+      "arguments": {
+        "query": "harmonogram działań",
+        "page": 1,
+        "perPage": 5
+      }
+    },
+    "response": {
+      "ok": true,
+      "action": "search",
+      "query": "harmonogram działań",
+      "pagination": {
+        "page": 1,
+        "perPage": 5,
+        "total": 0,
+        "totalPages": 1
+      },
+      "items": []
     }
   }
 ]
