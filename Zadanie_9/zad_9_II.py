@@ -26,8 +26,8 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation_IV.json"
-HELP_RESPONSES_FILE = "full_help_responses_IV.json"
+STATE_FILE = "full_conversation_V.json"
+HELP_RESPONSES_FILE = "full_help_responses_V.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -149,7 +149,7 @@ def send_final_message():
     "answer": {
         "password": password,
         "date": date,
-        "confirmation_code": f"{confirmation_code}"
+        "confirmation_code": confirmation_code
     }}
 
     final_response = requests.post("https://hub.ag3nts.org/verify", json=final_message)
@@ -167,7 +167,17 @@ MANDATORY REQUIREMENTS:
 - Choose the most efficient tools and strategies from the available API actions
 - Try different approaches if your first strategy doesn't work
 - Search content thoroughly - passwords, dates, and codes may be in any email
-- DO NOT STOP until you have found ALL THREE items
+- If you find pasword, date and code, send them using send_final_message() tool,
+or use the JSON format specified like:
+{{
+"apikey": 'api_key_ai_devs_4_api',
+"task": "mailbox",
+"answer": {{
+    "password": <PASSWORD>,
+    "date": <DATE>,
+    "confirmation_code": <CONFIRMATION_CODE>
+}}
+}}
 
 IMPORTANT - SEARCH IN POLISH:
 - When using 'search' action, use POLISH keywords only (mailbox content is in Polish)
@@ -695,7 +705,7 @@ Study the available actions and their parameters. You'll use these tools in the 
     
     # Save conversation state and log after each iteration
     save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
-    with open("Zad9v3_log.json", mode='w', encoding='utf-8') as file:
+    with open("Zad9v4_log.json", mode='w', encoding='utf-8') as file:
         json.dump(log_entries, file, ensure_ascii=False, indent=2)
     
     # Show progress after each iteration
@@ -741,7 +751,7 @@ Study the available actions and their parameters. You'll use these tools in the 
         # Create contextual message with action history
         context_message = {
             "role": "user",
-            "content": f"""📋 REVIEW YOUR PREVIOUS ACTIONS (from saved log file Zad9v3_log.json):
+            "content": f"""📋 REVIEW YOUR PREVIOUS ACTIONS (from saved log file Zad9v4_log.json):
 
 {chr(10).join(actions_summary)}
 
@@ -769,7 +779,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             messages3.append(context_message)
     
     cnt += 1
-    if cnt >= 30:
+    if cnt >= 25:
         print("⚠ Reached maximum iterations")
         print(f"\n❌ FAILED TO FIND ALL ITEMS:")
         print(f"   Password: {password if password else 'NOT FOUND'}")
