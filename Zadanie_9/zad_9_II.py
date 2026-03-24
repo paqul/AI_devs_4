@@ -26,9 +26,9 @@ date = ""
 help_responses = []  # Store only help responses
 
 # File to save conversation state
-STATE_FILE = "full_conversation_V.json"
-HELP_RESPONSES_FILE = "full_help_responses_V.json"
-LOG_JSON_FILE = "5_log.json"
+STATE_FILE = "full_conversation_VI.json"
+HELP_RESPONSES_FILE = "full_help_responses_VI.json"
+LOG_JSON_FILE = "6_log.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -168,8 +168,7 @@ MANDATORY REQUIREMENTS:
 - Choose the most efficient tools and strategies from the available API actions
 - Try different approaches if your first strategy doesn't work
 - Search content thoroughly - passwords, dates, and codes may be in any email
-- If you find pasword, date and code, send them using send_final_message() tool,
-or use the JSON format specified like:
+- If you recognize all: password, date and code, SEND them using send_final_message() tool OR use the JSON format specified like:
 {{
 "apikey": 'api_key_ai_devs_4_api',
 "task": "mailbox",
@@ -760,7 +759,7 @@ Study the available actions and their parameters. You'll use these tools in the 
         # Create contextual message with action history
         context_message = {
             "role": "user",
-            "content": f"""📋 REVIEW YOUR PREVIOUS ACTIONS (from saved log file Zad9v4_log.json):
+            "content": f"""📋 REVIEW YOUR PREVIOUS ACTIONS (from saved log file JSON):
 
 {chr(10).join(actions_summary)}
 
@@ -808,6 +807,8 @@ end_time = time.time()
 # Final save of conversation state
 print("\n💾 Saving final conversation state...")
 save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
+with open(LOG_JSON_FILE, mode='w', encoding='utf-8') as file:
+    json.dump(log_entries, file, ensure_ascii=False, indent=2)
 
 print(f"\n⏱ Total execution time: {end_time - start_time:.2f} seconds")
 print("END SCRIPT")
