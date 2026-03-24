@@ -786,7 +786,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             messages3.append(context_message)
     
     cnt += 1
-    if cnt >= 50:
+    if cnt >= 20:
         print("⚠ Reached maximum iterations")
         print(f"\n❌ FAILED TO FIND ALL ITEMS:")
         print(f"   Password: {password if password else 'NOT FOUND'}")
