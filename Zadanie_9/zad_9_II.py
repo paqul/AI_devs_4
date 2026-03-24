@@ -28,6 +28,7 @@ help_responses = []  # Store only help responses
 # File to save conversation state
 STATE_FILE = "full_conversation_V.json"
 HELP_RESPONSES_FILE = "full_help_responses_V.json"
+LOG_JSON_FILE = "5_log.json"
 
 def save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries):
     """Save the current conversation state to a JSON file."""
@@ -610,14 +611,17 @@ Study the available actions and their parameters. You'll use these tools in the 
                     # Handle different response structures
                     data_to_check = []
                     
-                    # For inbox/search results
-                    if "data" in response_data:
+                    # For API responses with "items" field (most common)
+                    if "items" in response_data:
+                        data_to_check = response_data.get("items", [])
+                    # For inbox/search results with "data"
+                    elif "data" in response_data:
                         data_to_check = response_data.get("data", [])
                     # For getMessages results (might be direct content)
                     elif "messages" in response_data:
                         data_to_check = response_data.get("messages", [])
                     # For single message response
-                    elif isinstance(response_data, dict) and ("content" in response_data or "subject" in response_data):
+                    elif isinstance(response_data, dict) and ("content" in response_data or "message" in response_data or "subject" in response_data):
                         data_to_check = [response_data]
                     
                     for item in data_to_check:
@@ -625,10 +629,15 @@ Study the available actions and their parameters. You'll use these tools in the 
                             continue
                         
                         content_text = ""
+                        # Check both "message" and "content" fields
+                        if "message" in item:
+                            content_text = item.get("message", "")
                         if "content" in item:
-                            content_text = item.get("content", "")
+                            content_text += " " + item.get("content", "")
                         if "subject" in item:
                             content_text += " " + item.get("subject", "")
+                        if "snippet" in item:
+                            content_text += " " + item.get("snippet", "")
                         
                         if not content_text:
                             continue
@@ -705,7 +714,7 @@ Study the available actions and their parameters. You'll use these tools in the 
     
     # Save conversation state and log after each iteration
     save_conversation_state(messages1, messages2, messages3, password, date, confirmation_code, cnt, log_entries)
-    with open("Zad9v4_log.json", mode='w', encoding='utf-8') as file:
+    with open(LOG_JSON_FILE, mode='w', encoding='utf-8') as file:
         json.dump(log_entries, file, ensure_ascii=False, indent=2)
     
     # Show progress after each iteration
@@ -757,13 +766,11 @@ Study the available actions and their parameters. You'll use these tools in the 
 
 🎯 ITEMS STILL NEEDED: {', '.join(items_still_needed)}
 
-💡 SMART NEXT STEPS - Choose based on what you've already tried:
-- If you haven't tried 'search' with specific keywords, do that
-- If 'search' didn't work, try 'getInbox' to list ALL available emails
-- If you see thread_ids in responses, use 'getThread' to explore threads
-- If you see msg_ids in responses, use 'getMessages' to read full messages
-- Try different search queries: "password", "attack", "confirmation", "SEC-", "plant", "security"
-- If getInbox shows pages, try different page numbers
+💡 Based on what you've tried, choose your next action strategically:
+- Analyze what worked and what didn't
+- Try different tools, queries (use POLISH keywords for search!), or parameters
+- Consider exploring different parts of the mailbox
+- Polish search keywords: "hasło", "atak", "potwierdzenie", "kod", "SEC-", "fabryka", "data"
 
 📊 Your progress: {items_found}/3 items found. Keep going until you find ALL THREE items!"""
         }
@@ -779,7 +786,7 @@ Study the available actions and their parameters. You'll use these tools in the 
             messages3.append(context_message)
     
     cnt += 1
-    if cnt >= 25:
+    if cnt >= 50:
         print("⚠ Reached maximum iterations")
         print(f"\n❌ FAILED TO FIND ALL ITEMS:")
         print(f"   Password: {password if password else 'NOT FOUND'}")

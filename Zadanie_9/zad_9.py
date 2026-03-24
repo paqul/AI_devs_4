@@ -599,14 +599,17 @@ Study the available actions and their parameters. You'll use these tools in the 
                     # Handle different response structures
                     data_to_check = []
                     
-                    # For inbox/search results
-                    if "data" in response_data:
+                    # For API responses with "items" field (most common)
+                    if "items" in response_data:
+                        data_to_check = response_data.get("items", [])
+                    # For inbox/search results with "data"
+                    elif "data" in response_data:
                         data_to_check = response_data.get("data", [])
                     # For getMessages results (might be direct content)
                     elif "messages" in response_data:
                         data_to_check = response_data.get("messages", [])
                     # For single message response
-                    elif isinstance(response_data, dict) and ("content" in response_data or "subject" in response_data):
+                    elif isinstance(response_data, dict) and ("content" in response_data or "message" in response_data or "subject" in response_data):
                         data_to_check = [response_data]
                     
                     for item in data_to_check:
@@ -614,10 +617,15 @@ Study the available actions and their parameters. You'll use these tools in the 
                             continue
                         
                         content_text = ""
+                        # Check both "message" and "content" fields
+                        if "message" in item:
+                            content_text = item.get("message", "")
                         if "content" in item:
-                            content_text = item.get("content", "")
+                            content_text += " " + item.get("content", "")
                         if "subject" in item:
                             content_text += " " + item.get("subject", "")
+                        if "snippet" in item:
+                            content_text += " " + item.get("snippet", "")
                         
                         if not content_text:
                             continue
