@@ -23,6 +23,14 @@ genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
 # client2 = OpenAI(api_key=my_api_key)
 
+messages = [] 
+system_prompt = f"""You are an expert in sensor data analysis.
+You have been given a list of JSON files, each containing sensor name and operator notes.
+Your task is to identify any incorrect sensors based on the provided operator notes."""
+messages.append({"role": "system", "content": system_prompt})
+
+
+
 # Initialize separate message logs for each agent
 gemini_log = []
 drone_log = []
@@ -99,9 +107,20 @@ for i in range(len(list(Path("Zadanie_11/sensors").glob("*.json")))):
     print("-" * 50)
 
 commented_sensors_summary = {file: notes for file, notes in commented_sensors.items() if notes.strip()}
+commented_sensors_json = json.loads(json.dumps(commented_sensors_summary))
+messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Return damaged sensors in a JSON format with file name as key and operator notes as value. Only include files where operator notes indicate a problem. Here are the files and their operator notes: {json.dumps(commented_sensors_json, indent=2)}"
+})
 
+response_gpt = client.chat.completions.create(
+        model=model_name_gpt,
+        messages=messages,
+        response_format={"type": "json_object"},
+    )
+reponse = response_gpt.choices[0].message
+print("\nGPT-4o-mini response:", reponse.content)
 
 print("\nSummary of incorrect sensors in all files:")
+# add to incorrect sensors answers from operator notes if mentioned.
 print(incorrect_sensors)
 
 
@@ -116,16 +135,6 @@ request = {
 submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
 response_text = submit_response.text
 print(f"\n📥 API Response: {response_text}")
-
-
-
-# example_request = {
-#   "apikey": api_key_ai_devs_4_api,
-#   "task": "evaluation",
-#   "answer": {
-#     "recheck": ["0001","0002","0003", "..."]
-#   }
-# }
 
 
 end_time = time.time()
