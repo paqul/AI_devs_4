@@ -24,12 +24,12 @@ client = OpenAI(api_key=my_api_key)
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
+batch = None
 system_prompt = f"""You are an expert in sensor data analysis.
 You have been given a list of JSON files, each containing sensor name and operator notes.
-Your task is to identify any incorrect sensors based on the provided operator notes."""
+Your task is to identify any incorrect sensors based on the provided operator notes.
+Return only the filenames of sensors that have problems mentioned in their operator notes, in JSON format. (e.g., ["0001.json", "0005.json"])"""
 messages.append({"role": "system", "content": system_prompt})
-
-
 
 # Initialize separate message logs for each agent
 gemini_log = []
@@ -113,20 +113,24 @@ commented_sensors_json = json.loads(json.dumps(commented_sensors_summary))
 # items = list(commented_sensors_json.items())
 all_responses = []
 for i in range(0, len(commented_sensors_json), 100):
+    # global batch
     print("ITERAITONIE BATCH:", i//100 + 1)
     batch = dict(list(commented_sensors_json.items())[i:i+100])
     print(f"Processing batch {i//100 + 1} with {len(batch)} items.")
-    messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Here is the batch of commented sensors with operator notes: {json.dumps(batch, indent=2)}"
-    })
+    
+    # Create a copy of messages and add the current batch
+    batch_messages = messages.copy()
+    batch_messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Here is the batch of commented sensors with operator notes: {json.dumps(batch, indent=2)}"})
+    
     response_gpt = client.chat.completions.create(
             model=model_name_gpt,
-            messages=messages,
+            messages=batch_messages,
             response_format={"type": "json_object"},
         )
     reponse = response_gpt.choices[0].message
-    all_responses.append(reponse)
+    all_responses.append(reponse.content)
     print("\nGPT-4o-mini response:", reponse.content)
-    time.sleep(0.5)
+    time.sleep(0.1)
 
 # print("\nSummary of commented sensors with operator notes indicating problems:")
 print("\nSummary of commented sensors with operator notes indicating problems:")
@@ -149,13 +153,6 @@ for response in all_responses:
 
 print("\nSummary of incorrect sensors in all files:")
 print(incorrect_sensors)
-
-# print(set(all_responses))
-# print("\nSummary of incorrect sensors in all files:")
-# # add to incorrect sensors answers from operator notes if mentioned.
-# incorrect_sensors.append(set(all_responses))
-# print(incorrect_sensors)
-
 
 request = {
   "apikey": api_key_ai_devs_4_api,
