@@ -170,6 +170,7 @@ IMPORTANT RULES:
 - Do NOT invent or assume any instructions that aren't explicitly documented
 - Study the documentation carefully to understand valid commands
 - Commands are case-sensitive and must match exactly as documented
+- Identification code of the Żarnowiec power plant: PWR6132PL
 
 When you receive a target location, provide the exact sequence of documented instructions needed to:
 1. Navigate the drone to the target sector
@@ -209,7 +210,7 @@ log_message("USER", "gpt_drone_request", f"Request instructions for sector {gemi
 
 # Query drone in loop in case refinement needed
 drone_attempts = 0
-max_drone_attempts = 10
+max_drone_attempts = 35
 instructions_submitted = False
 
 while not instructions_submitted and drone_attempts < max_drone_attempts:
@@ -225,14 +226,29 @@ while not instructions_submitted and drone_attempts < max_drone_attempts:
     
     drone_message = response_gpt_drone.choices[0].message
     
+    # Log content if present
     if drone_message.content:
         print(f"💬 GPT_drone: {drone_message.content}")
         log_message("GPT_DRONE", "response", drone_message.content, {"attempt": drone_attempts})
-        drone_msg.append({"role": "assistant", "content": drone_message.content})
     
     # Check if drone is submitting instructions
     if drone_message.tool_calls:
         tool_call = drone_message.tool_calls[0]
+        
+        # Add assistant message with tool call to history
+        drone_msg.append({
+            "role": "assistant",
+            "content": drone_message.content,
+            "tool_calls": [{
+                "id": tool_call.id,
+                "type": "function",
+                "function": {
+                    "name": tool_call.function.name,
+                    "arguments": tool_call.function.arguments
+                }
+            }]
+        })
+        
         if tool_call.function.name == "submit_drone_instructions":
             instructions_args = json.loads(tool_call.function.arguments)
             instructions = instructions_args.get("instructions", [])
@@ -258,22 +274,81 @@ while not instructions_submitted and drone_attempts < max_drone_attempts:
                 print(f"\n📥 API Response: {response_text}")
                 log_message("GPT_DRONE", "submission", json.dumps(submission), {"api_response": response_text})
                 
-                instructions_submitted = True
-                
                 # Check if successful or needs retry
                 if "{FLG|" in response_text:
                     print("✅ Success! Flag detected in response.")
                     log_message("SYSTEM", "success", "Flag detected", {"flag": response_text})
+                    instructions_submitted = True
+                    
+                    # Add tool response to conversation
+                    drone_msg.append({
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": f"Success! {response_text}"
+                    })
                 else:
-                    print(f"⚠️ No flag in response, drone may need to adjust")
-                    drone_msg.append({"role": "user", "content": f"The API responded: {response_text}. Please analyze and adjust your instructions if needed."})
+                    # Parse error response
+                    try:
+                        error_data = json.loads(response_text)
+                        error_code = error_data.get("code", "unknown")
+                        error_message = error_data.get("message", response_text)
+                        print(f"❌ Error {error_code}: {error_message}")
+                        
+                        # Add tool response indicating failure
+                        drone_msg.append({
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": f"Submission failed with error {error_code}: {error_message}"
+                        })
+                        
+                        # Provide specific feedback to drone
+                        feedback = f"""Your submission failed with error code {error_code}: "{error_message}"
+
+Previous instructions you submitted:
+{json.dumps(instructions, indent=2)}
+
+Analyze the error and fix it:
+- If "Unknown instruction": The command doesn't exist in documentation - review ALL valid commands carefully
+- If "I don't know that location": Navigation is wrong - check the path to reach sector {gemini_coordinates}
+- If other error: Read the message carefully and adjust accordingly
+
+Review the documentation, identify the correct commands, and submit corrected instructions using submit_drone_instructions tool."""
+                        
+                        drone_msg.append({"role": "user", "content": feedback})
+                        log_message("SYSTEM", "api_error", f"Error {error_code}: {error_message}", {"attempt": drone_attempts, "instructions": instructions})
+                    except json.JSONDecodeError:
+                        # Not JSON, just pass the raw response
+                        print(f"⚠️ Non-JSON response, asking drone to adjust")
+                        
+                        drone_msg.append({
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": f"API Response: {response_text}"
+                        })
+                        drone_msg.append({"role": "user", "content": f"The API responded: {response_text}. Please analyze and adjust your instructions, then submit again using submit_drone_instructions tool."})
+                        log_message("SYSTEM", "non_json_response", response_text, {"attempt": drone_attempts})
+                    
                     instructions_submitted = False  # Allow retry
                     
             except Exception as e:
                 error_msg = f"Failed to submit instructions: {e}"
                 print(f"\n❌ {error_msg}")
-                log_message("SYSTEM", "error", str(e))
-                drone_msg.append({"role": "user", "content": error_msg})
+                log_message("SYSTEM", "error", str(e), {"attempt": drone_attempts})
+                drone_msg.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": error_msg
+                })
+                drone_msg.append({"role": "user", "content": f"{error_msg}. Please adjust and try again."})
+    else:
+        # No tool call - drone is discussing/analyzing
+        if drone_message.content:
+            drone_msg.append({"role": "assistant", "content": drone_message.content})
+            print("⚠️ Drone is analyzing, waiting for submission...")
+            drone_msg.append({"role": "user", "content": "Please use the submit_drone_instructions tool when you're ready to submit your final instructions."})
+        else:
+            print("⚠️ No content or tool call from drone")
+            log_message("SYSTEM", "error", "No response from drone", {"attempt": drone_attempts})
 
 if not instructions_submitted:
     print("❌ Failed to get valid instructions from GPT_drone")
