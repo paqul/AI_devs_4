@@ -34,8 +34,9 @@ OVERSEER_LOG_FILE = "overseer_log.json"
 
 def log_message(sender, message_type, content, metadata=None):
     """Log a message with timestamp to appropriate log file"""
+    timestamp = datetime.datetime.now().isoformat()
     log_entry = {
-        "timestamp": datetime.datetime.now().isoformat(),
+        "timestamp": timestamp,
         "sender": sender,
         "type": message_type,
         "content": content[:500] if isinstance(content, str) else str(content)[:500],  # Truncate long content
@@ -52,7 +53,7 @@ def log_message(sender, message_type, content, metadata=None):
     else:
         overseer_log.append(log_entry)  # Default to overseer log
     
-    print(f"📝 Logged: {sender} - {message_type}")
+    print(f"📝 [{timestamp}] Logged: {sender} - {message_type}")
 
 def save_logs():
     """Save all message logs to separate JSON files"""
@@ -143,34 +144,38 @@ if not gemini_coordinates:
 ######## END OF GEMINI CONFIGURATION ########
 
 
-######## GPT CONFIGURATION ########
-gpt_drone_system_prompt = f"""You are drone specialist AI assistant designed to analyzing documentation and providing instructions for drone operation.
-Your goal is to find the most efficient way to operate the drone. REMEMBER all functions and settings of the drone and use them to achieve the goal.
-You have access to the following page: https://hub.ag3nts.org/dane/drone.html.
-LEARN all functions and settings of the drone from the page and use them to achieve the goal.
-NEVER USE OTHER WEBSITE THAN THE ONE PROVIDED ABOVE.
+######## GPT DRONE CONFIGURATION ########
+# Fetch drone documentation
+print("\n📄 Fetching drone documentation...")
+drone_doc_url = "https://hub.ag3nts.org/dane/drone.html"
+try:
+    drone_doc_response = requests.get(drone_doc_url)
+    drone_doc_response.raise_for_status()
+    drone_documentation = drone_doc_response.text
+    print(f"✅ Documentation fetched ({len(drone_documentation)} chars)")
+    log_message("SYSTEM", "drone_doc_fetch", f"Fetched drone documentation from {drone_doc_url}", {"length": len(drone_documentation)})
+except Exception as e:
+    print(f"❌ Failed to fetch documentation: {e}")
+    log_message("SYSTEM", "error", f"Failed to fetch drone documentation: {e}")
+    sys.exit(1)
 
-IMPORTANT: You can adjust your instructions based on feedback. If you receive feedback about your previous instructions:
-1. Analyze what went wrong
-2. Consider the target location provided by other systems
-3. Adjust your instructions accordingly
-4. Return improved instructions
+gpt_drone_system_prompt = f"""You are drone specialist AI assistant designed to analyze documentation and provide instructions for drone operation.
+Your goal is to find the most efficient way to operate the drone using ONLY the instructions documented below.
 
-When ready to provide final instructions, use this JSON format:
-{{
-  "apikey": "{api_key_ai_devs_4_api}",
-  "task": "drone",
-  "answer": {{
-    "instructions": [
-      "instruction_1",
-      "instruction_2",
-      "instruction_n..."
-    ]
-  }}
-}}
+DRONE DOCUMENTATION:
+{drone_documentation}
 
-When discussing or refining instructions, you can respond in plain text.
-When providing FINAL instructions for submission, use the JSON format above.
+IMPORTANT RULES:
+- Use ONLY the instructions that appear in the documentation above
+- Do NOT invent or assume any instructions that aren't explicitly documented
+- Study the documentation carefully to understand valid commands
+- Commands are case-sensitive and must match exactly as documented
+
+When you receive a target location, provide the exact sequence of documented instructions needed to:
+1. Navigate the drone to the target sector
+2. Destroy the dam at that location
+
+When ready to provide FINAL instructions, use the submit_drone_instructions tool with an array of valid instruction strings.
 """
 
 # Tools for gpt_drone
@@ -204,7 +209,7 @@ log_message("USER", "gpt_drone_request", f"Request instructions for sector {gemi
 
 # Query drone in loop in case refinement needed
 drone_attempts = 0
-max_drone_attempts = 5
+max_drone_attempts = 10
 instructions_submitted = False
 
 while not instructions_submitted and drone_attempts < max_drone_attempts:
