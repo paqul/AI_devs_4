@@ -16,8 +16,8 @@ import google.generativeai as genai
 from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 model_gemini_name = "gemini-3.1-pro-preview"
-model_name_gpt = "gpt-4o-mini"
-over_seer_gpt = "gpt-4o-mini"
+model_name_gpt = "gpt-4o"
+over_seer_gpt = "gpt-5.2"
 
 genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
@@ -71,9 +71,15 @@ def save_logs():
         print(f"\n⚠️ Failed to save logs: {e}")
 
 ######## GEMINAI CONFIGURATION ########
-gemini_system_prompt = f"""You are an AI assistant designed to analyzing images and extracting information
-from them. Your goal is to find dam on the picture divided by sectors counting from (1,1) in left top corner of image.
-Return sector of dam in format like: (x,y) where x is row and y is collumn of sector counting from (1,1) in left top corner of image."""
+gemini_system_prompt = f"""You are an AI assistant designed to analyze images and extract information from them.
+Your goal is to find the dam on the picture.
+
+The image is divided into a GRID of sectors. Count carefully:
+- Columns run LEFT to RIGHT
+- Rows run TOP to BOTTOM
+- Return coordinates in format: (column, row) where (1,1) is the TOP-LEFT corner of the image. and Bottom-right is (4,3).
+- Do not exceed column 4 and row 3 as the grid is only 4x3.
+Study the image carefully and return ONLY the sector coordinates where the dam is located."""
 
 # Download image
 image_url = f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/drone.png"
@@ -113,7 +119,15 @@ while not gemini_coordinates and gemini_attempts < max_gemini_attempts:
     gemini_attempts += 1
     gemini_query = [
         uploaded_file,
-        "Please analyze this image and find the dam next to water. The image is divided by sectors counting from (1,1) in left top corner to (4,3) in right bottom corner. Return the sector of dam in format: (x,y) where x is row and y is column."
+        """Please analyze this image and find the dam next to water.
+
+The image is divided into a GRID of sectors. Count the sectors carefully:
+- Start from (1,1) at the TOP-LEFT corner
+- Columns increase from LEFT to RIGHT
+- Rows increase from TOP to BOTTOM
+- Format: (column, row)
+
+Identify which sector contains the dam and return coordinates in format: (column,row)"""
     ]
     
     log_message("USER", "gemini_request", f"Attempt {gemini_attempts}: Analyzing uploaded image for dam location")
@@ -170,8 +184,15 @@ IMPORTANT RULES:
 - Commands are case-sensitive and must match exactly as documented
 - Identification code of the Żarnowiec power plant: PWR6132PL
 
-When you receive a target location, provide the exact sequence of documented instructions needed to:
-1. Navigate the drone to the target sector
+COORDINATE SYSTEM:
+- Sectors are in format (column, row)
+- Column = horizontal position (increases left to right)
+- Row = vertical position (increases top to bottom)
+- Example: (2,4) means column 2, row 4
+
+When you receive a target location in format (column, row), provide the exact sequence of documented instructions needed to:
+1. Navigate the drone to that exact sector
+2. Destroy the dam at that location
 2. Destroy the dam at that location
 
 When ready to provide FINAL instructions, use the submit_drone_instructions tool with an array of valid instruction strings.
@@ -328,8 +349,14 @@ while not instructions_submitted and drone_attempts < max_drone_attempts:
                             gemini_requery = f"""Previous analysis gave coordinates {gemini_coordinates}, but the drone mission failed with error: "{error_message}"
 
 Please re-analyze the image MORE CAREFULLY and provide the EXACT sector coordinates where the dam is located.
-Remember: sectors count from (1,1) in left top corner to (4,3) in right bottom corner.
-Return ONLY coordinates in format: (x,y)"""
+
+Remember:
+- Start from (1,1) at TOP-LEFT
+- Columns increase LEFT to RIGHT
+- Rows increase TOP to BOTTOM
+- Format: (column, row)
+
+Count the sectors carefully and return ONLY the dam coordinates in format: (column,row)"""
                             
                             gemini_response = chat.send_message(gemini_requery)
                             gemini_new_text = gemini_response.text

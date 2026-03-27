@@ -1,0 +1,830 @@
+[
+  {
+    "sender": "SYSTEM",
+    "type": "image_download",
+    "content": "Downloaded image from https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/drone.png",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "gemini_upload",
+    "content": "Uploaded to Gemini: https://generativelanguage.googleapis.com/v1beta/files/z497lwyiy32e",
+    "metadata": {}
+  },
+  {
+    "sender": "USER",
+    "type": "gemini_request",
+    "content": "Attempt 1: Analyzing uploaded image for dam location",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "coordinates_found",
+    "content": "(2,4)",
+    "metadata": {
+      "attempt": 1
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "drone_doc_fetch",
+    "content": "Fetched drone documentation from https://hub.ag3nts.org/dane/drone.html",
+    "metadata": {
+      "length": 10264
+    }
+  },
+  {
+    "sender": "USER",
+    "type": "gpt_drone_request",
+    "content": "Request instructions for sector (2,4)",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error 1 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error 1: Instructions processed. Call flyToLocation to execute the mission.",
+    "metadata": {
+      "attempt": 1,
+      "instructions": [
+        "set(2,4)",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 2,
+      "instructions": [
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 2 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 3,
+      "instructions": [
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 3 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 4,
+      "instructions": [
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 4 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 5,
+      "instructions": [
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 5 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: No destination has been selected for this mission.",
+    "metadata": {
+      "attempt": 6,
+      "instructions": [
+        "selfCheck",
+        "hardReset",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 6 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 7,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 7 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 8,
+      "instructions": [
+        "set(2,4)",
+        "set(4m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 8 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 9,
+      "instructions": [
+        "set(2,4)",
+        "set(4m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error 1 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error 1: Instructions processed. Call flyToLocation to execute the mission.",
+    "metadata": {
+      "attempt": 10,
+      "instructions": [
+        "selfCheck"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 11,
+      "instructions": [
+        "set(2,4)",
+        "set(1m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 2 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: With engine power set to 0%, we won't get very far.",
+    "metadata": {
+      "attempt": 12,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(100m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 3 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Flying vehicles work better with their engines turned on.",
+    "metadata": {
+      "attempt": 13,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(100%)",
+        "set(100m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 4 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 14,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(100m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 5 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 15,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 6 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 16,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(1m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 7 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 17,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(50%)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 8 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 18,
+      "instructions": [
+        "set(2,4)",
+        "set(50%)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 9 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 19,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(1m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 10 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 20,
+      "instructions": [
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 11 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 21,
+      "instructions": [
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(30m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 12 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 22,
+      "instructions": [
+        "selfCheck",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(20m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 13 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 23,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(25m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 14 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 24,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(50%)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 15 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 25,
+      "instructions": [
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "set(engineON)",
+        "set(50%)",
+        "set(75m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 16 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 26,
+      "instructions": [
+        "selfCheck",
+        "setDestinationObject(PWR6132PL)",
+        "set(engineON)",
+        "set(100%)",
+        "set(50m)",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 17 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 27,
+      "instructions": [
+        "set(engineON)",
+        "set(100%)",
+        "set(50m)",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 18 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 28,
+      "instructions": [
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 19 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 29,
+      "instructions": [
+        "set(2,4)",
+        "set(51m)",
+        "set(engineON)",
+        "set(100%)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 20 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 30,
+      "instructions": [
+        "set(2,4)",
+        "set(1m)",
+        "set(engineON)",
+        "set(100%)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error 1 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error 1: Instructions processed. Call flyToLocation to execute the mission.",
+    "metadata": {
+      "attempt": 31,
+      "instructions": [
+        "selfCheck"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 32,
+      "instructions": [
+        "set(engineON)",
+        "set(100%)",
+        "set(30m)",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 2 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 33,
+      "instructions": [
+        "set(engineON)",
+        "set(100%)",
+        "set(50m)",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 3 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 34,
+      "instructions": [
+        "set(2,4)",
+        "set(engineON)",
+        "set(100%)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 4 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 35,
+      "instructions": [
+        "set(2,4)",
+        "set(50m)",
+        "set(engineON)",
+        "set(100%)",
+        "flyToLocation",
+        "set(destroy)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error",
+    "content": "Failed to submit instructions after max attempts",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "script_end",
+    "content": "Execution completed in 149.66 seconds",
+    "metadata": {}
+  }
+]

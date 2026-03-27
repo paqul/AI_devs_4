@@ -1,0 +1,855 @@
+[
+  {
+    "sender": "SYSTEM",
+    "type": "image_download",
+    "content": "Downloaded image from https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/drone.png",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "gemini_upload",
+    "content": "Uploaded to Gemini: https://generativelanguage.googleapis.com/v1beta/files/ctwjhbnk8qpm",
+    "metadata": {}
+  },
+  {
+    "sender": "USER",
+    "type": "gemini_request",
+    "content": "Attempt 1: Analyzing uploaded image for dam location",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "coordinates_found",
+    "content": "(2,4)",
+    "metadata": {
+      "attempt": 1
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "drone_doc_fetch",
+    "content": "Fetched drone documentation from https://hub.ag3nts.org/dane/drone.html",
+    "metadata": {
+      "length": 10264
+    }
+  },
+  {
+    "sender": "USER",
+    "type": "gpt_drone_request",
+    "content": "Request instructions for sector (2,4)",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 1,
+      "instructions": [
+        "set(2,4)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 2 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 2,
+      "instructions": [
+        "set(2,5)",
+        "setDestinationObject(PWR6132PL)",
+        "set(4m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 3 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 3,
+      "instructions": [
+        "set(2,5)",
+        "setDestinationObject(PWR6132PL)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 4 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 4,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "setDestinationObject(PWR6132PL)",
+        "set(4m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 5 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: No destination has been selected for this mission.",
+    "metadata": {
+      "attempt": 5,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 6 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 6,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 7 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 7,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(4m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 8 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 8,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "setDestinationObject(PWR6132PL)",
+        "set(1m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 9 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 9,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(3m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 10 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 10,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(1m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 11 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Did you notice the area is surrounded by trees? At this height we'll hit them. It's too dangerous.",
+    "metadata": {
+      "attempt": 11,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,4)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 12 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 12,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,6)",
+        "set(10m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 13 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 13,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(5m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 14 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 14,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,7)",
+        "set(5m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 15 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 15,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(5m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 16 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 16,
+      "instructions": [
+        "hardReset",
+        "set(2,6)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 17 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: With engine power set to 0%, we won't get very far.",
+    "metadata": {
+      "attempt": 17,
+      "instructions": [
+        "hardReset",
+        "set(2,4)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 18 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Flying vehicles work better with their engines turned on.",
+    "metadata": {
+      "attempt": 18,
+      "instructions": [
+        "hardReset",
+        "set(2,4)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 19 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 19,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 20 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 20,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 21 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: If we send the drone without a return instruction, we will lose it forever.",
+    "metadata": {
+      "attempt": 21,
+      "instructions": [
+        "hardReset",
+        "set(2,4)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 22 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 22,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,6)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 23 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 23,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 24 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 24,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(video)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 25 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 25,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 26 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 26,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 27 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 27,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(100%)",
+        "set(engineON)",
+        "set(10m)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 28 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 28,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 29 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 29,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "flyToLocation",
+        "set(video)",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 30 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 30,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 31 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 31,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 32 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 32,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 33 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 33,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 34 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 34,
+      "instructions": [
+        "hardReset",
+        "set(2,5)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "setDestinationObject(PWR6132PL)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 35 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: Hey, you do know we're only pretending to destroy power plants, not actually destroy one, OK?",
+    "metadata": {
+      "attempt": 35,
+      "instructions": [
+        "hardReset",
+        "setDestinationObject(PWR6132PL)",
+        "set(2,6)",
+        "set(engineON)",
+        "set(100%)",
+        "set(10m)",
+        "flyToLocation",
+        "set(return)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error",
+    "content": "Failed to submit instructions after max attempts",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "script_end",
+    "content": "Execution completed in 73.12 seconds",
+    "metadata": {}
+  }
+]

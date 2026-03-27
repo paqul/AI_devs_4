@@ -1,0 +1,10 @@
+[
+  {
+    "sender": "GEMINI",
+    "type": "response",
+    "content": "(2, 4)",
+    "metadata": {
+      "attempt": 1
+    }
+  }
+]
