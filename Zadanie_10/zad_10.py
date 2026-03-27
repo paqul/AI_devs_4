@@ -229,7 +229,7 @@ log_message("USER", "gpt_drone_request", f"Request instructions for sector {gemi
 
 # Query drone in loop in case refinement needed
 drone_attempts = 0
-max_drone_attempts = 35
+max_drone_attempts = 5
 instructions_submitted = False
 last_error_code = None
 consecutive_same_errors = 0
