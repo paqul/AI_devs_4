@@ -23,20 +23,124 @@ genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
 client2 = OpenAI(api_key=my_api_key)  # Separate client for GPT-4o-mini
 
+# Initialize separate message logs for each agent
+gemini_log = []
+drone_log = []
+overseer_log = []
+
+GEMINI_LOG_FILE = "gemini_log.json"
+DRONE_LOG_FILE = "gpt_drone_log.json"
+OVERSEER_LOG_FILE = "overseer_log.json"
+
+def log_message(sender, message_type, content, metadata=None):
+    """Log a message with timestamp to appropriate log file"""
+    log_entry = {
+        "timestamp": datetime.datetime.now().isoformat(),
+        "sender": sender,
+        "type": message_type,
+        "content": content[:500] if isinstance(content, str) else str(content)[:500],  # Truncate long content
+        "metadata": metadata or {}
+    }
+    
+    # Route to appropriate log based on sender
+    if sender == "GEMINI":
+        gemini_log.append(log_entry)
+    elif sender == "GPT_DRONE":
+        drone_log.append(log_entry)
+    elif sender in ["OVERSEER", "USER", "SYSTEM"]:
+        overseer_log.append(log_entry)
+    else:
+        overseer_log.append(log_entry)  # Default to overseer log
+    
+    print(f"📝 Logged: {sender} - {message_type}")
+
+def save_logs():
+    """Save all message logs to separate JSON files"""
+    try:
+        with open(GEMINI_LOG_FILE, 'w', encoding='utf-8') as f:
+            json.dump(gemini_log, f, ensure_ascii=False, indent=2)
+        print(f"\n💾 Gemini log saved to {GEMINI_LOG_FILE}")
+        
+        with open(DRONE_LOG_FILE, 'w', encoding='utf-8') as f:
+            json.dump(drone_log, f, ensure_ascii=False, indent=2)
+        print(f"💾 Drone log saved to {DRONE_LOG_FILE}")
+        
+        with open(OVERSEER_LOG_FILE, 'w', encoding='utf-8') as f:
+            json.dump(overseer_log, f, ensure_ascii=False, indent=2)
+        print(f"💾 Overseer log saved to {OVERSEER_LOG_FILE}")
+    except Exception as e:
+        print(f"\n⚠️ Failed to save logs: {e}")
+
 ######## GEMINAI CONFIGURATION ########
 gemini_system_prompt = f"""You are an AI assistant designed to analyzing images and extracting information
 from them. Your goal is to find dam on the picture divided by sectors counting from (1,1) in left top corner of image.
-Required image is here: https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/drone.png"""
+Return sector of dam in format like: (x,y) where x is row and y is collumn of sector counting from (1,1) in left top corner of image."""
 
+# Download image
+image_url = f"https://hub.ag3nts.org/data/{api_key_ai_devs_4_api}/drone.png"
+image_path = "drone_image.png"
+
+print(f"📥 Downloading image from {image_url}...")
+try:
+    image_response = requests.get(image_url)
+    image_response.raise_for_status()
+    with open(image_path, 'wb') as f:
+        f.write(image_response.content)
+    print(f"✅ Image downloaded to {image_path}")
+    log_message("SYSTEM", "image_download", f"Downloaded image from {image_url}")
+except Exception as e:
+    print(f"❌ Failed to download image: {e}")
+    log_message("SYSTEM", "error", f"Failed to download image: {e}")
+
+# Upload image to Gemini
+print("📤 Uploading image to Gemini...")
+uploaded_file = genai.upload_file(path=image_path, display_name="Drone Image")
+print(f"✅ Image uploaded: {uploaded_file.uri}")
+log_message("SYSTEM", "gemini_upload", f"Uploaded to Gemini: {uploaded_file.uri}")
 model = genai.GenerativeModel(
     model_name=model_gemini_name,
     system_instruction=gemini_system_prompt
 )
 # Start chat session
 chat = model.start_chat()
-initial_message = {"TEST": "This is a test message to start the conversation. Please analyze the image and provide your insights."}
-response_gemini = chat.send_message(initial_message)
-######## END OF CONFIGURATION ########
+
+# Query Gemini until we get valid coordinates
+print("\n🔍 Querying Gemini for dam coordinates...")
+gemini_coordinates = None
+gemini_attempts = 0
+max_gemini_attempts = 10
+
+while not gemini_coordinates and gemini_attempts < max_gemini_attempts:
+    gemini_attempts += 1
+    gemini_query = [
+        uploaded_file,
+        "Please analyze this image and find the dam next to water. The image is divided by sectors counting from (1,1) in left top corner to (4,3) in right bottom corner. Return the sector of dam in format: (x,y) where x is row and y is column."
+    ]
+    
+    log_message("USER", "gemini_request", f"Attempt {gemini_attempts}: Analyzing uploaded image for dam location")
+    response_gemini = model.generate_content(gemini_query)
+    gemini_response_text = response_gemini.text
+    log_message("GEMINI", "response", gemini_response_text, {"attempt": gemini_attempts})
+    
+    print(f"📥 Gemini response (attempt {gemini_attempts}): {gemini_response_text}")
+    
+    # Extract coordinates from response
+    coord_match = re.search(r'\((\d+)\s*,\s*(\d+)\)', gemini_response_text)
+    if coord_match:
+        x, y = coord_match.groups()
+        gemini_coordinates = f"({x},{y})"
+        print(f"✅ Coordinates found: {gemini_coordinates}")
+        log_message("SYSTEM", "coordinates_found", gemini_coordinates, {"attempt": gemini_attempts})
+    else:
+        print(f"⚠️ No valid coordinates in response, asking again...")
+        log_message("SYSTEM", "coordinates_retry", "No valid coordinates found", {"attempt": gemini_attempts})
+
+if not gemini_coordinates:
+    print("❌ Failed to get valid coordinates from Gemini")
+    log_message("SYSTEM", "error", "Failed to get coordinates after max attempts")
+    sys.exit(1)
+
+######## END OF GEMINI CONFIGURATION ########
 
 
 ######## GPT CONFIGURATION ########
@@ -44,130 +148,137 @@ gpt_drone_system_prompt = f"""You are drone specialist AI assistant designed to 
 Your goal is to find the most efficient way to operate the drone. REMEMBER all functions and settings of the drone and use them to achieve the goal.
 You have access to the following page: https://hub.ag3nts.org/dane/drone.html.
 LEARN all functions and settings of the drone from the page and use them to achieve the goal.
-NEVER USE OTHER WEBSITED THAN THE ONE PROVIDED ABOVE. If you need to use the drone,  prepare instructions for the drone in the following JSON format:
+NEVER USE OTHER WEBSITE THAN THE ONE PROVIDED ABOVE.
+
+IMPORTANT: You can adjust your instructions based on feedback. If you receive feedback about your previous instructions:
+1. Analyze what went wrong
+2. Consider the target location provided by other systems
+3. Adjust your instructions accordingly
+4. Return improved instructions
+
+When ready to provide final instructions, use this JSON format:
 {{
-  "apikey": {api_key_ai_devs_4_api},
+  "apikey": "{api_key_ai_devs_4_api}",
   "task": "drone",
-  "answer": {
+  "answer": {{
     "instructions": [
       "instruction_1",
       "instruction_2",
       "instruction_n..."
     ]
-  }
+  }}
 }}
+
+When discussing or refining instructions, you can respond in plain text.
+When providing FINAL instructions for submission, use the JSON format above.
 """
-drone_msg = [{ "role": "system", "content": gpt_drone_system_prompt },
-             { "role": "user", "content": "TEST - it is first test message" }]
 
-response_gpt_drone = client.chat.completions.create(
-        model=model_name_gpt,
-        messages=drone_msg,
-        tool_choice="auto",
-        response_format={"type": "json_object"}
-    )
-drone_message = response_gpt_drone.choices[0].message
-######## END OF CONFIGURATION ########
-
-######## OVERSEER CONFIGURATION ########
-over_seer_system_prompt = f"""You are an overseer AI assistant designed to analyze and compare responses from different AI models and solve FINAL TASK.
-Your goal is to evaluate the quality and relevance of the responses provided by the GPT-4o-mini and Gemini models
-and determine which one is more accurate and useful for the given task.
-Gemini's response is based on analyzing the image and extracting information from it,
-while GPT-4o-mini's response is based on analyzing documentation and providing instructions for drone operation.
-
-Your FINAL TASK is target the dam on the pictue divided by sectors counting from (1,1) in left top corner of image,
-and use the dron to send into this secotor and blow up the dam. 
-Use your instinct to anlyze the responses."""
-
-initial_message = {"role": "user", "content": f"""Here are the responses from both models:
-                   \n\nGPT-4o-mini response:\n{response_gpt_drone.choices[0].message.content}
-                   \n\nGemini response:\n{response_gemini.text}\n\nPlease analyze both responses
-                     and provide your evaluation."""}
-
-tools = [{
+# Tools for gpt_drone
+drone_tools = [{
     "type": "function",
     "function": {
-        "name": "send_to_other_llm",
-        "description": "Send message to another LLM for additional analysis or clarification",
+        "name": "submit_drone_instructions",
+        "description": "Submit final drone instructions to the API for execution",
         "parameters": {
             "type": "object",
             "properties": {
-                "target_llm": {
-                    "type": "string",
-                    "description": "Which LLM to send to: 'gemini' or 'gpt_drone'",
-                    "enum": ["gemini", "gpt_drone"]
-                },
-                "message": {
-                    "type": "string",
-                    "description": "Message to send to the LLM"
+                "instructions": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Array of drone instructions to execute"
                 }
             },
-            "required": ["target_llm", "message"]
+            "required": ["instructions"]
         }
     }
 }]
 
-over_seer = client2.chat.completions.create(
-        model=over_seer_gpt,
-        messages=[
-            {"role": "system", "content": over_seer_system_prompt},
-            {"role": "user", "content": initial_message}
-        ],
-        tools=tools,
-        tool_choice="auto",
+# Query GPT_drone for instructions
+print(f"\n🤖 Querying GPT_drone for instructions to sector {gemini_coordinates}...")
+drone_msg = [
+    {"role": "system", "content": gpt_drone_system_prompt},
+    {"role": "user", "content": f"The dam is located at sector {gemini_coordinates}. Provide drone instructions to fly to this sector and destroy the dam. Use the submit_drone_instructions tool when you have the final instructions ready."}
+]
+
+log_message("USER", "gpt_drone_request", f"Request instructions for sector {gemini_coordinates}")
+
+# Query drone in loop in case refinement needed
+drone_attempts = 0
+max_drone_attempts = 5
+instructions_submitted = False
+
+while not instructions_submitted and drone_attempts < max_drone_attempts:
+    drone_attempts += 1
+    print(f"\n🔄 GPT_drone attempt {drone_attempts}")
+    
+    response_gpt_drone = client.chat.completions.create(
+        model=model_name_gpt,
+        messages=drone_msg,
+        tools=drone_tools,
+        tool_choice="auto"
     )
-######## END OF CONFIGURATION ########
-
-cnt = 0
-while True:
-    over_seer_response_message = over_seer.choices[0].message
-    often_tool_calls = over_seer_response_message.tool_calls
-
-    if over_seer_response_message.content:
-        print(f"\nAssistant response: {over_seer_response_message.content}")
-
-    if often_tool_calls:
-        print(f"\nTool calls detected: {len(often_tool_calls)}")
-        
-        for tool_call in often_tool_calls:
-            function_name = tool_call.function.name
+    
+    drone_message = response_gpt_drone.choices[0].message
+    
+    if drone_message.content:
+        print(f"💬 GPT_drone: {drone_message.content}")
+        log_message("GPT_DRONE", "response", drone_message.content, {"attempt": drone_attempts})
+        drone_msg.append({"role": "assistant", "content": drone_message.content})
+    
+    # Check if drone is submitting instructions
+    if drone_message.tool_calls:
+        tool_call = drone_message.tool_calls[0]
+        if tool_call.function.name == "submit_drone_instructions":
+            instructions_args = json.loads(tool_call.function.arguments)
+            instructions = instructions_args.get("instructions", [])
             
-            if function_name == "send_to_other_llm":
-                args = json.loads(tool_call.function.arguments)
-                target_llm = args.get("target_llm")
-                message = args.get("message")
-                print(f"\n📤 Sending to {target_llm}: {message[:100]}...")
-                # Send to appropriate LLM
-                if target_llm == "gemini":
-                    function_response = chat.send_message(message)
-                    response_text = function_response.text
-                elif target_llm == "gpt_drone":
-                    drone_msg.append({"role": "user", "content": message})
-                    gpt_response = client.chat.completions.create(
-                        model=model_name_gpt,
-                        messages=drone_msg
-                    )
-                    response_text = gpt_response.choices[0].message.content
-                    drone_msg.append({"role": "assistant", "content": response_text})
+            # Build submission payload
+            submission = {
+                "apikey": api_key_ai_devs_4_api,
+                "task": "drone",
+                "answer": {"instructions": instructions}
+            }
+            
+            # Submit to API
+            print(f"\n🚁 GPT_DRONE submitting instructions:")
+            for idx, inst in enumerate(instructions, 1):
+                print(f"   {idx}. {inst}")
+            
+            try:
+                submit_response = requests.post(
+                    "https://hub.ag3nts.org/verify",
+                    json=submission
+                )
+                response_text = submit_response.text
+                print(f"\n📥 API Response: {response_text}")
+                log_message("GPT_DRONE", "submission", json.dumps(submission), {"api_response": response_text})
+                
+                instructions_submitted = True
+                
+                # Check if successful or needs retry
+                if "{FLG|" in response_text:
+                    print("✅ Success! Flag detected in response.")
+                    log_message("SYSTEM", "success", "Flag detected", {"flag": response_text})
                 else:
-                    response_text = f"Unknown target LLM: {target_llm}"
-                print(f"📥 Response: {response_text[:200]}...")
-                tool_call_response = {
-                    "tool_call_id": tool_call.id,
-                    "role": "tool",
-                    "name": function_name,
-                    "content": str(response_text)
-                }
-    if cnt >= 5:
-        print("⚠ Reached maximum iterations for overseer response")
-        break
-    cnt += 1
-    if "{FLG|" in response_text:
-        print("✅ Final response detected, stopping overseer loop")
-        break
+                    print(f"⚠️ No flag in response, drone may need to adjust")
+                    drone_msg.append({"role": "user", "content": f"The API responded: {response_text}. Please analyze and adjust your instructions if needed."})
+                    instructions_submitted = False  # Allow retry
+                    
+            except Exception as e:
+                error_msg = f"Failed to submit instructions: {e}"
+                print(f"\n❌ {error_msg}")
+                log_message("SYSTEM", "error", str(e))
+                drone_msg.append({"role": "user", "content": error_msg})
+
+if not instructions_submitted:
+    print("❌ Failed to get valid instructions from GPT_drone")
+    log_message("SYSTEM", "error", "Failed to submit instructions after max attempts")
+
+######## END OF DRONE CONFIGURATION ########
 
 
 end_time = time.time()
+log_message("SYSTEM", "script_end", f"Execution completed in {end_time - start_time:.2f} seconds")
+save_logs()  # Save all logged messages to separate files
 print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
 print("END SCRIPT")
