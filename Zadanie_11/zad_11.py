@@ -108,17 +108,27 @@ for i in range(len(list(Path("Zadanie_11/sensors").glob("*.json")))):
 
 commented_sensors_summary = {file: notes for file, notes in commented_sensors.items() if notes.strip()}
 commented_sensors_json = json.loads(json.dumps(commented_sensors_summary))
-messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Return damaged sensors in a JSON format with file name as key and operator notes as value. Only include files where operator notes indicate a problem. Here are the files and their operator notes: {json.dumps(commented_sensors_json, indent=2)}"
-})
 
-response_gpt = client.chat.completions.create(
-        model=model_name_gpt,
-        messages=messages,
-        response_format={"type": "json_object"},
-    )
-reponse = response_gpt.choices[0].message
-print("\nGPT-4o-mini response:", reponse.content)
+# Process in batches of 1000
+# items = list(commented_sensors_json.items())
+all_responses = []
+for i in range(0, len(commented_sensors_json), 100):
+    print("ITERAITONIE BATCH:", i//100 + 1)
+    batch = dict(list(commented_sensors_json.items())[i:i+100])
+    print(f"Processing batch {i//100 + 1} with {len(batch)} items.")
+    messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Here are the file and their operator notes: {json.dumps(batch, indent=2)}"
+    })
+    response_gpt = client.chat.completions.create(
+            model=model_name_gpt,
+            messages=messages,
+            response_format={"type": "json_object"},
+        )
+    reponse = response_gpt.choices[0].message
+    all_responses.append(reponse)
+    print("\nGPT-4o-mini response:", reponse.content)
 
+print("\nSummary of commented sensors with operator notes indicating problems:")
+print(set(all_responses))
 print("\nSummary of incorrect sensors in all files:")
 # add to incorrect sensors answers from operator notes if mentioned.
 print(incorrect_sensors)
