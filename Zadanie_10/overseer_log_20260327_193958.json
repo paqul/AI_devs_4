@@ -1,0 +1,171 @@
+[
+  {
+    "sender": "SYSTEM",
+    "type": "image_download",
+    "content": "Downloaded image from https://hub.ag3nts.org/data/[AIDEVS_API_KEY_REDACTED]/drone.png",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "gemini_upload",
+    "content": "Uploaded to Gemini: https://generativelanguage.googleapis.com/v1beta/files/4yn24zksnwt7",
+    "metadata": {}
+  },
+  {
+    "sender": "USER",
+    "type": "gemini_request",
+    "content": "Attempt 1: Analyzing uploaded image for dam location",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "coordinates_found",
+    "content": "(2,3)",
+    "metadata": {
+      "attempt": 1
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "drone_doc_fetch",
+    "content": "Fetched drone documentation from https://hub.ag3nts.org/dane/drone.html",
+    "metadata": {
+      "length": 10264
+    }
+  },
+  {
+    "sender": "USER",
+    "type": "gpt_drone_request",
+    "content": "Request instructions for sector (2,3)",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -870 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -870: Unknown instruction: set(power100%)",
+    "metadata": {
+      "attempt": 1,
+      "instructions": [
+        "set(engineON)",
+        "set(power100%)",
+        "setDestinationObject(PWR8406PL)",
+        "set(2,3)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 1 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: You'll get somewhere, but I'm afraid this is not our power plant.",
+    "metadata": {
+      "attempt": 2,
+      "instructions": [
+        "set(engineON)",
+        "set(100%)",
+        "setDestinationObject(PWR8406PL)",
+        "set(2,3)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 2 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: You'll get somewhere, but I'm afraid this is not our power plant.",
+    "metadata": {
+      "attempt": 3,
+      "instructions": [
+        "set(engineON)",
+        "set(100%)",
+        "setDestinationObject(PWR8406PL)",
+        "set(2,3)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 3 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: You'll get somewhere, but I'm afraid this is not our power plant.",
+    "metadata": {
+      "attempt": 4,
+      "instructions": [
+        "set(engineON)",
+        "set(100%)",
+        "setDestinationObject(PWR8406PL)",
+        "set(2,3)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error_tracking",
+    "content": "Error -880 occurred 4 times consecutively",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "api_error",
+    "content": "Error -880: You'll get somewhere, but I'm afraid this is not our power plant.",
+    "metadata": {
+      "attempt": 5,
+      "instructions": [
+        "hardReset",
+        "selfCheck",
+        "set(engineON)",
+        "set(100%)",
+        "setDestinationObject(PWR8406PL)",
+        "set(2,3)",
+        "set(50m)",
+        "flyToLocation",
+        "set(destroy)"
+      ]
+    }
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "error",
+    "content": "Failed to submit instructions after max attempts",
+    "metadata": {}
+  },
+  {
+    "sender": "SYSTEM",
+    "type": "script_end",
+    "content": "Execution completed in 53.20 seconds",
+    "metadata": {}
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "sender": "GEMINI",
+    "type": "response",
+    "content": "```json\n[\n  {\"box_2d\": [665, 250, 1000, 500], \"label\": \"(2,3)\"}\n]\n```",
+    "metadata": {
+      "attempt": 1
+    }
+  }
+]
