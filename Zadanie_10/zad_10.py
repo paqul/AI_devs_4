@@ -14,10 +14,10 @@ import datetime
 import base64
 import google.generativeai as genai
 from google.generativeai.types import content_types
-model_gemini_name = "gemini-2.5-flash-image"
-# model_name = "gemini-3.1-pro-preview"
+# model_gemini_name = "gemini-2.5-flash-image"
+model_gemini_name = "gemini-3.1-pro-preview"
 model_name_gpt = "gpt-4o-mini"
-over_seer_gpt = "gpt-4o"
+over_seer_gpt = "gpt-4o-mini"
 
 genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
@@ -28,15 +28,13 @@ gemini_log = []
 drone_log = []
 overseer_log = []
 
-GEMINI_LOG_FILE = "gemini_log.json"
-DRONE_LOG_FILE = "gpt_drone_log.json"
-OVERSEER_LOG_FILE = "overseer_log.json"
+GEMINI_LOG_FILE = f"gemini_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+DRONE_LOG_FILE = f"gpt_drone_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+OVERSEER_LOG_FILE = f"overseer_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
 def log_message(sender, message_type, content, metadata=None):
-    """Log a message with timestamp to appropriate log file"""
-    timestamp = datetime.datetime.now().isoformat()
+    """Log a message to appropriate log file"""
     log_entry = {
-        "timestamp": timestamp,
         "sender": sender,
         "type": message_type,
         "content": content[:500] if isinstance(content, str) else str(content)[:500],  # Truncate long content
@@ -53,7 +51,7 @@ def log_message(sender, message_type, content, metadata=None):
     else:
         overseer_log.append(log_entry)  # Default to overseer log
     
-    print(f"📝 [{timestamp}] Logged: {sender} - {message_type}")
+    print(f"📝 Logged: {sender} - {message_type}")
 
 def save_logs():
     """Save all message logs to separate JSON files"""
@@ -212,6 +210,8 @@ log_message("USER", "gpt_drone_request", f"Request instructions for sector {gemi
 drone_attempts = 0
 max_drone_attempts = 35
 instructions_submitted = False
+last_error_code = None
+consecutive_same_errors = 0
 
 while not instructions_submitted and drone_attempts < max_drone_attempts:
     drone_attempts += 1
@@ -294,6 +294,16 @@ while not instructions_submitted and drone_attempts < max_drone_attempts:
                         error_message = error_data.get("message", response_text)
                         print(f"❌ Error {error_code}: {error_message}")
                         
+                        # Track consecutive same errors
+                        if error_code == last_error_code:
+                            consecutive_same_errors += 1
+                        else:
+                            consecutive_same_errors = 1
+                            last_error_code = error_code
+                        
+                        print(f"📊 Consecutive occurrences of error {error_code}: {consecutive_same_errors}")
+                        log_message("SYSTEM", "error_tracking", f"Error {error_code} occurred {consecutive_same_errors} times consecutively")
+                        
                         # Add tool response indicating failure
                         drone_msg.append({
                             "role": "tool",
@@ -301,16 +311,92 @@ while not instructions_submitted and drone_attempts < max_drone_attempts:
                             "content": f"Submission failed with error {error_code}: {error_message}"
                         })
                         
-                        # Provide specific feedback to drone
-                        feedback = f"""Your submission failed with error code {error_code}: "{error_message}"
+                        # Check if error is about UNKNOWN location (not positioning)
+                        # -945: "I don't know that location" = wrong coordinates → re-query Gemini
+                        # -880: "won't hit the dam" = wrong navigation/positioning → let drone fix
+                        unknown_location_codes = [-945]
+                        unknown_location_keywords = ["don't know that location", "unknown location", "invalid coordinates"]
+                        
+                        is_location_error = (error_code in unknown_location_codes or 
+                                           any(keyword in error_message.lower() for keyword in unknown_location_keywords))
+                        
+                        if is_location_error:
+                            print("🔍 Location error detected - re-querying Gemini for coordinates...")
+                            log_message("SYSTEM", "location_error_detected", f"Re-querying Gemini due to error {error_code}", {"error_message": error_message})
+                            
+                            # Ask Gemini again for coordinates
+                            gemini_requery = f"""Previous analysis gave coordinates {gemini_coordinates}, but the drone mission failed with error: "{error_message}"
+
+Please re-analyze the image MORE CAREFULLY and provide the EXACT sector coordinates where the dam is located.
+Remember: sectors count from (1,1) in left top corner to (4,3) in right bottom corner.
+Return ONLY coordinates in format: (x,y)"""
+                            
+                            gemini_response = chat.send_message(gemini_requery)
+                            gemini_new_text = gemini_response.text
+                            log_message("GEMINI", "requery_response", gemini_new_text, {"previous": gemini_coordinates})
+                            print(f"📥 Gemini re-analysis: {gemini_new_text}")
+                            
+                            # Try to extract new coordinates
+                            coord_match = re.search(r'\((\d+)\s*,\s*(\d+)\)', gemini_new_text)
+                            if coord_match:
+                                x, y = coord_match.groups()
+                                new_coordinates = f"({x},{y})"
+                                old_coordinates = gemini_coordinates
+                                if new_coordinates != old_coordinates:
+                                    print(f"🔄 Updating coordinates: {old_coordinates} → {new_coordinates}")
+                                    gemini_coordinates = new_coordinates
+                                    log_message("SYSTEM", "coordinates_updated", new_coordinates, {"old": old_coordinates})
+                                else:
+                                    print(f"ℹ️ Gemini confirmed same coordinates: {gemini_coordinates}")
+                            
+                            feedback = f"""The mission failed with location error {error_code}: "{error_message}"
+
+Gemini has re-analyzed the image. The target dam is at sector {gemini_coordinates}.
+
+Previous instructions you tried:
+{json.dumps(instructions, indent=2)}
+
+Analyze what went wrong with the navigation and submit CORRECTED instructions using submit_drone_instructions tool."""
+                        else:
+                            # Non-location error - could be positioning, invalid command, etc.
+                            print("⚠️ Navigation/command error - coordinates are correct, fixing instructions...")
+                            
+                            # Check if we should reset to defaults after consecutive failures
+                            reset_hint = ""
+                            if consecutive_same_errors >= 3:
+                                print(f"🔄 Same error {consecutive_same_errors} times - suggesting default settings reset")
+                                reset_hint = f"""
+
+⚠️ ALERT: This error has occurred {consecutive_same_errors} times consecutively!
+Your current approach isn't working. Try a COMPLETELY DIFFERENT strategy:
+1. START FROM SCRATCH - ignore your previous attempts
+2. RESET to default drone settings if possible (check documentation for reset/default commands)
+3. Use the SIMPLEST possible navigation approach
+4. Review the documentation from the beginning for commands you may have missed"""
+                            
+                            # Check specific error types
+                            if "won't hit" in error_message.lower() or "drop it somewhere nearby" in error_message.lower():
+                                error_hint = f"""This is a POSITIONING error. The target coordinates {gemini_coordinates} are correct, but your drone positioning/navigation is wrong.
+
+The error "{error_message}" means your drone won't be in the right position to hit the dam when it fires.
+
+Analyze:
+- Are you using the correct sequence of movement commands to position above the target?
+- Did you verify the drone is at the exact target sector before performing destruction?
+- Check the documentation for proper positioning and targeting commands"""
+                            elif "unknown instruction" in error_message.lower():
+                                error_hint = "The command doesn't exist in documentation - review ALL valid commands carefully and use EXACT command names"
+                            else:
+                                error_hint = "Read the error message carefully and adjust accordingly"
+                            
+                            feedback = f"""Your submission failed with error code {error_code}: "{error_message}"
 
 Previous instructions you submitted:
 {json.dumps(instructions, indent=2)}
 
-Analyze the error and fix it:
-- If "Unknown instruction": The command doesn't exist in documentation - review ALL valid commands carefully
-- If "I don't know that location": Navigation is wrong - check the path to reach sector {gemini_coordinates}
-- If other error: Read the message carefully and adjust accordingly
+{error_hint}{reset_hint}
+
+{error_hint}
 
 Review the documentation, identify the correct commands, and submit corrected instructions using submit_drone_instructions tool."""
                         
