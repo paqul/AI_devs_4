@@ -32,38 +32,102 @@ DRONE_LOG_FILE = f"zad_11_gpt_drone_log_{datetime.datetime.now().strftime('%Y%m%
 OVERSEER_LOG_FILE = f"zad_11_overseer_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
 # Sensor data ranges for validation
-temperature_K_correct_range = [553, 873]
-pressure_bar_correct_range = [60, 160]
-water_level_meters_correct_range = [5.0, 15.0]
-voltage_supply_v_correct_range = [229.0, 231.0]
-humidity_percent_correct_range = [40.0, 80.0]
+# sensors_url = f"https://hub.ag3nts.org/dane/sensors.zip"
+temperature_K_correct_range = [553,873]
+pressure_bar_correct_range = [60,161]
+water_level_meters_correct_range = [5.0,16.0]
+voltage_supply_v_correct_range = [229.0,232.0]
+humidity_percent_correct_range = [40.0,81.0]
 ########################################
 
-sensors_url = f"https://hub.ag3nts.org/dane/sensors.zip"
+def check_sensors(list_of_sensors, sensor_data):
+    correctness_flag = []
+    for sensor in list_of_sensors:
+        if sensor == "temperature":
+            correctness_flag.append(is_valide(temperature_K_correct_range, sensor_data.get("temperature_K", 0)))
+        elif sensor == "pressure":
+            correctness_flag.append(is_valide(pressure_bar_correct_range, sensor_data.get("pressure_bar", 0)))
+        elif sensor == "water":
+            correctness_flag.append(is_valide(water_level_meters_correct_range, sensor_data.get("water_level_meters", 0)))
+        elif sensor == "voltage":
+            correctness_flag.append(is_valide(voltage_supply_v_correct_range, sensor_data.get("voltage_supply_v", 0)))
+        elif sensor == "humidity":
+            correctness_flag.append(is_valide(humidity_percent_correct_range, sensor_data.get("humidity_percent", 0)))
+    return correctness_flag
 
-with open(fr"Zadanie_11\sensors\0001.json", "r") as file:
-    sensor_data_0001 = json.load(file)
+def is_valide(parameter, value):
+    return parameter[0] <= value <= parameter[1]
+
+def sensor_recognition(sensor_name: str):
+    recognized_sensors = []
+    if "temperature" in sensor_name.lower():
+        recognized_sensors.append("temperature")
+    if "pressure" in sensor_name.lower():
+        recognized_sensors.append("pressure")
+    if "water" in sensor_name.lower():
+        recognized_sensors.append("water")
+    if "voltage" in sensor_name.lower():
+        recognized_sensors.append("voltage")
+    if "humidity" in sensor_name.lower():
+        recognized_sensors.append("humidity")
+    return recognized_sensors
+
+def read_file(json_file_name: str):
+    with open(fr"Zadanie_11\sensors\{json_file_name}", "r") as file:
+        sensor_data = json.load(file)
+    return sensor_data
+
+incorrect_sensors = []
+commented_sensors = {}
+for i in range(len(list(Path("Zadanie_11/sensors").glob("*.json")))):
+    sensor_data = read_file(f"{i+1:04d}.json")
+    print(f"Sensor data from {i+1:04d}.json:", json.dumps(sensor_data, indent=2))
+    recognized_sensors = sensor_recognition(sensor_data.get("sensor_type", ""))
+    print(f"Recognized sensors from {i+1:04d}.json:", recognized_sensors)
+    flag = check_sensors(recognized_sensors, sensor_data)
+    if False not in flag:
+        #CHECK OPERATOR NOTES
+        json_name = f"{i+1:04d}.json"
+        operator_notes = sensor_data.get("operator_notes", "")
+        commented_sensors[json_name] = operator_notes
+    else:
+        incorrect_sensors.append(f"{i+1:04d}.json")
+        # incorrect_sensors = [sensor for sensor, valid in zip(recognized_sensors, flag) if not valid]
+        print(f"Incorrect sensors in {i+1:04d}.json:", incorrect_sensors)
+
+    print(f"Correctness of recognized sensors in {i+1:04d}.json:", flag)
+    print("-" * 50)
+
+commented_sensors_summary = {file: notes for file, notes in commented_sensors.items() if notes.strip()}
 
 
-print("Example sensor data (0001.json):", json.dumps(sensor_data_0001, indent=2))
+print("\nSummary of incorrect sensors in all files:")
+print(incorrect_sensors)
 
 
-
-example_request = {
+request = {
   "apikey": api_key_ai_devs_4_api,
   "task": "evaluation",
   "answer": {
-    "recheck": ["0001","0002","0003", "..."]
+    "recheck": incorrect_sensors
   }
 }
 
-example_sensor_data = {
-  "sensor_type": "temperature/voltage",
-  "timestamp": 1774064280,
-  "temperature_K": 612,
-  "pressure_bar": 0,
-  "water_level_meters": 0,
-  "voltage_supply_v": 230.4,
-  "humidity_percent": 0,
-  "operator_notes": "Readings look stable and within expected range."
-}
+submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
+response_text = submit_response.text
+print(f"\n📥 API Response: {response_text}")
+
+
+
+# example_request = {
+#   "apikey": api_key_ai_devs_4_api,
+#   "task": "evaluation",
+#   "answer": {
+#     "recheck": ["0001","0002","0003", "..."]
+#   }
+# }
+
+
+end_time = time.time()
+print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
+print("END SCRIPT")
