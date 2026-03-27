@@ -116,7 +116,7 @@ for i in range(0, len(commented_sensors_json), 100):
     print("ITERAITONIE BATCH:", i//100 + 1)
     batch = dict(list(commented_sensors_json.items())[i:i+100])
     print(f"Processing batch {i//100 + 1} with {len(batch)} items.")
-    messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Here are the file and their operator notes: {json.dumps(batch, indent=2)}"
+    messages.append({"role": "user", "content": f"Find damaged sensors based on operator notes. Here is the batch of commented sensors with operator notes: {json.dumps(batch, indent=2)}"
     })
     response_gpt = client.chat.completions.create(
             model=model_name_gpt,
@@ -126,12 +126,35 @@ for i in range(0, len(commented_sensors_json), 100):
     reponse = response_gpt.choices[0].message
     all_responses.append(reponse)
     print("\nGPT-4o-mini response:", reponse.content)
+    time.sleep(0.5)
 
+# print("\nSummary of commented sensors with operator notes indicating problems:")
 print("\nSummary of commented sensors with operator notes indicating problems:")
-print(set(all_responses))
+# Parse JSON responses and extract damaged sensor filenames
+for response in all_responses:
+    try:
+        response_data = json.loads(response.content)
+        # Assuming the response contains a list or dict of damaged sensors
+        # Adjust the key based on your actual response structure
+        if isinstance(response_data, dict):
+            for key, value in response_data.items():
+                if key not in incorrect_sensors:
+                    incorrect_sensors.append(key)
+        elif isinstance(response_data, list):
+            for item in response_data:
+                if item not in incorrect_sensors:
+                    incorrect_sensors.append(item)
+    except json.JSONDecodeError:
+        print(f"Failed to parse response: {response.content}")
+
 print("\nSummary of incorrect sensors in all files:")
-# add to incorrect sensors answers from operator notes if mentioned.
 print(incorrect_sensors)
+
+# print(set(all_responses))
+# print("\nSummary of incorrect sensors in all files:")
+# # add to incorrect sensors answers from operator notes if mentioned.
+# incorrect_sensors.append(set(all_responses))
+# print(incorrect_sensors)
 
 
 request = {
