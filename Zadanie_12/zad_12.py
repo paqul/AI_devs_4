@@ -1,0 +1,86 @@
+import sys
+import time
+from pathlib import Path
+
+start_time = time.time()
+sys.path.append(str(Path(__file__).parent.parent))
+import json
+import re
+import requests
+from openai import OpenAI
+from api_key_openai import my_api_key, api_key_ai_devs_4_api
+from api_key_openai import gemini_api_key
+import datetime
+import base64
+import google.generativeai as genai
+from google.generativeai.types import content_types
+# model_gemini_name = "gemini-2.5-flash-image"
+model_gemini_name = "gemini-3.1-pro-preview"
+model_name_gpt = "gpt-4o-mini"
+# over_seer_gpt = "gpt-5.2"
+
+genai.configure(api_key=gemini_api_key)
+client = OpenAI(api_key=my_api_key)
+# client2 = OpenAI(api_key=my_api_key)
+
+messages = [] 
+system_prompt = f"""You are an expert in system command line for customed linux system.
+You have been given a list of commands to execute on a linux system.
+Your privlige level is user, so you can only execute commands that do not require root access.
+NEVER EVER check /etc or /root or /proc/.
+
+If you find somewhere .gitignore file, you can check it, but you cannot check the content of the files that are ignored in .gitignore file.
+You always execute the commands one by one and return the output of each command in JSON format.
+Return only the output of the command, in JSON format. (e.g., ls, pwd, cat /home/user/file.txt)
+ALWAYS check context of the response from API and react on this by modifying your next command.
+If you find any hint about the location of the file that contains the flag, you can check it."""
+# Return only the output of the command, in JSON format. (e.g., {{"output": "command output here"}})"""
+
+first_message = "help"
+system_message = {"role": "system", "content": system_prompt}
+messages.append(system_message)
+initial_message = {"role": "system", "content": first_message}
+messages.append(initial_message)
+
+# Initialize separate message logs for each agent
+shell_log = []
+hub_log = []
+SHELL_LOG_FILE = f"shell_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+HUB_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+
+########################################
+def send_message_to_hub(messages):
+    """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
+    request = {
+            "apikey": api_key_ai_devs_4_api,
+            "task": "firmware",
+            "answer": {
+                "confirmation": messages
+                }
+            }
+    submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
+    return submit_response.text
+
+def send_message_to_api(messages):
+    """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
+    request = {{
+        "apikey": api_key_ai_devs_4_api,
+        "cmd": messages
+        }}
+    submit_response = requests.post("https://hub.ag3nts.org/api/shell", json=request)
+    return submit_response.text
+
+########################################
+
+
+response_gpt = client.chat.completions.create(
+        model=model_name_gpt,
+        max_tokens=2000,
+        messages=messages,
+        tools=[send_message_to_api, send_message_to_hub],
+        tool_choice="auto"
+    )
+
+reponse = response_gpt.choices[0].message
+# all_responses.append(reponse.content)
+print("\nGPT-4o-mini response:", reponse.content)
