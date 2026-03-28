@@ -36,11 +36,17 @@ You always execute the commands one by one and return the output of each command
 Return only the output of the command, in JSON format. (e.g., ls, pwd, cat /home/user/file.txt)
 ALWAYS check context of the response from API and react on this by modifying your next command.
 
-If you find somewhere THE CODE what you are looking for in format of "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>",
-you should stop executing commands and use tool send_message_to_hub to send the code to the hub.
 The code is in format of "ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx".
 You should send only the code without any additional text. After sending the code,
-you should stop executing commands and end the conversation."""
+you should stop executing commands and end the conversation.
+
+###### MAIN GOAL ######
+YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
+If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
+You should send this code to the hub using send_message_to_hub tool and end the conversation.
+To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
+###### END OF MAIN GOAL ######
+"""
 
 first_message = """As a first message send the command 'help' by using tool send_message_to_api to check what commands are available for you to execute on the system.
 Remember that you can only execute commands that do not require root access. NEVER EVER check /etc or /root or /proc/."""
