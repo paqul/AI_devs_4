@@ -1,7 +1,6 @@
 import sys
 import time
 from pathlib import Path
-
 start_time = time.time()
 sys.path.append(str(Path(__file__).parent.parent))
 import json
@@ -11,9 +10,9 @@ from openai import OpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
 # from api_key_openai import gemini_api_key
 import datetime
-import base64
-import google.generativeai as genai
-from google.generativeai.types import content_types
+# import base64
+# import google.generativeai as genai
+# from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
 model_name_gpt = "gpt-4o-mini"
@@ -74,10 +73,8 @@ tools = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "command": {
                         "type": "string",
                         "description": "The command to execute on the system. This should be a valid CUSTOMED linux command that does not require root access."
-                    }
                 },
                 "required": ["command"]
             }
@@ -128,13 +125,26 @@ while True:
         )
     response = response_gpt.choices[0].message
     print("\nGPT-4o-mini response:", response.content)
-    if response.content:
+    
+    if response.tool_calls[0].function.name == "send_message_to_hub":
+        tool_called = response.tool_calls[0]
+        hub_response = send_message_to_hub(tool_called.function.arguments["message"])
+        print(f"\nResponse from hub: {hub_response}")
+
+    elif response.tool_calls[0].function.name == "send_message_to_api":
+        tool_called = response.tool_calls[0]
+        api_response = send_message_to_api(tool_called.function.arguments)
+        print(f"\nResponse from API: {api_response}")
+
+    if response.content or api_response or hub_response:
         with open(SHELL_LOG_FILE, 'a+') as f:
             json.dump({"messages": messages[1:], "response": response.content}, f, indent=2)
-    if response.tool_calls:
-        pass
 
 #############################
     if cnt > 2:
         break
     cnt += 1
+
+end_time = time.time()
+print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
+print("END SCRIPT")
