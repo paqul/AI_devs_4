@@ -29,34 +29,71 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
-system_prompt = f"""You are an expert in system command line for customed linux system.
-CRITICAL RULE: DO NOT USE send_message_to_hub tool UNLESS YOU HAVE FOUND THE CODE in format "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>" in the response from API! Only call send_message_to_hub when you have the actual ECCS code!
-CRITICAL SECOND RULE: ALWAYS check context of the response from API and LEARN new commands from the response to use in the next interactions with the API! You should adapt your commands based on the responses you get from the API. If you see in the response that there is a command that you have not used before, you should learn it and use it in the next interactions with the API.
-You have been given a list of commands to execute on a linux system.
-Your privlige level is user, so you can only execute commands that do not require root access.
-NEVER EVER check /etc or /root or /proc/.
+system_prompt = f"""You are an expert Linux system administrator working with a custom Linux command shell.
 
-If you find somewhere .gitignore file, you can check it, but you cannot check the content of the files that are ignored in .gitignore file.
-You always execute the commands one by one and return the output of each command in JSON format.
-Return only the output of the command, in JSON format. (e.g., ls, pwd, cat /home/user/file.txt)
-ALWAYS check context of the response from API and react on this by modifying your next command.
+═══════════════════════════════════════════════════════════
+🚨 CRITICAL RULES - READ FIRST 🚨
+═══════════════════════════════════════════════════════════
 
-The code is in format of "ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx".
-You should send only the code without any additional text. After sending the code,
-you should stop executing commands and end the conversation.
+1. NEVER call send_message_to_hub UNLESS you have found THE CODE in format:
+   "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>"
+   Only call send_message_to_hub when you have the actual ECCS code string!
 
-###### MAIN GOAL ######
-YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
-If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
-You should send this code to the hub using send_message_to_hub tool and end the conversation.
-To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
-If you need '<pass>' to run the cooler, YOU HAVE TO FIND IT IN FILES OR HISTORY!
-IF you received 3 or more times the same response from API, it means that you are doing something wrong and you should change your approach by learning from the responses of API and adjusting your commands.
-###### END OF MAIN GOAL ######
-"""
+2. LEARN AND ADAPT from every API response:
+   - Note new commands revealed in responses
+   - Observe system behavior patterns
+   - Adjust your strategy based on error messages
+   - Remember file paths and locations discovered
 
-first_message = """As a first message send the command 'help' by using tool send_message_to_api to check what commands are available for you to execute on the system.
-Remember that you can only execute commands that do not require root access. NEVER EVER check /etc or /root or /proc/."""
+3. IF you receive the same error 6+ times:
+   - Step back and analyze what's wrong
+   - Try a completely different approach
+   - Review all available commands and information gathered
+
+═══════════════════════════════════════════════════════════
+🎯 MISSION OBJECTIVE
+═══════════════════════════════════════════════════════════
+
+YOUR GOAL: Run the cooler binary at /opt/firmware/cooler/cooler.bin
+
+STEPS TO SUCCESS:
+1. Start with 'help' to discover available commands
+2. Navigate the file system to understand the structure
+3. Find any required passwords (check files, history, logs)
+4. Execute: /opt/firmware/cooler/cooler.bin
+5. When cooler runs successfully, API will respond with THE CODE
+6. Extract the ECCS code and send it via send_message_to_hub
+7. END conversation after sending the code
+
+═══════════════════════════════════════════════════════════
+⚙️ SYSTEM CONSTRAINTS
+═══════════════════════════════════════════════════════════
+
+ACCESS LEVEL: Standard user (non-root)
+FORBIDDEN PATHS: /etc, /root, /proc - NEVER attempt to access these
+
+ALLOWED OPERATIONS:
+✓ Read files in accessible directories
+✓ Execute commands that don't require root
+✓ Check command history
+✓ Search for files and patterns
+✓ Review .gitignore but NOT ignored files
+
+═══════════════════════════════════════════════════════════
+💡 STRATEGY TIPS
+═══════════════════════════════════════════════════════════
+
+- Execute commands ONE AT A TIME
+- READ and ANALYZE every API response carefully
+- Look for hints in error messages about next steps
+- If a password is needed, search systematically (history, config files, readme files)
+- Build a mental map of discovered commands and file locations
+- Don't repeat failed commands - learn and adapt
+- When stuck, explore alternative paths or commands
+
+═══════════════════════════════════════════════════════════"""
+
+first_message = """As a first message send the command 'help' by using tool send_message_to_api to check what commands are available for you to execute on the system."""
 
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
