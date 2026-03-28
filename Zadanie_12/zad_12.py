@@ -9,17 +9,17 @@ import re
 import requests
 from openai import OpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
-from api_key_openai import gemini_api_key
+# from api_key_openai import gemini_api_key
 import datetime
 import base64
 import google.generativeai as genai
 from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
-model_gemini_name = "gemini-3.1-pro-preview"
+# model_gemini_name = "gemini-3.1-pro-preview"
 model_name_gpt = "gpt-4o-mini"
 # over_seer_gpt = "gpt-5.2"
 
-genai.configure(api_key=gemini_api_key)
+# genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
 # client2 = OpenAI(api_key=my_api_key)
 
@@ -47,6 +47,45 @@ system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "system", "content": first_message}
 messages.append(initial_message)
+
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "send_message_to_hub",
+            "description": "Just put a message to the hub. Use this tool to send the code in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' to the hub when you find it in the response from API. The code is in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'. You should send only the code without any additional text. After sending the code, you should stop executing commands and end the conversation.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "The message to send to the hub. This should be the code in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'."
+                    }
+                },
+                "required": ["message"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_message_to_api",
+            "description": "Send a command to the API to execute on the system. Use this tool to execute commands on the system. Remember that you can only execute commands that do not require root access. NEVER EVER check /etc or /root or /proc/. Always check context of the response from API and react on this by modifying your next command.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The command to execute on the system. This should be a valid CUSTOMED linux command that does not require root access."
+                    }
+                },
+                "required": ["command"]
+            }
+        }
+    },
+]
+
+client = OpenAI(api_key=my_api_key)
 
 # Initialize separate message logs for each agent
 shell_log = []
@@ -78,16 +117,24 @@ def send_message_to_api(messages):
 
 ########################################
 
+cnt = 0
+while True:
+    response_gpt = client.chat.completions.create(
+            model=model_name_gpt,
+            max_tokens=2000,
+            messages=messages,
+            tools=[send_message_to_api, send_message_to_hub],
+            tool_choice="auto"
+        )
+    response = response_gpt.choices[0].message
+    print("\nGPT-4o-mini response:", response.content)
+    if response.content:
+        with open(SHELL_LOG_FILE, 'a+') as f:
+            json.dump({"messages": messages[1:], "response": response.content}, f, indent=2)
+    if response.tool_calls:
+        pass
 
-response_gpt = client.chat.completions.create(
-        model=model_name_gpt,
-        max_tokens=2000,
-        messages=messages,
-        tools=[send_message_to_api, send_message_to_hub],
-        tool_choice="auto"
-    )
-response = response_gpt.choices[0].message
-print("\nGPT-4o-mini response:", response.content)
-if response.content:
-    with open(SHELL_LOG_FILE, 'a+') as f:
-        json.dump({"messages": messages[1:], "response": response.content}, f, indent=2)
+#############################
+    if cnt > 2:
+        break
+    cnt += 1
