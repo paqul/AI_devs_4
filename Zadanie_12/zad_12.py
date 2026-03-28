@@ -61,7 +61,8 @@ tools = [
                         "description": "The message to send to the hub. This should be the code in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'."
                     }
                 },
-                "required": ["message"]
+                "required": ["message"],
+                "additionalProperties": False
             }
         }
     },
@@ -73,13 +74,16 @@ tools = [
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "command": {
                         "type": "string",
                         "description": "The command to execute on the system. This should be a valid CUSTOMED linux command that does not require root access."
+                    }
                 },
-                "required": ["command"]
+                "required": ["command"],
+                "additionalProperties": False
             }
         }
-    },
+    }
 ]
 
 client = OpenAI(api_key=my_api_key)
@@ -92,12 +96,13 @@ HUB_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.jso
 
 ########################################
 def send_message_to_hub(messages):
+    msg = json.loads(messages)
     """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
     request = {
             "apikey": api_key_ai_devs_4_api,
             "task": "firmware",
             "answer": {
-                "confirmation": messages
+                "confirmation": msg["message"]
                 }
             }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
@@ -105,9 +110,10 @@ def send_message_to_hub(messages):
 
 def send_message_to_api(messages):
     """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
+    msg = json.loads(messages)
     request = {
         "apikey": api_key_ai_devs_4_api,
-        "cmd": messages
+        "cmd": msg["command"]
         }
     submit_response = requests.post("https://hub.ag3nts.org/api/shell", json=request)
     return submit_response.text
@@ -128,7 +134,7 @@ while True:
     
     if response.tool_calls[0].function.name == "send_message_to_hub":
         tool_called = response.tool_calls[0]
-        hub_response = send_message_to_hub(tool_called.function.arguments["message"])
+        hub_response = send_message_to_hub(tool_called.function.arguments)
         print(f"\nResponse from hub: {hub_response}")
 
     elif response.tool_calls[0].function.name == "send_message_to_api":
