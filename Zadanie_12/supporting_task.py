@@ -28,5 +28,14 @@ request = {
             "confirmation": "f94910fd4c2c2b561b7533eefe365d2f"
             }
         }
+
 submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
 print(submit_response.text)
+
+reboot_request = {
+        "apikey": api_key_ai_devs_4_api,
+        "cmd": 'reboot'
+        }
+submit_response = requests.post("https://hub.ag3nts.org/api/shell", json=reboot_request)
+print(submit_response.text)
+print("END SCRIPT")
