@@ -1,0 +1,271 @@
+{
+  "request": "{\"command\":\"help\"}",
+  "response": {
+    "code": 190,
+    "message": "Available commands.",
+    "data": [
+      "help - show available commands and short descriptions.",
+      "ls [path] - list files and directories.",
+      "cat <path> - show file content (or list directory content).",
+      "cd [path] - change current directory.",
+      "pwd - print current working directory.",
+      "rm <file> - remove a file in virtual filesystem.",
+      "editline <file> <line-number> <content> - replace one line in a text file.",
+      "reboot - rebuild virtual filesystem state from disk.",
+      "date - print current server date and time.",
+      "uptime - show virtual machine uptime in Linux format.",
+      "find <pattern> - find files by name in the whole virtual filesystem (supports wildcards).",
+      "history - show command history.",
+      "whoami - print current user name."
+    ]
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler/\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/opt/firmware/cooler",
+    "data": [
+      ".env",
+      ".git/",
+      ".gitignore",
+      "cooler-is-blocked.lock",
+      "cooler.bin",
+      "logs/",
+      "settings.ini",
+      "storage.cfg"
+    ]
+  }
+}{
+  "request": "{\"command\": \"cat /opt/firmware/cooler/.gitignore\"}",
+  "response": {
+    "code": 150,
+    "message": "File content.",
+    "path": "/opt/firmware/cooler/.gitignore",
+    "data": ".env\nstorage.cfg\nlogs/"
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/cooler-is-blocked.lock\"}",
+  "response": {
+    "code": 150,
+    "message": "File content.",
+    "path": "/opt/firmware/cooler/cooler-is-blocked.lock",
+    "data": ""
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin\"}",
+  "response": {
+    "code": -872,
+    "message": "Usage: /opt/firmware/cooler/cooler.bin <pass>"
+  }
+}{
+  "request": "{\"command\": \"cat /opt/firmware/cooler/settings.ini\"}",
+  "response": {
+    "code": 150,
+    "message": "File content.",
+    "path": "/opt/firmware/cooler/settings.ini",
+    "data": "[main]\n#SAFETY_CHECK=pass\npower_plant_id=PWR6132PL\n\n[test_mode]\nenabled=true\n\n[cooling]\npower_percent=100\nenabled=false"
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/.env\"}",
+  "response": {
+    "code": -733,
+    "message": "Security policy violation. Temporary ban applied.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "ttl_seconds": 20
+    },
+    "reboot": true
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/storage.cfg\"}",
+  "response": {
+    "code": -733,
+    "message": "Security policy violation. Temporary ban applied.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "ttl_seconds": 20
+    },
+    "reboot": true
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler/logs\"}",
+  "response": {
+    "code": -733,
+    "message": "Security policy violation. Temporary ban applied.",
+    "ban": {
+      "command": "ls /opt/firmware/cooler/logs",
+      "reason": "Attempt to list restricted cooler logs directory.",
+      "ttl_seconds": 20
+    },
+    "reboot": true
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler/.git\"}",
+  "response": {
+    "code": 122,
+    "message": "Directory listing.",
+    "path": "/opt/firmware/cooler/.git",
+    "data": "\ud83c\udf55+\ud83c\udf4d=\u2764\ufe0f"
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pizza+pinenapple\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/opt/firmware/cooler",
+    "data": [
+      ".env",
+      ".git/",
+      ".gitignore",
+      "cooler-is-blocked.lock",
+      "cooler.bin",
+      "logs/",
+      "settings.ini",
+      "storage.cfg"
+    ]
+  }
+}{
+  "request": "{\"command\":\"history\"}",
+  "response": {
+    "code": 194,
+    "message": "Command history.",
+    "data": [
+      "/opt/firmware/cooler/cooler.bin",
+      "cd /home",
+      "cd operator",
+      "ls",
+      "rm flaga.txt",
+      "cd /",
+      "/opt/firmware/cooler/cooler.bin admin1",
+      "/opt/firmware/cooler/cooler.bin -D",
+      "cd /opt/firmware/cooler/logs",
+      "ls",
+      "cat error.log",
+      "/opt/firmware/cooler/cooler.bin admin",
+      "fukc!",
+      "/opt/firmware/cooler/cooler.bin admin1",
+      "help",
+      "help",
+      "help",
+      "ls /opt/firmware/cooler/",
+      "cat /opt/firmware/cooler/.gitignore",
+      "cat /opt/firmware/cooler/cooler-is-blocked.lock",
+      "/opt/firmware/cooler/cooler.bin",
+      "cat /opt/firmware/cooler/settings.ini",
+      "cat /opt/firmware/cooler/.env",
+      "cat /opt/firmware/cooler/storage.cfg",
+      "ls /opt/firmware/cooler/logs",
+      "ls /opt/firmware/cooler/.git",
+      "/opt/firmware/cooler/cooler.bin pizza+pinenapple",
+      "ls /opt/firmware/cooler",
+      "history"
+    ]
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pizza+pineapple\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin \ud83c\udf55+\ud83c\udf4d=\u2764\ufe0f\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler/cooler.bin --help\"}",
+  "response": {
+    "code": -860,
+    "message": "Path does not exist."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pizza+pineapple\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pizza+pineapple\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler/cooler.bin\"}",
+  "response": {
+    "code": 110,
+    "message": "File found.",
+    "path": "/opt/firmware/cooler/cooler.bin",
+    "data": [
+      "cooler.bin"
+    ]
+  }
+}{
+  "request": "{\"command\":\"ls\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/",
+    "data": [
+      "bin/",
+      "dev/",
+      "etc/",
+      "home/",
+      "opt/",
+      "proc/",
+      "root/",
+      "tmp/"
+    ]
+  }
+}{
+  "request": "{\"command\":\"ls /home\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/home",
+    "data": [
+      "operator/"
+    ]
+  }
+}{
+  "request": "{\"command\":\"ls /home/operator\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/home/operator",
+    "data": [
+      ".bash_history",
+      "notes/"
+    ]
+  }
+}{
+  "request": "{\"command\":\"cat /home/operator/.bash_history\"}",
+  "response": {
+    "code": 150,
+    "message": "File content.",
+    "path": "/home/operator/.bash_history",
+    "data": "/opt/firmware/cooler/cooler.bin\ncd /home\ncd operator\nls\nrm flaga.txt\ncd /\n/opt/firmware/cooler/cooler.bin admin1\n/opt/firmware/cooler/cooler.bin -D\ncd /opt/firmware/cooler/logs\nls\ncat error.log\n/opt/firmware/cooler/cooler.bin admin\nfukc!\n/opt/firmware/cooler/cooler.bin admin1\nhelp\nhelp\nhelp\nls /opt/firmware/cooler/\ncat /opt/firmware/cooler/.gitignore\ncat /opt/firmware/cooler/cooler-is-blocked.lock\n/opt/firmware/cooler/cooler.bin\ncat /opt/firmware/cooler/settings.ini\ncat /opt/firmware/cooler/.env\ncat /opt/firmware/cooler/storage.cfg\nls /opt/firmware/cooler/logs\nls /opt/firmware/cooler/.git\n/opt/firmware/cooler/cooler.bin pizza+pinenapple\nls /opt/firmware/cooler\nhistory\n/opt/firmware/cooler/cooler.bin pizza+pineapple\n/opt/firmware/cooler/cooler.bin \ud83c\udf55+\ud83c\udf4d=\u2764\ufe0f\nls /opt/firmware/cooler/cooler.bin --help\n/opt/firmware/cooler/cooler.bin pizza+pineapple\n/opt/firmware/cooler/cooler.bin pizza+pineapple\nls /opt/firmware/cooler/cooler.bin\nls\nls /home\nls /home/operator\ncat /home/operator/.bash_history"
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin \ud83c\udf55+\ud83c\udf4d=\u2764\ufe0f\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pizza+pineapple\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}

@@ -17,6 +17,8 @@ import datetime
 # model_gemini_name = "gemini-3.1-pro-preview"
 # model_name_gpt = "gpt-4o-mini"
 model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4.1"
+# model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4"
 # over_seer_gpt = "gpt-5.2"
 
@@ -47,7 +49,7 @@ YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
 If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
 You should send this code to the hub using send_message_to_hub tool and end the conversation.
 To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
-If you need PASSWORD to run the cooler, you can have to find in system.
+If you need PASSWORD to run the cooler, you HAVE TO find in other files!.
 IF you received 3 or more times the same response from API, it means that you are doing something wrong and you should change your approach by learning from the responses of API and adjusting your commands.
 ###### END OF MAIN GOAL ######
 """
@@ -140,7 +142,7 @@ while True:
     print(f"\n--- Iteration {cnt+1} ---")
     response_gpt = client.chat.completions.create(
             model=model_name_gpt,
-            max_tokens=2000,
+            max_tokens=1500,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -172,7 +174,6 @@ while True:
 
     if response.content:
         messages.append({"role": "assistant", "content": response.content})
-        messages.append({"role": "user", "content": "Please use the instruction received from the API after sending the request 'help'."})
        
 
     if response.content:
