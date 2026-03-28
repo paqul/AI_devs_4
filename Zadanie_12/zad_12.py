@@ -170,7 +170,7 @@ while True:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 10:
+    if cnt > 4:
         break
     cnt += 1
 
