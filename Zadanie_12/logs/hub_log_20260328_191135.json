@@ -1,0 +1,7 @@
+{
+  "request": "{\"message\":\"ECCS-cd2d88dfe73e4f5f88c742810f828a3a\"}",
+  "response": {
+    "code": -965,
+    "message": "Invalid confirmation format. Use 40 hex chars with optional \"ECCS-\" prefix."
+  }
+}

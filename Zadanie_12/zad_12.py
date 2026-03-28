@@ -15,8 +15,8 @@ import datetime
 # from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
-# model_name_gpt = "gpt-4o-mini"
-model_name_gpt = "gpt-4o"
+model_name_gpt = "gpt-4o-mini"
+# model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4"
@@ -28,7 +28,7 @@ client = OpenAI(api_key=my_api_key)
 
 messages = [] 
 system_prompt = f"""You are an expert in system command line for customed linux system.
-
+SEND 'reboot' COMMAND TO THE API TO CHECK IF YOU CAN GET THE CODE WITHOUT ANY ADDITIONAL COMMANDS.
 CRITICAL RULE: DO NOT USE send_message_to_hub tool UNLESS YOU HAVE FOUND THE CODE in format "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>" in the response from API! Only call send_message_to_hub when you have the actual ECCS code!
 CRITICAL SECOND RULE: ALWAYS check context of the response from API and LEARN new commands from the response to use in the next interactions with the API! You should adapt your commands based on the responses you get from the API. If you see in the response that there is a command that you have not used before, you should learn it and use it in the next interactions with the API.
 You have been given a list of commands to execute on a linux system.
@@ -49,7 +49,7 @@ YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
 If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
 You should send this code to the hub using send_message_to_hub tool and end the conversation.
 To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
-If you need PASSWORD to run the cooler, you HAVE TO find in other files!.
+If you need <pass> to run the cooler, you HAVE TO find it in files! NEVER TRY ENTERING THE SAME PASSWORD TWICE OR MORE!
 IF you received 3 or more times the same response from API, it means that you are doing something wrong and you should change your approach by learning from the responses of API and adjusting your commands.
 ###### END OF MAIN GOAL ######
 """
@@ -187,7 +187,7 @@ while True:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 40:
+    if cnt > 39:
         break
     cnt += 1
 
