@@ -144,6 +144,9 @@ while True:
         tool_called = response.tool_calls[0]
         api_response = send_message_to_api(tool_called.function.arguments)
         print(f"\nResponse from API: {api_response}")
+        # messages.append({"role": "assistant", "content": response.content})
+        # messages.append({"role": "function", "name": tool_called.function.name, "content": tool_called.function.arguments})
+        messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
 
     if response.content:
         with open(f"logs/{SHELL_LOG_FILE}", 'a+') as f:
