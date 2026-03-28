@@ -94,6 +94,8 @@ hub_log = []
 Path("Zadanie_12/logs").mkdir(parents=True, exist_ok=True)
 SHELL_LOG_FILE = f"shell_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 HUB_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+api_response = None
+hub_response = None
 
 ########################################
 def send_message_to_hub(messages):
@@ -143,15 +145,15 @@ while True:
         api_response = send_message_to_api(tool_called.function.arguments)
         print(f"\nResponse from API: {api_response}")
 
-    if response.content or api_response or hub_response:
-        with open(f"Zadanie_12/logs/{SHELL_LOG_FILE}", 'a+') as f:
-            json.dump({"messages": messages[1:], "response": json.loads(response.content)}, f, indent=2)
-    elif api_response:
-        with open(f"Zadanie_12/logs/{SHELL_LOG_FILE}", 'a+') as f:
-            json.dump({"messages": messages[1:], "response": json.loads(api_response)}, f, indent=2)
-    elif hub_response:
-        with open(f"Zadanie_12/logs/{HUB_LOG_FILE}", 'a+') as f:
-            json.dump({"messages": messages[1:], "response": json.loads(hub_response)}, f, indent=2)
+    if response.content:
+        with open(f"logs/{SHELL_LOG_FILE}", 'a+') as f:
+            json.dump({"request": messages, "response": json.loads(response.content)}, f, indent=2)
+    if api_response:
+        with open(f"logs/{SHELL_LOG_FILE}", 'a+') as f:
+            json.dump({"request": tool_called.function.arguments, "response": json.loads(api_response)}, f, indent=2)
+    if hub_response:
+        with open(f"logs/{HUB_LOG_FILE}", 'a+') as f:
+            json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
     if cnt > 2:
