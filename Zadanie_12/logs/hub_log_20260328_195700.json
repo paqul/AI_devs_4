@@ -1,0 +1,13 @@
+{
+  "request": "{\"message\":\"ECCS-f17e8e9d5f79ea59ac01344b4d96b9ee925e471d\"}",
+  "response": {
+    "code": -950,
+    "message": "Invalid confirmation code. Verify your hash and try again."
+  }
+}{
+  "request": "{\"message\":\"ECCS-c8a314cbdf654cd29e2b37d44776d534\"}",
+  "response": {
+    "code": -965,
+    "message": "Invalid confirmation format. Use 40 hex chars with optional \"ECCS-\" prefix."
+  }
+}

@@ -6,8 +6,9 @@ sys.path.append(str(Path(__file__).parent.parent))
 import json
 import re
 import requests
-from openai import OpenAI
+from openai import OpenAI, AzureOpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
+from api_key_openai import azure_api_key, azure_endpoint, api_version
 # from api_key_openai import gemini_api_key
 import datetime
 # import base64
@@ -19,11 +20,12 @@ import datetime
 model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
-# model_name_gpt = "gpt-5.4"
+# model_name_gpt = "gpt-5.4-mini"
 # over_seer_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
+client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
@@ -141,9 +143,10 @@ def send_message_to_api(messages):
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
-    response_gpt = client.chat.completions.create(
+    response_gpt = client_azure.chat.completions.create(
             model=model_name_gpt,
-            max_tokens=4500,
+            # max_tokens=4500,
+            max_completion_tokens=4500,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -170,7 +173,8 @@ while True:
                 time.sleep(json.loads(api_response)['ban']['seconds_left'])
             # elif json.loads(api_response)['code'] == -871:
             #     time.sleep(60)  # Sleep for 60 seconds if invalid password
-            messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
+            messages.append({"role": "function", "name": tool_called.function.name, "content": api_response}) # gpt-4o-mini
+            # messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": api_response}) # gpt-5.4-mini
             messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then submit again using submit_drone_instructions tool."})
 
     if response.content:
