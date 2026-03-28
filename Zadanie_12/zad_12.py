@@ -91,6 +91,7 @@ client = OpenAI(api_key=my_api_key)
 # Initialize separate message logs for each agent
 shell_log = []
 hub_log = []
+Path("Zadanie_12/logs").mkdir(parents=True, exist_ok=True)
 SHELL_LOG_FILE = f"shell_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 HUB_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -143,8 +144,14 @@ while True:
         print(f"\nResponse from API: {api_response}")
 
     if response.content or api_response or hub_response:
-        with open(SHELL_LOG_FILE, 'a+') as f:
-            json.dump({"messages": messages[1:], "response": response.content}, f, indent=2)
+        with open(f"Zadanie_12/logs/{SHELL_LOG_FILE}", 'a+') as f:
+            json.dump({"messages": messages[1:], "response": json.loads(response.content)}, f, indent=2)
+    elif api_response:
+        with open(f"Zadanie_12/logs/{SHELL_LOG_FILE}", 'a+') as f:
+            json.dump({"messages": messages[1:], "response": json.loads(api_response)}, f, indent=2)
+    elif hub_response:
+        with open(f"Zadanie_12/logs/{HUB_LOG_FILE}", 'a+') as f:
+            json.dump({"messages": messages[1:], "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
     if cnt > 2:
