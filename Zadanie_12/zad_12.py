@@ -127,6 +127,7 @@ def send_message_to_api(messages):
 
 cnt = 0
 while True:
+    print(f"\n--- Iteration {cnt+1} ---")
     response_gpt = client.chat.completions.create(
             model=model_name_gpt,
             max_tokens=2000,
@@ -151,6 +152,12 @@ while True:
             # messages.append({"role": "assistant", "content": response.content})
             # messages.append({"role": "function", "name": tool_called.function.name, "content": tool_called.function.arguments})
             messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
+            messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then submit again using submit_drone_instructions tool."})
+
+    if response.content:
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": "Please use the instruction received from the API after sending the request 'help'."})
+       
 
     if response.content:
         with open(f"{part_debug_path}/{SHELL_LOG_FILE}", 'a+') as f:
@@ -163,7 +170,7 @@ while True:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 20:
+    if cnt > 10:
         break
     cnt += 1
 
