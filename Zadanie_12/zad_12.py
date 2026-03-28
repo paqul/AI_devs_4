@@ -24,10 +24,12 @@ client = OpenAI(api_key=my_api_key)
 
 messages = [] 
 system_prompt = f"""You are an expert in system command line for customed linux system.
+
+CRITICAL RULE: DO NOT USE send_message_to_hub tool UNLESS YOU HAVE FOUND THE CODE in format "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>" in the response from API! Only call send_message_to_hub when you have the actual ECCS code!
+CRITICAL SECOND RULE: ALWAYS check context of the response from API and LEARN new commands from the response to use in the next interactions with the API! You should adapt your commands based on the responses you get from the API. If you see in the response that there is a command that you have not used before, you should learn it and use it in the next interactions with the API.
 You have been given a list of commands to execute on a linux system.
 Your privlige level is user, so you can only execute commands that do not require root access.
 NEVER EVER check /etc or /root or /proc/.
-DO NOT USE send_message_to_hub tool IF YOU HAVEN'T FOUND THE CODE in the response from API!
 
 If you find somewhere .gitignore file, you can check it, but you cannot check the content of the files that are ignored in .gitignore file.
 You always execute the commands one by one and return the output of each command in JSON format.
@@ -88,15 +90,14 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-
+# part_debug_path = "Zadanie_12/logs"
+part_debug_path = "logs"
 # Initialize separate message logs for each agent
 shell_log = []
 hub_log = []
-Path("Zadanie_12/logs").mkdir(parents=True, exist_ok=True)
+Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 SHELL_LOG_FILE = f"shell_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 HUB_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-api_response = None
-hub_response = None
 
 ########################################
 def send_message_to_hub(messages):
@@ -135,32 +136,34 @@ while True:
         )
     response = response_gpt.choices[0].message
     print("\nGPT-4o-mini response:", response.content)
+    api_response = None
+    hub_response = None
     
-    if response.tool_calls[0].function.name == "send_message_to_hub":
-        tool_called = response.tool_calls[0]
-        hub_response = send_message_to_hub(tool_called.function.arguments)
-        print(f"\nResponse from hub: {hub_response}")
-
-    elif response.tool_calls[0].function.name == "send_message_to_api":
-        tool_called = response.tool_calls[0]
-        api_response = send_message_to_api(tool_called.function.arguments)
-        print(f"\nResponse from API: {api_response}")
-        # messages.append({"role": "assistant", "content": response.content})
-        # messages.append({"role": "function", "name": tool_called.function.name, "content": tool_called.function.arguments})
-        messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
+    if response.tool_calls and len(response.tool_calls) > 0:
+        if response.tool_calls[0].function.name == "send_message_to_hub":
+            tool_called = response.tool_calls[0]
+            hub_response = send_message_to_hub(tool_called.function.arguments)
+            print(f"\nResponse from hub: {hub_response}")
+        elif response.tool_calls[0].function.name == "send_message_to_api":
+            tool_called = response.tool_calls[0]
+            api_response = send_message_to_api(tool_called.function.arguments)
+            print(f"\nResponse from API: {api_response}")
+            # messages.append({"role": "assistant", "content": response.content})
+            # messages.append({"role": "function", "name": tool_called.function.name, "content": tool_called.function.arguments})
+            messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
 
     if response.content:
-        with open(f"logs/{SHELL_LOG_FILE}", 'a+') as f:
-            json.dump({"request": messages, "response": json.loads(response.content)}, f, indent=2)
+        with open(f"{part_debug_path}/{SHELL_LOG_FILE}", 'a+') as f:
+            json.dump({"request": messages, "response": response.content}, f, indent=2)
     if api_response:
-        with open(f"logs/{SHELL_LOG_FILE}", 'a+') as f:
+        with open(f"{part_debug_path}/{SHELL_LOG_FILE}", 'a+') as f:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(api_response)}, f, indent=2)
     if hub_response:
-        with open(f"logs/{HUB_LOG_FILE}", 'a+') as f:
+        with open(f"{part_debug_path}/{HUB_LOG_FILE}", 'a+') as f:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 2:
+    if cnt > 20:
         break
     cnt += 1
 
