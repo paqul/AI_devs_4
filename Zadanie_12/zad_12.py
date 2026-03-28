@@ -108,10 +108,10 @@ def send_message_to_hub(messages):
 
 def send_message_to_api(messages):
     """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
-    request = {{
+    request = {
         "apikey": api_key_ai_devs_4_api,
         "cmd": messages
-        }}
+        }
     submit_response = requests.post("https://hub.ag3nts.org/api/shell", json=request)
     return submit_response.text
 
@@ -123,7 +123,7 @@ while True:
             model=model_name_gpt,
             max_tokens=2000,
             messages=messages,
-            tools=[send_message_to_api, send_message_to_hub],
+            tools=tools,
             tool_choice="auto"
         )
     response = response_gpt.choices[0].message
