@@ -1,0 +1,19 @@
+{
+  "request": "{\"message\":\"ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "response": {
+    "code": -965,
+    "message": "Invalid confirmation format. Use 40 hex chars with optional \"ECCS-\" prefix."
+  }
+}{
+  "request": "{\"message\":\"ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "response": {
+    "code": -965,
+    "message": "Invalid confirmation format. Use 40 hex chars with optional \"ECCS-\" prefix."
+  }
+}{
+  "request": "{\"message\":\"ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "response": {
+    "code": -965,
+    "message": "Invalid confirmation format. Use 40 hex chars with optional \"ECCS-\" prefix."
+  }
+}

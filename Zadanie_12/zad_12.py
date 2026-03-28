@@ -47,12 +47,10 @@ you should stop executing commands and end the conversation.
 
 ###### MAIN GOAL ######
 YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
-TRY TO FIND INSTRUCTION or README file that will give you information about how to run the cooler.
-If you find the instruction or README file, follow the instructions to run the cooler.
 If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
 You should send this code to the hub using send_message_to_hub tool and end the conversation.
 To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
-If you need <pass> to run the cooler, you HAVE TO find it in files! NEVER TRY ENTERING THE SAME PASSWORD TWICE OR MORE!
+If you need '<pass>' to run the cooler, YOU HAVE TO FIND IT IN FILES OR HISTORY!
 IF you received 3 or more times the same response from API, it means that you are doing something wrong and you should change your approach by learning from the responses of API and adjusting your commands.
 ###### END OF MAIN GOAL ######
 """
@@ -192,7 +190,7 @@ while True:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 98:
+    if cnt > 198:
         break
     cnt += 1
 
