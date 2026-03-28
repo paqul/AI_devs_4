@@ -45,7 +45,7 @@ Remember that you can only execute commands that do not require root access. NEV
 
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
-initial_message = {"role": "system", "content": first_message}
+initial_message = {"role": "user", "content": first_message}
 messages.append(initial_message)
 
 tools = [
