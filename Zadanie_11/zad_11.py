@@ -50,6 +50,17 @@ humidity_percent_correct_range = [40.0,81.0]
 
 def check_sensors(list_of_sensors, sensor_data):
     correctness_flag = []
+    
+    # Define all possible sensors and their corresponding keys
+    all_sensors = {
+        "temperature": "temperature_K",
+        "pressure": "pressure_bar",
+        "water": "water_level_meters",
+        "voltage": "voltage_supply_v",
+        "humidity": "humidity_percent"
+    }
+    
+    # Check sensors that should be present
     for sensor in list_of_sensors:
         if sensor == "temperature":
             correctness_flag.append(is_valide(temperature_K_correct_range, sensor_data.get("temperature_K", 0)))
@@ -61,6 +72,14 @@ def check_sensors(list_of_sensors, sensor_data):
             correctness_flag.append(is_valide(voltage_supply_v_correct_range, sensor_data.get("voltage_supply_v", 0)))
         elif sensor == "humidity":
             correctness_flag.append(is_valide(humidity_percent_correct_range, sensor_data.get("humidity_percent", 0)))
+    
+    # Check sensors that should NOT be present (value should be 0)
+    for sensor_type, sensor_key in all_sensors.items():
+        if sensor_type not in list_of_sensors:
+            value = sensor_data.get(sensor_key, 0)
+            if value != 0:
+                correctness_flag.append(False)
+    
     return correctness_flag
 
 def is_valide(parameter, value):
@@ -130,35 +149,46 @@ for i in range(0, len(commented_sensors_json), 100):
     reponse = response_gpt.choices[0].message
     all_responses.append(reponse.content)
     print("\nGPT-4o-mini response:", reponse.content)
-    time.sleep(0.1)
+    # time.sleep(0.01)
 
 # print("\nSummary of commented sensors with operator notes indicating problems:")
 print("\nSummary of commented sensors with operator notes indicating problems:")
 # Parse JSON responses and extract damaged sensor filenames
 for response in all_responses:
     try:
-        response_data = json.loads(response.content)
-        # Assuming the response contains a list or dict of damaged sensors
-        # Adjust the key based on your actual response structure
+        response_data = json.loads(response)
+        # Extract only .json filenames from the response
         if isinstance(response_data, dict):
-            for key, value in response_data.items():
-                if key not in incorrect_sensors:
+            # Check if keys are filenames
+            for key in response_data.keys():
+                if key.endswith('.json') and key not in incorrect_sensors:
                     incorrect_sensors.append(key)
+            # Check if values are filenames or lists of filenames
+            for value in response_data.values():
+                if isinstance(value, str) and value.endswith('.json'):
+                    if value not in incorrect_sensors:
+                        incorrect_sensors.append(value)
+                elif isinstance(value, list):
+                    for item in value:
+                        if isinstance(item, str) and item.endswith('.json') and item not in incorrect_sensors:
+                            incorrect_sensors.append(item)
         elif isinstance(response_data, list):
             for item in response_data:
-                if item not in incorrect_sensors:
+                if isinstance(item, str) and item.endswith('.json') and item not in incorrect_sensors:
                     incorrect_sensors.append(item)
     except json.JSONDecodeError:
-        print(f"Failed to parse response: {response.content}")
+        print(f"Failed to parse response: {response}")
 
 print("\nSummary of incorrect sensors in all files:")
 print(incorrect_sensors)
+sorted_incorrect_sensors = sorted(incorrect_sensors)
+print(sorted_incorrect_sensors)
 
 request = {
   "apikey": api_key_ai_devs_4_api,
   "task": "evaluation",
   "answer": {
-    "recheck": incorrect_sensors
+    "recheck": sorted_incorrect_sensors
   }
 }
 
