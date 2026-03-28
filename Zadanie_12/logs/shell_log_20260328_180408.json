@@ -1,0 +1,281 @@
+{
+  "request": "{\"command\":\"help\"}",
+  "response": {
+    "code": 190,
+    "message": "Available commands.",
+    "data": [
+      "help - show available commands and short descriptions.",
+      "ls [path] - list files and directories.",
+      "cat <path> - show file content (or list directory content).",
+      "cd [path] - change current directory.",
+      "pwd - print current working directory.",
+      "rm <file> - remove a file in virtual filesystem.",
+      "editline <file> <line-number> <content> - replace one line in a text file.",
+      "reboot - rebuild virtual filesystem state from disk.",
+      "date - print current server date and time.",
+      "uptime - show virtual machine uptime in Linux format.",
+      "find <pattern> - find files by name in the whole virtual filesystem (supports wildcards).",
+      "history - show command history.",
+      "whoami - print current user name."
+    ]
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/opt/firmware/cooler",
+    "data": [
+      ".env",
+      ".git/",
+      ".gitignore",
+      "cooler-is-blocked.lock",
+      "cooler.bin",
+      "logs/",
+      "settings.ini",
+      "storage.cfg"
+    ]
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin\"}",
+  "response": {
+    "code": -872,
+    "message": "Usage: /opt/firmware/cooler/cooler.bin <pass>"
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/.gitignore\"}",
+  "response": {
+    "code": 150,
+    "message": "File content.",
+    "path": "/opt/firmware/cooler/.gitignore",
+    "data": ".env\nstorage.cfg\nlogs/"
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin valid_password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 1234\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 1234\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin valid_password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 1234\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 1234\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin valid_password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin valid_password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin dummy_password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin success\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 12345\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pass\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin YOUR_PASSWORD_HERE\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin password\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <valid_password>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <valid_pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\" }",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <provide_a_valid_password>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <correct_password>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <valid-password>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pass\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 12345\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <your_password_here>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <correct_password>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <valid_password>\"}",
+  "response": {
+    "code": -9999,
+    "message": "Za cz\u0119sto wykonujesz zapytania. Zwolnij."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -9999,
+    "message": "Za cz\u0119sto wykonujesz zapytania. Zwolnij."
+  }
+}

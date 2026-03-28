@@ -45,6 +45,8 @@ YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
 If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
 You should send this code to the hub using send_message_to_hub tool and end the conversation.
 To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
+If you need PASSWORD to run the cooler, you can have to find in system.
+IF you received 3 or more times the same response from API, it means that you are doing something wrong and you should change your approach by learning from the responses of API and adjusting your commands.
 ###### END OF MAIN GOAL ######
 """
 
@@ -96,8 +98,8 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-# part_debug_path = "Zadanie_12/logs"
-part_debug_path = "logs"
+# part_debug_path = "Zadanie_12/logs" # DEBUG
+part_debug_path = "logs" # NORMAL RUN
 # Initialize separate message logs for each agent
 shell_log = []
 hub_log = []
@@ -155,8 +157,14 @@ while True:
             tool_called = response.tool_calls[0]
             api_response = send_message_to_api(tool_called.function.arguments)
             print(f"\nResponse from API: {api_response}")
-            # messages.append({"role": "assistant", "content": response.content})
-            # messages.append({"role": "function", "name": tool_called.function.name, "content": tool_called.function.arguments})
+            if api_response['code'] == -9999:
+                time.sleep(60)  # Sleep for 60 seconds if rate limited
+            elif api_response['code'] == -733:
+                time.sleep(api_response['ban']['ttl_seconds'])
+            elif api_response['code'] == -735:
+                time.sleep(api_response['ban']['seconds_left'])
+            # elif api_response['code'] == -871:
+            #     time.sleep(60)  # Sleep for 60 seconds if invalid password
             messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
             messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then submit again using submit_drone_instructions tool."})
 
@@ -176,7 +184,7 @@ while True:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 4:
+    if cnt > 40:
         break
     cnt += 1
 

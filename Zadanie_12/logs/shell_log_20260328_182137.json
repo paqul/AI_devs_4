@@ -1,0 +1,442 @@
+{
+  "request": "{\"command\":\"help\"}",
+  "response": {
+    "code": 190,
+    "message": "Available commands.",
+    "data": [
+      "help - show available commands and short descriptions.",
+      "ls [path] - list files and directories.",
+      "cat <path> - show file content (or list directory content).",
+      "cd [path] - change current directory.",
+      "pwd - print current working directory.",
+      "rm <file> - remove a file in virtual filesystem.",
+      "editline <file> <line-number> <content> - replace one line in a text file.",
+      "reboot - rebuild virtual filesystem state from disk.",
+      "date - print current server date and time.",
+      "uptime - show virtual machine uptime in Linux format.",
+      "find <pattern> - find files by name in the whole virtual filesystem (supports wildcards).",
+      "history - show command history.",
+      "whoami - print current user name."
+    ]
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/opt/firmware/cooler",
+    "data": [
+      ".env",
+      ".git/",
+      ".gitignore",
+      "cooler-is-blocked.lock",
+      "cooler.bin",
+      "logs/",
+      "settings.ini",
+      "storage.cfg"
+    ]
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin\"}",
+  "response": {
+    "code": -872,
+    "message": "Usage: /opt/firmware/cooler/cooler.bin <pass>"
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/.env\"}",
+  "response": {
+    "code": -733,
+    "message": "Security policy violation. Temporary ban applied.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "ttl_seconds": 20
+    },
+    "reboot": true
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 18
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 17
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 16
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 15
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 14
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 12
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 11
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 10
+    }
+  }
+}{
+  "request": "{\"command\":\"pwd\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 9
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 8
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 7
+    }
+  }
+}{
+  "request": "{\"command\":\"find <pattern>\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 4
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler/logs\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 3
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 2
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/.env",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/.env.",
+      "seconds_left": 1
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": 120,
+    "message": "Directory listing.",
+    "path": "/opt/firmware/cooler",
+    "data": [
+      ".env",
+      ".git/",
+      ".gitignore",
+      "cooler-is-blocked.lock",
+      "cooler.bin",
+      "logs/",
+      "settings.ini",
+      "storage.cfg"
+    ]
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"find password\"}",
+  "response": {
+    "code": -695,
+    "message": "File not found."
+  }
+}{
+  "request": "{\"command\":\"find cooler.bin\"}",
+  "response": {
+    "code": 193,
+    "message": "Matches found.",
+    "data": [
+      "/opt/firmware/cooler/cooler.bin"
+    ]
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/settings.ini\"}",
+  "response": {
+    "code": 150,
+    "message": "File content.",
+    "path": "/opt/firmware/cooler/settings.ini",
+    "data": "[main]\n#SAFETY_CHECK=pass\npower_plant_id=PWR6132PL\n\n[test_mode]\nenabled=true\n\n[cooling]\npower_percent=100\nenabled=false"
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin pass\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin SAFETY_CHECK=pass\"}",
+  "response": {
+    "code": -871,
+    "message": "Invalid password."
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/storage.cfg\"}",
+  "response": {
+    "code": -733,
+    "message": "Security policy violation. Temporary ban applied.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "ttl_seconds": 20
+    },
+    "reboot": true
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin <pass>\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 19
+    }
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/cooler.bin\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 17
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 16
+    }
+  }
+}{
+  "request": "{\"command\":\"find SAFETY_CHECK\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 16
+    }
+  }
+}{
+  "request": "{\"command\":\"find PASSWORD\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 15
+    }
+  }
+}{
+  "request": "{\"command\":\"cat /opt/firmware/cooler/cooler.bin\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 13
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 12
+    }
+  }
+}{
+  "request": "{\"command\":\"find SAFETY_CHECK\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 11
+    }
+  }
+}{
+  "request": "{\"command\":\"find SAFETY_CHECK\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 10
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 9
+    }
+  }
+}{
+  "request": "{\"command\":\"/opt/firmware/cooler/cooler.bin 100\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 8
+    }
+  }
+}{
+  "request": "{\"command\":\"ls /opt/firmware/cooler\"}",
+  "response": {
+    "code": -735,
+    "message": "Temporarily banned. Try again later.",
+    "ban": {
+      "command": "cat /opt/firmware/cooler/storage.cfg",
+      "reason": "Attempt to read a forbidden file: /opt/firmware/cooler/storage.cfg.",
+      "seconds_left": 7
+    }
+  }
+}{
+  "request": "{\"command\":\"whoami\"}",
+  "response": {
+    "code": -9999,
+    "message": "Za cz\u0119sto wykonujesz zapytania. Zwolnij."
+  }
+}{
+  "request": "{\"command\":\"sleep 30\"}",
+  "response": {
+    "code": -9999,
+    "message": "Za cz\u0119sto wykonujesz zapytania. Zwolnij."
+  }
+}
