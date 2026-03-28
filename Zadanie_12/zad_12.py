@@ -15,8 +15,8 @@ import datetime
 # from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
-model_name_gpt = "gpt-4o-mini"
-# model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4o-mini"
+model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4"
@@ -28,7 +28,6 @@ client = OpenAI(api_key=my_api_key)
 
 messages = [] 
 system_prompt = f"""You are an expert in system command line for customed linux system.
-SEND 'reboot' COMMAND TO THE API TO CHECK IF YOU CAN GET THE CODE WITHOUT ANY ADDITIONAL COMMANDS.
 CRITICAL RULE: DO NOT USE send_message_to_hub tool UNLESS YOU HAVE FOUND THE CODE in format "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>" in the response from API! Only call send_message_to_hub when you have the actual ECCS code!
 CRITICAL SECOND RULE: ALWAYS check context of the response from API and LEARN new commands from the response to use in the next interactions with the API! You should adapt your commands based on the responses you get from the API. If you see in the response that there is a command that you have not used before, you should learn it and use it in the next interactions with the API.
 You have been given a list of commands to execute on a linux system.
@@ -187,7 +186,7 @@ while True:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
 
 #############################
-    if cnt > 39:
+    if cnt > 98:
         break
     cnt += 1
 
