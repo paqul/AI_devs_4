@@ -157,13 +157,13 @@ while True:
             tool_called = response.tool_calls[0]
             api_response = send_message_to_api(tool_called.function.arguments)
             print(f"\nResponse from API: {api_response}")
-            if api_response['code'] == -9999:
+            if json.loads(api_response)['code'] == -9999:
                 time.sleep(60)  # Sleep for 60 seconds if rate limited
-            elif api_response['code'] == -733:
-                time.sleep(api_response['ban']['ttl_seconds'])
-            elif api_response['code'] == -735:
-                time.sleep(api_response['ban']['seconds_left'])
-            # elif api_response['code'] == -871:
+            elif json.loads(api_response)['code'] == -733:
+                time.sleep(json.loads(api_response)['ban']['ttl_seconds'])
+            elif json.loads(api_response)['code'] == -735:
+                time.sleep(json.loads(api_response)['ban']['seconds_left'])
+            # elif json.loads(api_response)['code'] == -871:
             #     time.sleep(60)  # Sleep for 60 seconds if invalid password
             messages.append({"role": "function", "name": tool_called.function.name, "content": api_response})
             messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then submit again using submit_drone_instructions tool."})
