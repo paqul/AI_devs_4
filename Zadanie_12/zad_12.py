@@ -33,10 +33,16 @@ If you find somewhere .gitignore file, you can check it, but you cannot check th
 You always execute the commands one by one and return the output of each command in JSON format.
 Return only the output of the command, in JSON format. (e.g., ls, pwd, cat /home/user/file.txt)
 ALWAYS check context of the response from API and react on this by modifying your next command.
-If you find any hint about the location of the file that contains the flag, you can check it."""
-# Return only the output of the command, in JSON format. (e.g., {{"output": "command output here"}})"""
 
-first_message = "help"
+If you find somewhere THE CODE what you are looking for in format of "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>",
+you should stop executing commands and use tool send_message_to_hub to send the code to the hub.
+The code is in format of "ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx".
+You should send only the code without any additional text. After sending the code,
+you should stop executing commands and end the conversation."""
+
+first_message = """As a first message send the command 'help' by using tool send_message_to_api to check what commands are available for you to execute on the system.
+Remember that you can only execute commands that do not require root access. NEVER EVER check /etc or /root or /proc/."""
+
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "system", "content": first_message}
@@ -80,7 +86,8 @@ response_gpt = client.chat.completions.create(
         tools=[send_message_to_api, send_message_to_hub],
         tool_choice="auto"
     )
-
-reponse = response_gpt.choices[0].message
-# all_responses.append(reponse.content)
-print("\nGPT-4o-mini response:", reponse.content)
+response = response_gpt.choices[0].message
+print("\nGPT-4o-mini response:", response.content)
+if response.content:
+    with open(SHELL_LOG_FILE, 'a+') as f:
+        json.dump({"messages": messages[1:], "response": response.content}, f, indent=2)
