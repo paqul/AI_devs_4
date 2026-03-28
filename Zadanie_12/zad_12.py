@@ -45,6 +45,8 @@ you should stop executing commands and end the conversation.
 
 ###### MAIN GOAL ######
 YOUR MAIN GOAL IS TO RUN A COOLER under path: /opt/firmware/cooler/cooler.bin
+TRY TO FIND INSTRUCTION or README file that will give you information about how to run the cooler.
+If you find the instruction or README file, follow the instructions to run the cooler.
 If cooler is running, API responds with THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx> in the response. 
 You should send this code to the hub using send_message_to_hub tool and end the conversation.
 To run the cooler, you need to execute the command: /opt/firmware/cooler/cooler.bin
