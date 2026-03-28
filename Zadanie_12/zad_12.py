@@ -15,7 +15,9 @@ import datetime
 # from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
-model_name_gpt = "gpt-4o-mini"
+# model_name_gpt = "gpt-4o-mini"
+model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-5.4"
 # over_seer_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
