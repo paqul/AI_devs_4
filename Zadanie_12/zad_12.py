@@ -143,13 +143,13 @@ while True:
     print(f"\n--- Iteration {cnt+1} ---")
     response_gpt = client.chat.completions.create(
             model=model_name_gpt,
-            max_tokens=1500,
+            max_tokens=4500,
             messages=messages,
             tools=tools,
             tool_choice="auto"
         )
     response = response_gpt.choices[0].message
-    print("\nGPT-4o-mini response:", response.content)
+    print("\nGPT-4o response:", response.content)
     api_response = None
     hub_response = None
     
