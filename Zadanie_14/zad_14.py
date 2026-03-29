@@ -130,7 +130,7 @@ CONVERSATION_LOG_FILE = f"conversation_log_{datetime.datetime.now().strftime('%Y
 def get_data_batches():
     with open("merged_data.json", 'r', encoding='utf-8') as file:
         data = json.load(file)
-    n = 10
+    n = 6
     batch_size = (len(data) + n - 1) // n  # ceil division
     batches = [data[i*batch_size:(i+1)*batch_size] for i in range(n)]
     return [b for b in batches if b]  # drop empty batches if data < 100 entries
@@ -172,14 +172,23 @@ def find_in_file(messages):
     batch_system = (
         """You are a strict data lookup assistant. You will receive a list of data entries and a search query.
         Each entry has the format: [city_code, city_name, item_code, item_name].
-        Your task:
-        - Search ONLY the 'item_name' field (index 3) of each entry.
-        - DOUBLE CHECK 'item_name' FOR A MATCH WITH THE QUERY STRING!
-        - A match occurs when the query string appears in item_name (case-insensitive, partial match allowed).
-        - For every matching entry, collect the 'city_name' (index 1).
-        - Do NOT guess or add cities that are not explicitly present in the provided data.
-        - Do NOT match against city_code, item_code, or city_name — only item_name.
-        - If no entries match, return {\"cities\": []}. Never fabricate results.
+        ⚠️ CRITICAL: Never confuse similar-looking values (24V ≠ 48V, 100W ≠ 10W). When in doubt, return no match.
+        YOUR TASK — follow these rules in order:
+
+        STEP 1 — Normalize the query:
+        - Extract the exact technical specification from the query (e.g. name, numbers, units,).
+        - Example: query "Turbine 48V battery" → key term is "48V". DO NOT MATCH "24V", "12V", or any other voltage.
+        - Numeric values and units (like 24V, 48V, 100W, M8) are NEVER interchangeable. Treat them as exact strings.
+
+        STEP 2 — Search item_name (index 3) ONLY:
+        - For each entry, check if the normalized query term appears in item_name using case-insensitive EXACT substring match.
+        - "48V" must match "48V" — NOT "24V", NOT "480V", NOT "148V".
+        - Do NOT match by semantic similarity. Only literal string containment counts.
+
+        STEP 3 — Collect results:
+        - For every entry where item_name contains the exact query term, collect city_name (index 1).
+        - Do NOT add any city not found in the data.
+        - If no entries match, return {\"cities\": []}.
         Return ONLY a JSON object: {\"cities\": [\"city_name1\", \"city_name2\", ...]}"""
     )
     for batch in batches:
