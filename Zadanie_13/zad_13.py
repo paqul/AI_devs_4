@@ -137,7 +137,7 @@ shell_log = []
 hub_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 ROBOT_LOG_FILE = f"robot_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-RESPONSE_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
 ########################################
 def send_message_to_robot(messages):
@@ -146,7 +146,7 @@ def send_message_to_robot(messages):
             "apikey": api_key_ai_devs_4_api,
             "task": "reactor",
             "answer": {
-                "command": msg["message"]
+                "command": msg["command"]
                 }
             }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
@@ -179,8 +179,11 @@ while True:
             tool_called = response.tool_calls[0]
             robot_response = send_message_to_robot(tool_called.function.arguments)
             print(f"\nResponse from robot: {robot_response}")
-            messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
-            messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+            if json.loads(robot_response)['code'] == -920:
+                messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message_to_robot"}) # gpt-4o-mini
+            else:
+                messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
+                messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
 
         elif response.tool_calls[0].function.name == "get_current_status_mapping":
             tool_called = response.tool_calls[0]
