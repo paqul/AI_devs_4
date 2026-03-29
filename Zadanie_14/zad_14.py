@@ -130,7 +130,7 @@ CONVERSATION_LOG_FILE = f"conversation_log_{datetime.datetime.now().strftime('%Y
 def get_data_batches():
     with open("merged_data.json", 'r', encoding='utf-8') as file:
         data = json.load(file)
-    n = 60
+    n = 10
     batch_size = (len(data) + n - 1) // n  # ceil division
     batches = [data[i*batch_size:(i+1)*batch_size] for i in range(n)]
     return [b for b in batches if b]  # drop empty batches if data < 100 entries
@@ -170,11 +170,17 @@ def find_in_file(messages):
     query = command
     found_cities = []
     batch_system = (
-        "You are a data search assistant. Given a list of data entries and a query, "
-        "find all cities where the queried item is available. "
-        "Each entry is [city_code, city_name, item_code, item_name]. "
-        "Return ONLY a JSON object in the format: {\"cities\": [\"city1\", \"city2\"]}. "
-        "If nothing is found, try check one more time."
+        """You are a strict data lookup assistant. You will receive a list of data entries and a search query.
+        Each entry has the format: [city_code, city_name, item_code, item_name].
+        Your task:
+        - Search ONLY the 'item_name' field (index 3) of each entry.
+        - DOUBLE CHECK 'item_name' FOR A MATCH WITH THE QUERY STRING!
+        - A match occurs when the query string appears in item_name (case-insensitive, partial match allowed).
+        - For every matching entry, collect the 'city_name' (index 1).
+        - Do NOT guess or add cities that are not explicitly present in the provided data.
+        - Do NOT match against city_code, item_code, or city_name — only item_name.
+        - If no entries match, return {\"cities\": []}. Never fabricate results.
+        Return ONLY a JSON object: {\"cities\": [\"city_name1\", \"city_name2\", ...]}"""
     )
     for batch in batches:
         batch_message = f"Query: '{query}'\nData: {json.dumps(batch, ensure_ascii=False)}"
@@ -194,6 +200,7 @@ def find_in_file(messages):
                 found_cities.extend(cities)
         except Exception:
             pass
+        global cnt
         cnt += 1
         print(f"ANSWER {cnt}: {response_azure.choices[0].message.content}")
 

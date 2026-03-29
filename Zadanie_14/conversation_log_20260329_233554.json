@@ -1,0 +1,2 @@
+{"request": "{\"params\":\"which cities can sell a wind turbine mająca 48V i moc 400W\"}", "response": "{\"output\": \"Jaworzno, Skolwin, Jastrzebie-Zdroj, Rzeszow, Bydgoszcz, Olsztyn, Domatowo\"}"}
+{"request": "{\"params\":\"which cities can sell a battery pod 48V\"}", "response": "{\"output\": \"Rzeszow, Bydgoszcz\"}"}
