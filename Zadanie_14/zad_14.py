@@ -27,6 +27,8 @@ model_name_gpt = "gpt-4o"
 # client = OpenAI(api_key=my_api_key)
 client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
 # client2 = OpenAI(api_key=my_api_key)
+from deterministic_funcion import save_to_json
+
 #################### RUN NGROK ##########################
 # 'ngrok http 9993' # RUN LOCAL SERVER ON PORT 9993
 
@@ -35,13 +37,11 @@ class MyHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-type", "application/json")
         self.end_headers()
-        html = b"""
-        <html>
-        <head><title>Welcome</title></head>
-        <body><h1>Send and Receive your Package!</h1></body>
-        </html>
-        """
-        self.wfile.write(html)
+        response = {
+            "message": "Welcome",
+            "description": "Send and Receive your Package!"
+        }
+        self.wfile.write(json.dumps(response).encode("utf-8"))
 
 
 # messages = [] 
@@ -167,9 +167,19 @@ class MyHandler(BaseHTTPRequestHandler):
 #     submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
 #     return submit_response.text
 
-# def get_current_status_mapping():
-#     response_map = requests.get("https://hub.ag3nts.org/reactor_preview.html")
-#     return response_map.text
+def final_message():
+    msg = {
+        "apikey": api_key_ai_devs_4_api,
+        "task": "negotiations",
+        "answer": {
+            "action": "check"
+        }
+    }
+    final_response = requests.post("https://hub.ag3nts.org/verify", json=msg)
+    return final_response.text
+
+response = final_message()
+print(f"\nFinal response: {response}")
 
 # ########################################
 

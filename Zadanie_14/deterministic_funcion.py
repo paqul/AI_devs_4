@@ -32,4 +32,4 @@ def save_to_json(file_name):
         json.dump(merged_data, json_file, indent=4)
     return file_name
 
-# name_of_file = save_to_json("merged_data.json")
+name_of_file = save_to_json("merged_data.json")
