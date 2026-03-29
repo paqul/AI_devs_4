@@ -130,12 +130,11 @@ CONVERSATION_LOG_FILE = f"conversation_log_{datetime.datetime.now().strftime('%Y
 def get_data_batches():
     with open("merged_data.json", 'r', encoding='utf-8') as file:
         data = json.load(file)
-    batch_size = (len(data) + 3) // 4  # ceil division
-    batches = [data[i*batch_size:(i+1)*batch_size] for i in range(4)]
-    return batches
+    n = 50
+    batch_size = (len(data) + n - 1) // n  # ceil division
+    batches = [data[i*batch_size:(i+1)*batch_size] for i in range(n)]
+    return [b for b in batches if b]  # drop empty batches if data < 100 entries
 
-
-# ########################################
 def find_in_file(messages):
     command = None
     try:
@@ -195,12 +194,21 @@ def find_in_file(messages):
                 found_cities.extend(cities)
         except Exception:
             pass
+        print(f"ANSWER: {response_azure.choices[0].message.content}")
 
     found_cities = list(dict.fromkeys(found_cities))
     if found_cities:
         output = ", ".join(found_cities)
     else:
         output = f"No cities found for query: '{query}'"
+
+    log_entry = {
+        "request": messages,
+        "response": json.dumps({"output": output})
+    }
+    with open(CONVERSATION_LOG_FILE, 'a', encoding='utf-8') as log_file:
+        log_file.write(json.dumps(log_entry, ensure_ascii=False) + '\n')
+
     return json.dumps({"output": output})
 
 
@@ -269,15 +277,6 @@ class MyHandler(BaseHTTPRequestHandler):
 
             response_text = find_in_file(request_str)
             print(f"\nResponse to send back: {response_text}")
-
-            # Log request and response
-            log_entry = {
-                "timestamp": datetime.datetime.now().isoformat(),
-                "request": request_str,
-                "response": response_text
-            }
-            with open(CONVERSATION_LOG_FILE, 'a', encoding='utf-8') as log_file:
-                log_file.write(json.dumps(log_entry, ensure_ascii=False) + '\n')
 
             self.send_response(200)
             self.send_header("Content-type", "application/json")
