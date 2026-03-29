@@ -24,7 +24,7 @@ model_name_gpt = "gpt-4o"
 # over_seer_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
-client = OpenAI(api_key=my_api_key)
+# client = OpenAI(api_key=my_api_key)
 client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
 # client2 = OpenAI(api_key=my_api_key)
 
@@ -35,15 +35,29 @@ system_prompt = f"""You are a robot operator. Your task is move robot to destina
 🚨 CRITICAL RULES - READ FIRST 🚨
 ═══════════════════════════════════════════════════════════
 
-1. NEVER call send_message_to_hub UNLESS you have found THE CODE in format:
-   "THE CODE: <ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>"
-   Only call send_message_to_hub when you have the actual ECCS code string!
+1. Your MAIN GOAL is to reach position (5,7) on the map, without any collisions with moving blocks.
+   You start at position (5,1).
 
-2. LEARN AND ADAPT from every API response:
-   - Note new commands revealed in responses
-   - Observe system behavior patterns
-   - Adjust your strategy based on error messages
-   - Remember file paths and locations discovered
+2. Map the environment:
+   - Use get_current_status_mapping to understand the current layout.
+   - Map is divided for 5x7 grid reference, with (1,1) at top-left and (5,7) at bottom-right.
+   - Marks on the map:
+        - 'P' starting position (5,1).
+        - 'G' MAIN GOAL - position (5,7).
+        - 'B' postions where blocks of reactor are located. 
+        - '.' empty fields where you can move.
+
+3. LEARN AND ADAPT from every API response:
+   - Note new status of moving blocks revealed in responses.
+   - Observe rotation of blocks behavior patterns.
+   - Adjust your strategy based on moving blocks messages.
+   - Remember you can move ONLY 'right', 'left', or 'wait' for blocks to clear the path.
+
+4. Blocks behavior:
+   - Blocks move up and down in a cycle, with each block occupying two spaces.
+   - Each reactor block occupies exactly two spaces and moves up and down cyclically. When it reaches the highest position, it begins to return to the bottom, and when it reaches the lowest position, it returns to the top.
+   - The blocks only move when you issue commands. This means that waiting, for example, 10 seconds won't change anything on the board. If you want the board state to change without moving the robot, send the wait command.
+   - The blocks move in a fixed pattern. For example, if you see that after sending 'right' command, the block in position (3,4) moved up, you can expect that after sending 'right' command again, the same block will move up again.
 
 ═══════════════════════════════════════════════════════════
 🎯 MISSION OBJECTIVE
@@ -51,19 +65,25 @@ system_prompt = f"""You are a robot operator. Your task is move robot to destina
 
 STEPS TO SUCCESS:
 1. Start with 'start' to discover available commands
-2. 
-3. 
-4. 
-5. 
-6. 
-7. 
+2. Use get_current_status_mapping to understand the map layout and block positions
+3. Analyze the movement patterns of the blocks
+4. Plan your path to avoid collisions with moving blocks
+5. Execute commands to move towards the goal
+6. Adjust your strategy based on block movements
+7. Reach the destination safely
+8. If will be blocked, use 'wait' to let blocks move and clear the path
+9. If you make a mistake, use 'reset' to start over
 
 ═══════════════════════════════════════════════════════════
 ⚙️ SYSTEM CONSTRAINTS
 ═══════════════════════════════════════════════════════════
 
 ALLOWED OPERATIONS:
-✓ Read files in accessible directories
+✓ Read current status from map using get_current_status_mapping tool
+✓ Execute 'start' command to initialize the system
+✓ Execute 'right' or 'left' to move the robot in the desired direction
+✓ Execute 'wait' command to wait before obstacles on the way to destination are cleared
+✓ Execute 'reset' command if you screw up and need to start again from scratch
 
 ═══════════════════════════════════════════════════════════
 💡 STRATEGY TIPS
@@ -73,8 +93,7 @@ ALLOWED OPERATIONS:
 
 ═══════════════════════════════════════════════════════════"""
 
-first_message = """As a first message send the command 'help' by using tool send_message_to_api to check what commands are available for you to execute on the system."""
-
+first_message = """As a first message send the command 'start' by using tool send_message_to_robot."""
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -84,32 +103,23 @@ tools = [
     {
         "type": "function",
         "function": {
-            "name": "send_message_to_hub",
-            "description": "Just put a message to the hub. Use this tool to send the code in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' to the hub when you find it in the response from API. The code is in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'. You should send only the code without any additional text. After sending the code, you should stop executing commands and end the conversation.",
+            "name": "get_current_status_mapping",
+            "description": "Sending get request to https://hub.ag3nts.org/reactor_preview.html to get current map status. Use this tool to understand the current layout of the map, including the position of the robot, the goal, and the moving blocks. This information is crucial for planning your moves and avoiding collisions.",
             "parameters": {
-                "type": "object",
-                "properties": {
-                    "message": {
-                        "type": "string",
-                        "description": "The message to send to the hub. This should be the code in format of 'ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'."
-                    }
-                },
-                "required": ["message"],
-                "additionalProperties": False
             }
         }
     },
     {
         "type": "function",
         "function": {
-            "name": "send_message_to_api",
-            "description": "Send a command to the API to execute on the system. Use this tool to execute commands on the system. Remember that you can only execute commands that do not require root access. NEVER EVER check /etc or /root or /proc/. Always check context of the response from API and react on this by modifying your next command.",
+            "name": "send_message_to_robot",
+            "description": "Send a command to the robot. The command should be a valid instruction such as 'start', 'right', 'left', 'wait', or 'reset'. Use this tool to control the robot's movements and actions as you navigate towards the goal while avoiding moving blocks.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "command": {
                         "type": "string",
-                        "description": "The command to execute on the system. This should be a valid CUSTOMED linux command that does not require root access."
+                        "description": "The command to execute on the robot. This should be a valid instruction such as 'start', 'right', 'left', 'wait', or 'reset'."
                     }
                 },
                 "required": ["command"],
@@ -120,38 +130,31 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-# part_debug_path = "Zadanie_12/logs" # DEBUG
-part_debug_path = "logs" # NORMAL RUN
+part_debug_path = "Zadanie_13/logs_robots" # DEBUG
+# part_debug_path = "logs_robots" # NORMAL RUN
 # Initialize separate message logs for each agent
 shell_log = []
 hub_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
-SHELL_LOG_FILE = f"shell_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-HUB_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+ROBOT_LOG_FILE = f"robot_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+RESPONSE_LOG_FILE = f"hub_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
 ########################################
-def send_message_to_hub(messages):
+def send_message_to_robot(messages):
     msg = json.loads(messages)
-    """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
     request = {
             "apikey": api_key_ai_devs_4_api,
-            "task": "firmware",
+            "task": "reactor",
             "answer": {
-                "confirmation": msg["message"]
+                "command": msg["message"]
                 }
             }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
     return submit_response.text
 
-def send_message_to_api(messages):
-    """ECCS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"""
-    msg = json.loads(messages)
-    request = {
-        "apikey": api_key_ai_devs_4_api,
-        "cmd": msg["command"]
-        }
-    submit_response = requests.post("https://hub.ag3nts.org/api/shell", json=request)
-    return submit_response.text
+def get_current_status_mapping():
+    response_map = requests.get("https://hub.ag3nts.org/reactor_preview.html")
+    return response_map.text
 
 ########################################
 
@@ -161,7 +164,7 @@ while True:
     response_gpt = client_azure.chat.completions.create(
             model=model_name_gpt,
             # max_tokens=4500,
-            max_completion_tokens=4500,
+            max_completion_tokens=1000,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -172,42 +175,42 @@ while True:
     hub_response = None
     
     if response.tool_calls and len(response.tool_calls) > 0:
-        if response.tool_calls[0].function.name == "send_message_to_hub":
+        if response.tool_calls[0].function.name == "send_message_to_robot":
             tool_called = response.tool_calls[0]
-            hub_response = send_message_to_hub(tool_called.function.arguments)
-            print(f"\nResponse from hub: {hub_response}")
-        elif response.tool_calls[0].function.name == "send_message_to_api":
+            robot_response = send_message_to_robot(tool_called.function.arguments)
+            print(f"\nResponse from robot: {robot_response}")
+            messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
+            messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+
+        elif response.tool_calls[0].function.name == "get_current_status_mapping":
             tool_called = response.tool_calls[0]
-            api_response = send_message_to_api(tool_called.function.arguments)
-            print(f"\nResponse from API: {api_response}")
-            if json.loads(api_response)['code'] == -9999:
+            http_response = get_current_status_mapping()
+            print(f"\nResponse from API: {http_response}")
+            if json.loads(http_response)['code'] == -9999:
                 time.sleep(60)  # Sleep for 60 seconds if rate limited
-            elif json.loads(api_response)['code'] == -733:
-                time.sleep(json.loads(api_response)['ban']['ttl_seconds'])
-            elif json.loads(api_response)['code'] == -735:
-                time.sleep(json.loads(api_response)['ban']['seconds_left'])
-            # elif json.loads(api_response)['code'] == -871:
+            elif json.loads(http_response)['code'] == -733:
+                time.sleep(json.loads(http_response)['ban']['ttl_seconds'])
+            elif json.loads(http_response)['code'] == -735:
+                time.sleep(json.loads(http_response)['ban']['seconds_left'])
+            # elif json.loads(http_response)['code'] == -871:
             #     time.sleep(60)  # Sleep for 60 seconds if invalid password
-            messages.append({"role": "function", "name": tool_called.function.name, "content": api_response}) # gpt-4o-mini
-            # messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": api_response}) # gpt-5.4-mini
-            messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then submit again using submit_drone_instructions tool."})
+            messages.append({"role": "function", "name": tool_called.function.name, "content": http_response}) # gpt-4o-mini
+            messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
 
     if response.content:
         messages.append({"role": "assistant", "content": response.content})
        
 
     if response.content:
-        with open(f"{part_debug_path}/{SHELL_LOG_FILE}", 'a+') as f:
+        with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
             json.dump({"request": messages, "response": response.content}, f, indent=2)
     if api_response:
-        with open(f"{part_debug_path}/{SHELL_LOG_FILE}", 'a+') as f:
+        with open(f"{part_debug_path}/{ROBOT_LOG_FILE}", 'a+') as f:
             json.dump({"request": tool_called.function.arguments, "response": json.loads(api_response)}, f, indent=2)
-    if hub_response:
-        with open(f"{part_debug_path}/{HUB_LOG_FILE}", 'a+') as f:
-            json.dump({"request": tool_called.function.arguments, "response": json.loads(hub_response)}, f, indent=2)
+
 
 #############################
-    if cnt > 198:
+    if cnt > 4:
         break
     cnt += 1
 
