@@ -29,7 +29,7 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 # client2 = OpenAI(api_key=my_api_key)
 
 #################### RUN NGROK ##########################
-# 'ngrok http 9993' # RUN LOCAL SERVER ON PORT 9993
+# 'ngrok http 9993' # RUN LOCAL SERVER ON PORT 9990
 
 #################### VARUABLES ##########################
 # messages = []
@@ -119,7 +119,7 @@ tools = [
         }
     }
 ]
-
+cnt = 0
 client = OpenAI(api_key=my_api_key)
 # part_debug_path = "Zadanie_14\\logs_conversation" # DEBUG
 part_debug_path = "logs_conversation" # NORMAL RUN
@@ -130,7 +130,7 @@ CONVERSATION_LOG_FILE = f"conversation_log_{datetime.datetime.now().strftime('%Y
 def get_data_batches():
     with open("merged_data.json", 'r', encoding='utf-8') as file:
         data = json.load(file)
-    n = 50
+    n = 60
     batch_size = (len(data) + n - 1) // n  # ceil division
     batches = [data[i*batch_size:(i+1)*batch_size] for i in range(n)]
     return [b for b in batches if b]  # drop empty batches if data < 100 entries
@@ -194,7 +194,8 @@ def find_in_file(messages):
                 found_cities.extend(cities)
         except Exception:
             pass
-        print(f"ANSWER: {response_azure.choices[0].message.content}")
+        cnt += 1
+        print(f"ANSWER {cnt}: {response_azure.choices[0].message.content}")
 
     found_cities = list(dict.fromkeys(found_cities))
     if found_cities:
