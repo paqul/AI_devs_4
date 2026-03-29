@@ -130,8 +130,8 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-part_debug_path = "Zadanie_13/logs_robots" # DEBUG
-# part_debug_path = "logs_robots" # NORMAL RUN
+# part_debug_path = "Zadanie_13/logs_robots" # DEBUG
+part_debug_path = "logs_robots" # NORMAL RUN
 # Initialize separate message logs for each agent
 shell_log = []
 hub_log = []
@@ -213,7 +213,7 @@ while True:
 
 
 #############################
-    if cnt > 4:
+    if cnt > 24:
         break
     cnt += 1
 
