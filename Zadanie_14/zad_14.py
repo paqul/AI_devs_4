@@ -130,7 +130,7 @@ CONVERSATION_LOG_FILE = f"conversation_log_{datetime.datetime.now().strftime('%Y
 def get_data_batches():
     with open("merged_data.json", 'r', encoding='utf-8') as file:
         data = json.load(file)
-    n = 6
+    n = 10
     batch_size = (len(data) + n - 1) // n  # ceil division
     batches = [data[i*batch_size:(i+1)*batch_size] for i in range(n)]
     return [b for b in batches if b]  # drop empty batches if data < 100 entries
