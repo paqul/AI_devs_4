@@ -137,7 +137,6 @@ def get_data_batches():
 
 # ########################################
 def find_in_file(messages):
-    # --- Unified input parsing ---
     command = None
     try:
         msg = json.loads(messages)
@@ -165,23 +164,19 @@ def find_in_file(messages):
             command = messages.strip()
         else:
             return json.dumps({"error": "Request body is not valid JSON and not a valid string query."})
-
     if not command:
         return json.dumps({"error": "Missing required field 'command', 'query', or 'question' in params, and input is not a valid query string."})
 
-    # --- Process each batch through LLM, collect cities ---
     batches = get_data_batches()
     query = command
     found_cities = []
-
     batch_system = (
         "You are a data search assistant. Given a list of data entries and a query, "
         "find all cities where the queried item is available. "
         "Each entry is [city_code, city_name, item_code, item_name]. "
         "Return ONLY a JSON object in the format: {\"cities\": [\"city1\", \"city2\"]}. "
-        "If nothing is found, return {\"cities\": []}."
+        "If nothing is found, try check one more time."
     )
-
     for batch in batches:
         batch_message = f"Query: '{query}'\nData: {json.dumps(batch, ensure_ascii=False)}"
         response_azure = client_azure.chat.completions.create(
@@ -201,14 +196,11 @@ def find_in_file(messages):
         except Exception:
             pass
 
-    # Deduplicate while preserving order
     found_cities = list(dict.fromkeys(found_cities))
-
     if found_cities:
         output = ", ".join(found_cities)
     else:
         output = f"No cities found for query: '{query}'"
-
     return json.dumps({"output": output})
 
 
@@ -251,6 +243,30 @@ class MyHandler(BaseHTTPRequestHandler):
         try:
             request_str = post_data.decode('utf-8')
             print(f"\nReceived POST request with data: {request_str}")
+
+            # Check if the user signals they are done with their task
+            try:
+                req_obj = json.loads(request_str)
+                is_done = (
+                    isinstance(req_obj, dict) and (
+                        req_obj.get("action") in ("done", "finish", "completed") or
+                        req_obj.get("done") is True or
+                        req_obj.get("status") in ("done", "finished", "completed")
+                    )
+                )
+            except Exception:
+                is_done = False
+
+            if is_done:
+                print("\nUser signaled task completion — calling final_message()")
+                final_result = final_message()
+                print(f"\nFinal message response: {final_result}")
+                self.send_response(200)
+                self.send_header("Content-type", "application/json")
+                self.end_headers()
+                self.wfile.write(final_result.encode("utf-8"))
+                return
+
             response_text = find_in_file(request_str)
             print(f"\nResponse to send back: {response_text}")
 
