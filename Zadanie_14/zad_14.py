@@ -121,35 +121,96 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-# part_debug_path = "Zadanie_14/logs_conversation" # DEBUG
+# part_debug_path = "Zadanie_14\\logs_conversation" # DEBUG
 part_debug_path = "logs_conversation" # NORMAL RUN
 conversation_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 CONVERSATION_LOG_FILE = f"conversation_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
+def get_data_batches():
+    with open("merged_data.json", 'r', encoding='utf-8') as file:
+        data = json.load(file)
+    batch_size = (len(data) + 3) // 4  # ceil division
+    batches = [data[i*batch_size:(i+1)*batch_size] for i in range(4)]
+    return batches
+
+
 # ########################################
 def find_in_file(messages):
-    # example_request = {
-    # "params": "wartość przekazana przez agenta"
-    # }
-    # output = {
-    # "output": "odpowiedź dla agenta"
-    # }
-    msg = json.loads(messages)
-    request = {
-            "apikey": api_key_ai_devs_4_api,
-            "task": "reactor",
-            "answer": {
-                "params": msg["params"]
-                }
-            }
-    submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
+    # --- Unified input parsing ---
+    command = None
+    try:
+        msg = json.loads(messages)
+        if isinstance(msg, dict):
+            for key in ("command", "query", "question"):
+                if key in msg:
+                    command = msg[key]
+                    break
+            if command is None and "params" in msg:
+                try:
+                    params_obj = json.loads(msg["params"]) if isinstance(msg["params"], str) else msg["params"]
+                    if isinstance(params_obj, dict):
+                        for key in ("command", "query", "question"):
+                            if key in params_obj:
+                                command = params_obj[key]
+                                break
+                    else:
+                        command = str(params_obj).strip()
+                except Exception:
+                    command = str(msg["params"]).strip() if msg["params"] else None
+        else:
+            command = str(msg).strip()
+    except Exception:
+        if isinstance(messages, str) and messages.strip():
+            command = messages.strip()
+        else:
+            return json.dumps({"error": "Request body is not valid JSON and not a valid string query."})
 
-    #HERE ADD TO CHECK TOOL ? ?!? 
-    with open(file_path_debug, 'r') as file:
-        data = json.load(file)
+    if not command:
+        return json.dumps({"error": "Missing required field 'command', 'query', or 'question' in params, and input is not a valid query string."})
 
-    return submit_response.text
+    # --- Process each batch through LLM, collect cities ---
+    batches = get_data_batches()
+    query = command
+    found_cities = []
+
+    batch_system = (
+        "You are a data search assistant. Given a list of data entries and a query, "
+        "find all cities where the queried item is available. "
+        "Each entry is [city_code, city_name, item_code, item_name]. "
+        "Return ONLY a JSON object in the format: {\"cities\": [\"city1\", \"city2\"]}. "
+        "If nothing is found, return {\"cities\": []}."
+    )
+
+    for batch in batches:
+        batch_message = f"Query: '{query}'\nData: {json.dumps(batch, ensure_ascii=False)}"
+        response_azure = client_azure.chat.completions.create(
+            model=model_name_gpt,
+            max_completion_tokens=500,
+            messages=[
+                {"role": "system", "content": batch_system},
+                {"role": "user", "content": batch_message}
+            ],
+            response_format={"type": "json_object"},
+        )
+        try:
+            result_obj = json.loads(response_azure.choices[0].message.content)
+            cities = result_obj.get("cities", [])
+            if isinstance(cities, list):
+                found_cities.extend(cities)
+        except Exception:
+            pass
+
+    # Deduplicate while preserving order
+    found_cities = list(dict.fromkeys(found_cities))
+
+    if found_cities:
+        output = ", ".join(found_cities)
+    else:
+        output = f"No cities found for query: '{query}'"
+
+    return json.dumps({"output": output})
+
 
 def final_message():
     msg = {
@@ -188,9 +249,20 @@ class MyHandler(BaseHTTPRequestHandler):
         post_data = self.rfile.read(content_length)
 
         try:
-            print(f"\nReceived POST request with data: {post_data.decode('utf-8')}")
-            response_text = find_in_file(post_data.decode('utf-8'))
+            request_str = post_data.decode('utf-8')
+            print(f"\nReceived POST request with data: {request_str}")
+            response_text = find_in_file(request_str)
             print(f"\nResponse to send back: {response_text}")
+
+            # Log request and response
+            log_entry = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "request": request_str,
+                "response": response_text
+            }
+            with open(CONVERSATION_LOG_FILE, 'a', encoding='utf-8') as log_file:
+                log_file.write(json.dumps(log_entry, ensure_ascii=False) + '\n')
+
             self.send_response(200)
             self.send_header("Content-type", "application/json")
             self.end_headers()
