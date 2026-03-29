@@ -1,8 +1,4 @@
-import os
 import json
-import time
-import requests
-import sys
 from pathlib import Path
 
 csv_cities_path = "Zadanie_14/cities.csv"
@@ -30,18 +26,10 @@ def merger_csv_files(item_path, connections_path, cities_path):
                         final_data.append((city_code_connection, city_name, item_code_connection, item_name))
     return final_data
 
-def save_to_json(data, file_name):
+def save_to_json(file_name):
+    merged_data = merger_csv_files(csv_items_path, csv_connections_path, csv_cities_path)
     with open(file_name, 'w') as json_file:
-        json.dump(data, json_file, indent=4)
+        json.dump(merged_data, json_file, indent=4)
+    return file_name
 
-
-merged_data = merger_csv_files(csv_items_path, csv_connections_path, csv_cities_path)
-print(f"Total merged entries: {len(merged_data)}")
-print(merged_data)
-
-save_to_json(merged_data, "merged_data.json")
-
-
-
-
-
+# name_of_file = save_to_json("merged_data.json")
