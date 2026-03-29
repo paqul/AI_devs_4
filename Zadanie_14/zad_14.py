@@ -170,7 +170,8 @@ def find_in_file(messages):
     query = command
     found_cities = []
     batch_system = (
-        """You are a strict data lookup assistant. You will receive a list of data entries and a search query.
+        """REMEMBER LANGUAGE: POLISH. You MUST answer in Polish, even if the question is in another language. Always answer in Polish.
+        You are a strict data lookup assistant. You will receive a list of data entries and a search query.
         Each entry has the format: [city_code, city_name, item_code, item_name].
         ⚠️ CRITICAL: Never confuse similar-looking values (24V ≠ 48V, 100W ≠ 10W). When in doubt, return no match.
         YOUR TASK — follow these rules in order:
@@ -191,7 +192,11 @@ def find_in_file(messages):
         - If no entries match, return {\"cities\": []}.
         Return ONLY a JSON object: {\"cities\": [\"city_name1\", \"city_name2\", ...]}"""
     )
+    # Turbina Dolmatowo Skolwin Rzeszow
+    # akumulator Dolmatowo Skolwin Jaworzno
+    # inwerter Dolmatowo Skolwin Bydgoszcz
     for batch in batches:
+        batch_message = None
         batch_message = f"Query: '{query}'\nData: {json.dumps(batch, ensure_ascii=False)}"
         response_azure = client_azure.chat.completions.create(
             model=model_name_gpt,

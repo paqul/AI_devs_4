@@ -1,0 +1,3 @@
+{"request": "{\"params\":\"{\\\"query\\\":\\\"Turbina wiatrowa mająca 48V i moc 400W\\\"}\"}", "response": "{\"output\": \"Rzeszow, Skolwin, Domatowo\"}"}
+{"request": "{\"params\":\"{\\\"query\\\":\\\"akumulator pod 48V\\\"}\"}", "response": "{\"output\": \"Domatowo, Rzeszow, Jaworzno, Skolwin, Bydgoszcz\"}"}
+{"request": "{\"params\":\"{\\\"query\\\":\\\"inwerter który pasuje pod 48V\\\"}\"}", "response": "{\"output\": \"Domatowo, Rzeszow, Jaworzno, Skolwin, Bydgoszcz\"}"}
