@@ -94,9 +94,7 @@ ALLOWED OPERATIONS:
 
 ═══════════════════════════════════════════════════════════"""
 
-first_message = """As a first message, listen your instinct and execute tool post_data_about_movement_rules or check current layout of the map.
-This will be the first step to gather information about the map and plan your route to the destination point.
-Remember, your main goal is to reach the destination point safely, so gather as much information as possible before making your move."""
+first_message = """As a first message, listen your instinct and execute tool post_data_about_movement_rules and send phrase 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool. This will give you information about the terrain and movement rules, which is crucial for planning your route and resource management."""
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -109,8 +107,10 @@ tools = [
         "function": {
             "name": "post_data_about_movement_rules",
             "description": "Send message to get notes about movement rules and terrain.",
-            "parameters": {
-            }
+            "parameters": {"query": {
+                "type": "string",
+                "description": "A natural language query or keywords to get information about movement rules and terrain. Example: 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool."
+            }}
         }
     },
     {
@@ -193,7 +193,7 @@ while True:
 
         elif response.tool_calls[0].function.name == "post_data_about_movement_rules":
             tool_called = response.tool_calls[0]
-            http_response = post_data_about_movement_rules(tool_called.function.arguments['message'])
+            http_response = post_data_about_movement_rules(tool_called.function.arguments)
             print(f"\nResponse from API: {http_response}")
             if json.loads(http_response)['code'] == -9999:
                 time.sleep(60)  # Sleep for 60 seconds if rate limited
