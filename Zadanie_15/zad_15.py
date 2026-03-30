@@ -84,7 +84,7 @@ ALLOWED OPERATIONS:
 ✓ Execute 'down' move on the south 
 ✓ Execute 'left' move on the west
 ✓ Execute 'right' move on the east
-✓ Execute 'wehicle_name' move to choose the car for the trip
+✓ Execute 'vehicle_name' move to choose the car for the trip
 
 ═══════════════════════════════════════════════════════════
 💡 STRATEGY TIPS
@@ -107,10 +107,16 @@ tools = [
         "function": {
             "name": "post_data_about_movement_rules",
             "description": "Send message to get notes about movement rules and terrain.",
-            "parameters": {"query": {
-                "type": "string",
-                "description": "A natural language query or keywords to get information about movement rules and terrain. Example: 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool."
-            }}
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "A natural language query or keywords to get information about movement rules and terrain. Example: 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool."
+                    }
+                },
+                "required": ["query"]
+            }
         }
     },
     {
@@ -157,7 +163,7 @@ def final_request():
     submit_response ={
         "apikey": api_key_ai_devs_4_api,
         "task": "savethem",
-        "answer": ["wehicle_name", "right", "right", "up", "down", "up","..."]
+        "answer": ["vehicle_name", "right", "right", "up", "down", "up","..."]
     }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=submit_response)
     return submit_response.text
@@ -219,7 +225,7 @@ while True:
 
 
 #############################
-    if cnt > 54:
+    if cnt > 94:
         break
     cnt += 1
 
