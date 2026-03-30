@@ -1,0 +1,91 @@
+{
+  "request": [
+    {
+      "role": "system",
+      "content": "You are a logistics planning assistant helping to navigate a 10x10 grid map.\nYour goal is to find the most efficient route from the starting position to the destination city of Skolwin,\nwhile managing limited resources: 10 food portions and 10 fuel units.\n\nTerrain tiles: S=start, G=goal, R=rock (blocked), T=tree (blocked), W=water (blocked), .=passable.\nValid moves: up, down, left, right (only on passable tiles).\nAvailable travel modes: walk, horse, car, rocket. Use 'dismount' to leave a vehicle and continue on foot.\n\nWorkflow:\n1. Use the post_data_about_movement_rules tool to search for terrain and movement information.\n2. Explore any additional tools returned by the search (e.g. books, maps).\n3. Use the maps tool with the destination city name to get the terrain layout.\n4. Plan a route that avoids blocked tiles and stays within resource limits.\n5. When ready, submit the command sequence using the final_request tool.\n\nAlways use one tool at a time and update your plan based on each response."
+    },
+    {
+      "role": "user",
+      "content": "Please use the post_data_about_movement_rules tool with the query 'movement rules and terrain types' to start gathering information for route planning."
+    },
+    {
+      "role": "function",
+      "name": "post_data_about_movement_rules",
+      "content": "{\"code\":210,\"message\":\"Matching tools found.\",\"query\":\"movement rules and terrain types\",\"tools\":[{\"name\":\"maps\",\"url\":\"/api/maps\",\"description\":\"Terrain maps and map-related location resources.\",\"parameter\":\"query\",\"score\":5,\"matched_keywords\":[\"terrain\"]}]}"
+    },
+    {
+      "role": "user",
+      "content": "Toolsearch returned new tools you can now use: maps (score=5): Terrain maps and map-related location resources.. These tools are now available to you. Use the most relevant one to gather more information."
+    },
+    {
+      "role": "function",
+      "name": "maps",
+      "content": "{\n    \"code\": -716,\n    \"message\": \"I don't have maps for such a city.\"\n}"
+    },
+    {
+      "role": "user",
+      "content": "The tool 'maps' responded: {\n    \"code\": -716,\n    \"message\": \"I don't have maps for such a city.\"\n}. Use this information to refine your route plan."
+    },
+    {
+      "role": "function",
+      "name": "maps",
+      "content": "{\"code\":241,\"message\":\"Map found.\",\"cityName\":\"Skolwin\",\"map\":[[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\"],[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\"],[\".\",\"T\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\"T\",\".\",\".\",\".\",\"W\",\".\",\"G\",\".\"],[\".\",\".\",\".\",\".\",\"R\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\".\",\"R\",\"R\",\".\",\"W\",\"W\",\".\",\".\"],[\"S\",\"R\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\",\".\"]],\"text\":\"........WW\\n.......WW.\\n.T....WW..\\n......W...\\n..T...W.G.\\n....R.W...\\n...RR.WW..\\nSR.....W..\\n......WW..\\n.....WW...\"}"
+    },
+    {
+      "role": "user",
+      "content": "The tool 'maps' responded: {\"code\":241,\"message\":\"Map found.\",\"cityName\":\"Skolwin\",\"map\":[[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\"],[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\"],[\".\",\"T\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\"T\",\".\",\".\",\".\",\"W\",\".\",\"G\",\".\"],[\".\",\".\",\".\",\".\",\"R\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\".\",\"R\",\"R\",\".\",\"W\",\"W\",\".\",\".\"],[\"S\",\"R\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\",\".\"]],\"text\":\"........WW\\n.......WW.\\n.T....WW..\\n......W...\\n..T...W.G.\\n....R.W...\\n...RR.WW..\\nSR.....W..\\n......WW..\\n.....WW...\"}. Use this information to refine your route plan."
+    },
+    {
+      "role": "assistant",
+      "content": "It seems we haven't yet specified the city name for the map query. Let me gather the map specifically for Skolwin so that we can proceed with the route planning effectively."
+    }
+  ],
+  "response": "It seems we haven't yet specified the city name for the map query. Let me gather the map specifically for Skolwin so that we can proceed with the route planning effectively."
+}{
+  "request": [
+    {
+      "role": "system",
+      "content": "You are a logistics planning assistant helping to navigate a 10x10 grid map.\nYour goal is to find the most efficient route from the starting position to the destination city of Skolwin,\nwhile managing limited resources: 10 food portions and 10 fuel units.\n\nTerrain tiles: S=start, G=goal, R=rock (blocked), T=tree (blocked), W=water (blocked), .=passable.\nValid moves: up, down, left, right (only on passable tiles).\nAvailable travel modes: walk, horse, car, rocket. Use 'dismount' to leave a vehicle and continue on foot.\n\nWorkflow:\n1. Use the post_data_about_movement_rules tool to search for terrain and movement information.\n2. Explore any additional tools returned by the search (e.g. books, maps).\n3. Use the maps tool with the destination city name to get the terrain layout.\n4. Plan a route that avoids blocked tiles and stays within resource limits.\n5. When ready, submit the command sequence using the final_request tool.\n\nAlways use one tool at a time and update your plan based on each response."
+    },
+    {
+      "role": "user",
+      "content": "Please use the post_data_about_movement_rules tool with the query 'movement rules and terrain types' to start gathering information for route planning."
+    },
+    {
+      "role": "function",
+      "name": "post_data_about_movement_rules",
+      "content": "{\"code\":210,\"message\":\"Matching tools found.\",\"query\":\"movement rules and terrain types\",\"tools\":[{\"name\":\"maps\",\"url\":\"/api/maps\",\"description\":\"Terrain maps and map-related location resources.\",\"parameter\":\"query\",\"score\":5,\"matched_keywords\":[\"terrain\"]}]}"
+    },
+    {
+      "role": "user",
+      "content": "Toolsearch returned new tools you can now use: maps (score=5): Terrain maps and map-related location resources.. These tools are now available to you. Use the most relevant one to gather more information."
+    },
+    {
+      "role": "function",
+      "name": "maps",
+      "content": "{\n    \"code\": -716,\n    \"message\": \"I don't have maps for such a city.\"\n}"
+    },
+    {
+      "role": "user",
+      "content": "The tool 'maps' responded: {\n    \"code\": -716,\n    \"message\": \"I don't have maps for such a city.\"\n}. Use this information to refine your route plan."
+    },
+    {
+      "role": "function",
+      "name": "maps",
+      "content": "{\"code\":241,\"message\":\"Map found.\",\"cityName\":\"Skolwin\",\"map\":[[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\"],[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\"],[\".\",\"T\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\"T\",\".\",\".\",\".\",\"W\",\".\",\"G\",\".\"],[\".\",\".\",\".\",\".\",\"R\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\".\",\"R\",\"R\",\".\",\"W\",\"W\",\".\",\".\"],[\"S\",\"R\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\",\".\"]],\"text\":\"........WW\\n.......WW.\\n.T....WW..\\n......W...\\n..T...W.G.\\n....R.W...\\n...RR.WW..\\nSR.....W..\\n......WW..\\n.....WW...\"}"
+    },
+    {
+      "role": "user",
+      "content": "The tool 'maps' responded: {\"code\":241,\"message\":\"Map found.\",\"cityName\":\"Skolwin\",\"map\":[[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\"],[\".\",\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\"],[\".\",\"T\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\"T\",\".\",\".\",\".\",\"W\",\".\",\"G\",\".\"],[\".\",\".\",\".\",\".\",\"R\",\".\",\"W\",\".\",\".\",\".\"],[\".\",\".\",\".\",\"R\",\"R\",\".\",\"W\",\"W\",\".\",\".\"],[\"S\",\"R\",\".\",\".\",\".\",\".\",\".\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\"],[\".\",\".\",\".\",\".\",\".\",\"W\",\"W\",\".\",\".\",\".\"]],\"text\":\"........WW\\n.......WW.\\n.T....WW..\\n......W...\\n..T...W.G.\\n....R.W...\\n...RR.WW..\\nSR.....W..\\n......WW..\\n.....WW...\"}. Use this information to refine your route plan."
+    },
+    {
+      "role": "assistant",
+      "content": "It seems we haven't yet specified the city name for the map query. Let me gather the map specifically for Skolwin so that we can proceed with the route planning effectively."
+    },
+    {
+      "role": "assistant",
+      "content": "I now have the map and terrain data for Skolwin. Here's the information provided:\n\nText-based grid map:\n```\n........WW\n.......WW.\n.T....WW..\n......W...\n..T...W.G.\n....R.W...\n...RR.WW..\nSR.....W..\n......WW..\n.....WW...\n```\n\nLegend:\n- `S`: Starting point\n- `G`: Goal\n- `.`: Passable terrain\n- `W`: Water (blocked)\n- `R`: Rock (blocked)\n- `T`: Tree (blocked)\n\nWe'll need to avoid blocked tiles (`W`, `R`, `T`) while planning the route from `S` (Start) to `G` (Goal). \n\nResources:\n-"
+    }
+  ],
+  "response": "I now have the map and terrain data for Skolwin. Here's the information provided:\n\nText-based grid map:\n```\n........WW\n.......WW.\n.T....WW..\n......W...\n..T...W.G.\n....R.W...\n...RR.WW..\nSR.....W..\n......WW..\n.....WW...\n```\n\nLegend:\n- `S`: Starting point\n- `G`: Goal\n- `.`: Passable terrain\n- `W`: Water (blocked)\n- `R`: Rock (blocked)\n- `T`: Tree (blocked)\n\nWe'll need to avoid blocked tiles (`W`, `R`, `T`) while planning the route from `S` (Start) to `G` (Goal). \n\nResources:\n-"
+}

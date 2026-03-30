@@ -24,7 +24,7 @@ model_name_gpt = "gpt-4o"
 # over_seer_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
-# client = OpenAI(api_key=my_api_key)
+client = OpenAI(api_key=my_api_key)
 client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
 # client2 = OpenAI(api_key=my_api_key)
 
@@ -145,6 +145,7 @@ def post_data_about_movement_rules(message):
     return submit_response.text
 
 def final_request(message: list):
+    # json_message = json.loads(message)
     submit_response ={
         "apikey": api_key_ai_devs_4_api,
         "task": "savethem",
@@ -157,10 +158,10 @@ def final_request(message: list):
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
-    response_gpt = client_azure.chat.completions.create(
+    response_gpt = client.chat.completions.create(
             model=model_name_gpt,
             # max_tokens=4500,
-            max_completion_tokens=150,
+            max_completion_tokens=1500,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -177,6 +178,15 @@ while True:
             commands = args.get("query", args) if isinstance(args, dict) else args
             robot_response = final_request(commands)
             print(f"\nResponse from robot: {robot_response}")
+            try:
+                rob_obj = json.loads(robot_response)
+                code = rob_obj.get("code", 0)
+                msg = rob_obj.get("message", "")
+                summary = f"Server responded with code {code}: {msg}"
+                if code == -975:
+                    summary += " The command list must start with a vehicle choice: rocket, horse, walk, or car."
+            except Exception:
+                summary = robot_response
             if json.loads(robot_response)['code'] == -920:
                 pass
                 # messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message_to_robot"}) # gpt-4o-mini
