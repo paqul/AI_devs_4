@@ -29,16 +29,24 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
-system_prompt = f"""You are a Operational Logistician. Your task is plan resources and logistics operations for trip.
+system_prompt = """You are a logistics planning assistant helping to navigate a 10x10 grid map.
+Your goal is to find the most efficient route from the starting position to the destination city of Skolwin,
+while managing limited resources: 10 food portions and 10 fuel units.
 
-MAIN GOAL reach a destination point in the most efficient way possible, while managing resources and navigating terrain challenges.
-LEARN AND ADAPT from every API response!!
-Availble requests to API:
-- POST /api/toolsearch with body {{"apikey": api_key_ai_devs_4_api, "query": "<your_query_here>"}} to get notes about movement rules and terrain. Example query: "I need notes about movement rules and terrain" or different phrase according to JSON format required by the tool.
-- POST /verify with body {{"apikey": api_key_ai_devs_4_api, "task": "savethem", "answer": ["<your_array_command_here>"]}} to send final command to the robot. Example command: ["move forward 10 meters"].
-"""
+Terrain tiles: S=start, G=goal, R=rock (blocked), T=tree (blocked), W=water (blocked), .=passable.
+Valid moves: up, down, left, right (only on passable tiles).
+Available travel modes: walk, horse, car, rocket. Use 'dismount' to leave a vehicle and continue on foot.
 
-first_message = """As a first message, listen your instinct and execute tool post_data_about_movement_rules and send phrase 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool. This will give you information about the terrain and movement rules, which is crucial for planning your route and resource management."""
+Workflow:
+1. Use the post_data_about_movement_rules tool to search for terrain and movement information.
+2. Explore any additional tools returned by the search (e.g. books, maps).
+3. Use the maps tool with the destination city name to get the terrain layout.
+4. Plan a route that avoids blocked tiles and stays within resource limits.
+5. When ready, submit the command sequence using the final_request tool.
+
+Always use one tool at a time and update your plan based on each response."""
+
+first_message = "Please use the post_data_about_movement_rules tool with the query 'movement rules and terrain types' to start gathering information for route planning."
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -50,7 +58,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "post_data_about_movement_rules",
-            "description": "Send message to get notes about movement rules and terrain.",
+            "description": "Send message to get notes about movement in formation about movement rules and terrain. The content of the message should be a JSON object with the following format: {\"query\": \"<your_query_here>\"}.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -95,12 +103,45 @@ SAVETHEM_LOG_FILE = f"savethem_log{datetime.datetime.now().strftime('%Y%m%d_%H%M
 
 ########################################
 
+BASE_API_URL = "https://hub.ag3nts.org"
+dynamic_tools = {}  # name -> url of tools discovered via toolsearch
+
+def call_dynamic_tool(url: str, query: str):
+    response = requests.post(f"{BASE_API_URL}{url}", json={"apikey": api_key_ai_devs_4_api, "query": query})
+    return response.text
+
+def register_discovered_tools(discovered: list):
+    """Add newly discovered tools to the OpenAI tools list and dynamic_tools registry."""
+    for tool in discovered:
+        name = tool["name"]
+        if name not in dynamic_tools and name not in ("post_data_about_movement_rules", "final_request"):
+            dynamic_tools[name] = tool["url"]
+            tools.append({
+                "type": "function",
+                "function": {
+                    "name": name,
+                    "description": tool.get("description", f"Discovered tool: {name}"),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {
+                                "type": "string",
+                                "description": f"Query to send to the {name} tool."
+                            }
+                        },
+                        "required": ["query"]
+                    }
+                }
+            })
+
 def post_data_about_movement_rules(message):
+    json_message = json.loads(message)
     submit_response ={
         "apikey": api_key_ai_devs_4_api,
-        "query": message
+        "query": json_message['query']
         }
     submit_response = requests.post("https://hub.ag3nts.org/api/toolsearch", json=submit_response)
+    json_object = json.loads(submit_response.text)
     return submit_response.text
 
 def final_request(message: list):
@@ -119,7 +160,7 @@ while True:
     response_gpt = client_azure.chat.completions.create(
             model=model_name_gpt,
             # max_tokens=4500,
-            max_completion_tokens=1000,
+            max_completion_tokens=150,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -155,8 +196,50 @@ while True:
                 time.sleep(json.loads(http_response)['ban']['seconds_left'])
             # elif json.loads(http_response)['code'] == -871:
             #     time.sleep(60)  # Sleep for 60 seconds if invalid password
-            messages.append({"role": "function", "name": tool_called.function.name, "content": http_response}) # gpt-4o-mini
-            messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+            # Register any newly discovered tools
+            try:
+                resp_obj = json.loads(http_response)
+                if resp_obj.get("code") == 210 and "tools" in resp_obj:
+                    register_discovered_tools(resp_obj["tools"])
+                    tool_summary = ", ".join(
+                        f"{t['name']} (score={t['score']}): {t.get('description','')}"
+                        for t in resp_obj["tools"]
+                    )
+                    messages.append({"role": "function", "name": tool_called.function.name, "content": http_response})
+                    messages.append({"role": "user", "content": (
+                        f"Toolsearch returned new tools you can now use: {tool_summary}. "
+                        "These tools are now available to you. Use the most relevant one to gather more information."
+                    )})
+                else:
+                    messages.append({"role": "function", "name": tool_called.function.name, "content": http_response})
+                    messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+            except Exception:
+                messages.append({"role": "function", "name": tool_called.function.name, "content": http_response})
+                messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+
+        elif response.tool_calls[0].function.name in dynamic_tools:
+            tool_called = response.tool_calls[0]
+            args = json.loads(tool_called.function.arguments)
+            query = args.get("query", "")
+            dyn_response = call_dynamic_tool(dynamic_tools[tool_called.function.name], query)
+            print(f"\nResponse from dynamic tool '{tool_called.function.name}': {dyn_response}")
+            messages.append({"role": "function", "name": tool_called.function.name, "content": dyn_response})
+            try:
+                dyn_obj = json.loads(dyn_response)
+                if dyn_obj.get("code") == 220 and "notes" in dyn_obj:
+                    notes_summary = "\n".join(
+                        f"- {n['title']}: {n['content']}"
+                        for n in dyn_obj["notes"]
+                    )
+                    messages.append({"role": "user", "content": (
+                        f"The '{tool_called.function.name}' tool returned {dyn_obj.get('returned', '?')} notes.\n"
+                        f"{notes_summary}\n\n"
+                        "Review these notes and determine which tool to call next based on the information provided."
+                    )})
+                else:
+                    messages.append({"role": "user", "content": f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan."})
+            except Exception:
+                messages.append({"role": "user", "content": f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan."})
 
     if response.content:
         messages.append({"role": "assistant", "content": response.content})

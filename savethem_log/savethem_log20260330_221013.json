@@ -1,0 +1,35 @@
+{
+  "request": [
+    {
+      "role": "system",
+      "content": "You are a Operational Logistician. Your task is plan resources and logistics operations for trip.\n\nMAIN GOAL reach a destination point in the most efficient way possible, while managing resources and navigating terrain challenges.\nLEARN AND ADAPT from every API response!!\nAvailble requests to API:\n- POST /api/toolsearch with body {\"apikey\": api_key_ai_devs_4_api, \"query\": \"<your_query_here>\"} to get notes about movement rules and terrain. Example query: \"I need notes about movement rules and terrain\" or different phrase according to JSON format required by the tool.\n- POST /verify with body {\"apikey\": api_key_ai_devs_4_api, \"task\": \"savethem\", \"answer\": [\"<your_array_command_here>\"]} to send final command to the robot. Example command: [\"move forward 10 meters\"].\n"
+    },
+    {
+      "role": "user",
+      "content": "As a first message, listen your instinct and execute tool post_data_about_movement_rules and send phrase 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool. This will give you information about the terrain and movement rules, which is crucial for planning your route and resource management."
+    },
+    {
+      "role": "function",
+      "name": "post_data_about_movement_rules",
+      "content": "{\"code\":210,\"message\":\"Matching tools found.\",\"query\":\"I need notes about movement rules and terrain\",\"tools\":[{\"name\":\"books\",\"url\":\"/api/books\",\"description\":\"Old books and notebooks with various notes.\",\"parameter\":\"query\",\"score\":7,\"matched_keywords\":[\"notes\",\"note\"]},{\"name\":\"maps\",\"url\":\"/api/maps\",\"description\":\"Terrain maps and map-related location resources.\",\"parameter\":\"query\",\"score\":5,\"matched_keywords\":[\"terrain\"]}]}"
+    },
+    {
+      "role": "user",
+      "content": "The API responded: {\"code\":210,\"message\":\"Matching tools found.\",\"query\":\"I need notes about movement rules and terrain\",\"tools\":[{\"name\":\"books\",\"url\":\"/api/books\",\"description\":\"Old books and notebooks with various notes.\",\"parameter\":\"query\",\"score\":7,\"matched_keywords\":[\"notes\",\"note\"]},{\"name\":\"maps\",\"url\":\"/api/maps\",\"description\":\"Terrain maps and map-related location resources.\",\"parameter\":\"query\",\"score\":5,\"matched_keywords\":[\"terrain\"]}]}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."
+    },
+    {
+      "role": "function",
+      "name": "post_data_about_movement_rules",
+      "content": "{\"code\":210,\"message\":\"Matching tools found.\",\"query\":\"I need route movement rules extracted from books\",\"tools\":[{\"name\":\"books\",\"url\":\"/api/books\",\"description\":\"Old books and notebooks with various notes.\",\"parameter\":\"query\",\"score\":17,\"matched_keywords\":[\"book\",\"books\"]},{\"name\":\"maps\",\"url\":\"/api/maps\",\"description\":\"Terrain maps and map-related location resources.\",\"parameter\":\"query\",\"score\":4,\"matched_keywords\":[\"route\"]}]}"
+    },
+    {
+      "role": "user",
+      "content": "The API responded: {\"code\":210,\"message\":\"Matching tools found.\",\"query\":\"I need route movement rules extracted from books\",\"tools\":[{\"name\":\"books\",\"url\":\"/api/books\",\"description\":\"Old books and notebooks with various notes.\",\"parameter\":\"query\",\"score\":17,\"matched_keywords\":[\"book\",\"books\"]},{\"name\":\"maps\",\"url\":\"/api/maps\",\"description\":\"Terrain maps and map-related location resources.\",\"parameter\":\"query\",\"score\":4,\"matched_keywords\":[\"route\"]}]}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."
+    },
+    {
+      "role": "assistant",
+      "content": "The API response indicates there are additional resources available for obtaining information about movement rules and terrain. The provided tools, \"books\" and \"maps,\" are identified with their respective scores for relevance. \n\n**Analysis:**\n1. **Books**: Likely to contain old notes related to movement rules, procedures, or strategies for navigating various terrain types. This could provide general guidelines and insights.\n2. **Maps**: Likely to include specific terrain details, elevation, challenges, or other geographical data. These can help calculate and optimize an efficient route.\n\n**Decision:**\nTo gather the most comprehensive information about movement rules and terrain, I will need to access additional data from both resources. Adjusting instructions to extract data from \"books\" and \"maps\" together.\n\n### Next Steps:\nI'll query both tools simultaneously using their respective APIs to get notes on movement rules and detailed terrain maps.\n\nLet me proceed."
+    }
+  ],
+  "response": "The API response indicates there are additional resources available for obtaining information about movement rules and terrain. The provided tools, \"books\" and \"maps,\" are identified with their respective scores for relevance. \n\n**Analysis:**\n1. **Books**: Likely to contain old notes related to movement rules, procedures, or strategies for navigating various terrain types. This could provide general guidelines and insights.\n2. **Maps**: Likely to include specific terrain details, elevation, challenges, or other geographical data. These can help calculate and optimize an efficient route.\n\n**Decision:**\nTo gather the most comprehensive information about movement rules and terrain, I will need to access additional data from both resources. Adjusting instructions to extract data from \"books\" and \"maps\" together.\n\n### Next Steps:\nI'll query both tools simultaneously using their respective APIs to get notes on movement rules and detailed terrain maps.\n\nLet me proceed."
+}
