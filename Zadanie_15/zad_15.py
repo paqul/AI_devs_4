@@ -145,10 +145,10 @@ SAVETHEM_LOG_FILE = f"savethem_log{datetime.datetime.now().strftime('%Y%m%d_%H%M
 
 ########################################
 
-def post_data_about_movement_rules():
+def post_data_about_movement_rules(message):
     submit_response ={
         "apikey": api_key_ai_devs_4_api,
-        "query": "I need notes about movement rules and terrain"
+        "query": message
         }
     submit_response = requests.post("https://hub.ag3nts.org/api/toolsearch", json=submit_response)
     return submit_response.text
@@ -185,14 +185,15 @@ while True:
             robot_response = final_request()
             print(f"\nResponse from robot: {robot_response}")
             if json.loads(robot_response)['code'] == -920:
-                messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message_to_robot"}) # gpt-4o-mini
+                pass
+                # messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message_to_robot"}) # gpt-4o-mini
             else:
                 messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
                 messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
 
         elif response.tool_calls[0].function.name == "post_data_about_movement_rules":
             tool_called = response.tool_calls[0]
-            http_response = post_data_about_movement_rules()
+            http_response = post_data_about_movement_rules(tool_called.function.arguments['message'])
             print(f"\nResponse from API: {http_response}")
             if json.loads(http_response)['code'] == -9999:
                 time.sleep(60)  # Sleep for 60 seconds if rate limited
@@ -218,7 +219,7 @@ while True:
 
 
 #############################
-    if cnt > 4:
+    if cnt > 54:
         break
     cnt += 1
 
