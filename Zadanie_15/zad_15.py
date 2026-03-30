@@ -31,68 +31,12 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 messages = [] 
 system_prompt = f"""You are a Operational Logistician. Your task is plan resources and logistics operations for trip.
 
-═══════════════════════════════════════════════════════════
-🚨 CRITICAL RULES - READ FIRST 🚨
-═══════════════════════════════════════════════════════════
-
-1. Your MAIN GOAL planing a safe route for a car to reach the destination point on the map.
-The envoy must reach the city of Skolwin.
-The maps obtained are always 10x10 tiles and include rivers, trees, stones, etc.
-You have 10 food portions and 10 fuel units at your disposal.
-Each movement burns fuel (unless you're on foot) and food. Each vehicle has its own resource consumption parameters.
-The faster you move, the more fuel you burn, but the slower you go, the more provisions you consume. This requires careful planning.
-You can exit your chosen vehicle at any time and continue your journey on foot.
-The toolsearch tool can accept both natural language queries and keywords.
-All tools returned by toolsearch accept the "query" parameter and respond in JSON format, always returning the three best-matching results (they don't return all entries!).
-
-2. Map the environment:
-   - Use https://hub.ag3nts.org/savethem_preview.html to understand the current layout of the map.
-   - Marks on the map:
-        - 'S' starting position.
-        - 'G' MAIN GOAL - destination point.
-        - 'R' rock positions where blocks of road. 
-        - 'T' tree positions where blocks of road. 
-        - 'W' water positions where blocks of road. 
-        - '.' empty fields where you can move freely, and treat as safe.
-
-3. LEARN AND ADAPT from every API response:
-   - Note new status of Marks of the map revealed in responses.
-   - Adjust your strategy based on current layout of the map.
-   - Remember you can move ONLY 'right', 'left', 'up', 'down', on the empty fields.
-
-    
-═══════════════════════════════════════════════════════════
-🎯 MISSION OBJECTIVE
-═══════════════════════════════════════════════════════════
-
-STEPS TO SUCCESS:
-1. Start with tool post_data_about_movement_rules to discover available posibilities
-2. Use your instinct, base on information you gather from posibilieties, and plan your car choice, count resources on the way to the destination, and plan your route.
-3. Learn and adapt base on your plan and API responses.
-4. Plan your path to avoid collisions with  rocks, trees, and water.
-5. Count resources needed for the trip and make sure you have enough to reach the destination safely.
-6. Repat steps 3-5 until you reach all necessary information about resources like fuel, food, and the distance of the route to the destination.
-7. If you will be sure about the route and resources, use final_request tool to submit your plan and win the game
-
-═══════════════════════════════════════════════════════════
-⚙️ SYSTEM CONSTRAINTS
-═══════════════════════════════════════════════════════════
-
-ALLOWED OPERATIONS:
-✓ Read current status from map using post_data_about_movement_rules tool
-✓ Execute 'up' move on the north
-✓ Execute 'down' move on the south 
-✓ Execute 'left' move on the west
-✓ Execute 'right' move on the east
-✓ Execute 'vehicle_name' move to choose the car for the trip
-
-═══════════════════════════════════════════════════════════
-💡 STRATEGY TIPS
-═══════════════════════════════════════════════════════════
-
-- Execute commands ONE AT A TIME
-
-═══════════════════════════════════════════════════════════"""
+MAIN GOAL reach a destination point in the most efficient way possible, while managing resources and navigating terrain challenges.
+LEARN AND ADAPT from every API response!!
+Availble requests to API:
+- POST /api/toolsearch with body {{"apikey": api_key_ai_devs_4_api, "query": "<your_query_here>"}} to get notes about movement rules and terrain. Example query: "I need notes about movement rules and terrain" or different phrase according to JSON format required by the tool.
+- POST /verify with body {{"apikey": api_key_ai_devs_4_api, "task": "savethem", "answer": ["<your_array_command_here>"]}} to send final command to the robot. Example command: ["move forward 10 meters"].
+"""
 
 first_message = """As a first message, listen your instinct and execute tool post_data_about_movement_rules and send phrase 'I need notes about movement rules and terrain' or different phrase according to JSON format required by the tool. This will give you information about the terrain and movement rules, which is crucial for planning your route and resource management."""
 system_message = {"role": "system", "content": system_prompt}
@@ -159,11 +103,11 @@ def post_data_about_movement_rules(message):
     submit_response = requests.post("https://hub.ag3nts.org/api/toolsearch", json=submit_response)
     return submit_response.text
 
-def final_request():
+def final_request(message: list):
     submit_response ={
         "apikey": api_key_ai_devs_4_api,
         "task": "savethem",
-        "answer": ["vehicle_name", "right", "right", "up", "down", "up","..."]
+        "answer": message
     }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=submit_response)
     return submit_response.text
@@ -188,7 +132,9 @@ while True:
     if response.tool_calls and len(response.tool_calls) > 0:
         if response.tool_calls[0].function.name == "final_request":
             tool_called = response.tool_calls[0]
-            robot_response = final_request()
+            args = json.loads(tool_called.function.arguments)
+            commands = args.get("query", args) if isinstance(args, dict) else args
+            robot_response = final_request(commands)
             print(f"\nResponse from robot: {robot_response}")
             if json.loads(robot_response)['code'] == -920:
                 pass
@@ -225,7 +171,10 @@ while True:
 
 
 #############################
-    if cnt > 94:
+    if cnt > 0 and cnt % 20 == 0:
+        messages.append({"role": "user", "content": f"You have completed {cnt} iterations. Based on all the information gathered so far, please submit your best current route plan now using the final_request tool. Do not wait — use what you know."})
+
+    if cnt > 99:
         break
     cnt += 1
 
