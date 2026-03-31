@@ -21,7 +21,7 @@ import datetime
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4-mini"
-model_name_gpt = "gpt-5.4"
+model_name_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
@@ -267,7 +267,7 @@ def analyze_failure(commands: list, reason: str) -> dict:
     else:
         category = "unknown"
         tip = f"Unknown failure: {reason}. Review commands and map carefully."
-
+# rocket -> up -> right -> right -> up -> right -> up -> right -> right -> dismoutn -> right -> right->  right!
     return {
         "commands": commands,
         "vehicle": vehicle,
