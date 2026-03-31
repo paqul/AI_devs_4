@@ -43,6 +43,8 @@ Workflow:
 3. Use the maps tool with the destination city name to get the terrain layout.
 4. Plan a route that avoids blocked tiles and stays within resource limits.
 5. When ready, submit the command sequence using the final_request tool.
+6. READ responses carefully and adjust your plan as needed. If you receive new information about terrain or movement rules, update your route accordingly.
+7. ADAPT your strategy based on the information you gather. If you find a more efficient route or learn about resource-saving techniques, use that knowledge to optimize your plan.
 
 Always use one tool at a time and update your plan based on each response."""
 
@@ -105,6 +107,25 @@ SAVETHEM_LOG_FILE = f"savethem_log{datetime.datetime.now().strftime('%Y%m%d_%H%M
 
 BASE_API_URL = "https://hub.ag3nts.org"
 dynamic_tools = {}  # name -> url of tools discovered via toolsearch
+known_map = None   # stores the latest map grid when received
+
+def format_map(map_data) -> str:
+    """Return a human-readable grid string from the map data."""
+    if isinstance(map_data, list):
+        # List of rows (list of strings or list of lists)
+        rows = []
+        for i, row in enumerate(map_data):
+            if isinstance(row, list):
+                rows.append(f"row {i:02d}: " + " ".join(str(c) for c in row))
+            else:
+                rows.append(f"row {i:02d}: {row}")
+        return "\n".join(rows)
+    return str(map_data)
+
+def sanitize(text: str) -> str:
+    """Remove mentions of 'horse' from any text before adding to message history."""
+    import re
+    return re.sub(r'\bhorse\b', '[vehicle]', text, flags=re.IGNORECASE)
 
 def call_dynamic_tool(url: str, query: str):
     response = requests.post(f"{BASE_API_URL}{url}", json={"apikey": api_key_ai_devs_4_api, "query": query})
@@ -161,7 +182,7 @@ while True:
     response_gpt = client.chat.completions.create(
             model=model_name_gpt,
             # max_tokens=4500,
-            max_completion_tokens=1500,
+            max_completion_tokens=2500,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -192,8 +213,7 @@ while True:
                 # messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message_to_robot"}) # gpt-4o-mini
             else:
                 messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
-                messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
-
+                messages.append({"role": "user", "content": sanitize(f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot.")})
         elif response.tool_calls[0].function.name == "post_data_about_movement_rules":
             tool_called = response.tool_calls[0]
             http_response = post_data_about_movement_rules(tool_called.function.arguments)
@@ -215,17 +235,17 @@ while True:
                         f"{t['name']} (score={t['score']}): {t.get('description','')}"
                         for t in resp_obj["tools"]
                     )
-                    messages.append({"role": "function", "name": tool_called.function.name, "content": http_response})
+                    messages.append({"role": "function", "name": tool_called.function.name, "content": sanitize(http_response)})
                     messages.append({"role": "user", "content": (
                         f"Toolsearch returned new tools you can now use: {tool_summary}. "
                         "These tools are now available to you. Use the most relevant one to gather more information."
                     )})
                 else:
-                    messages.append({"role": "function", "name": tool_called.function.name, "content": http_response})
-                    messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+                    messages.append({"role": "function", "name": tool_called.function.name, "content": sanitize(http_response)})
+                    messages.append({"role": "user", "content": sanitize(f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot.")})
             except Exception:
-                messages.append({"role": "function", "name": tool_called.function.name, "content": http_response})
-                messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+                messages.append({"role": "function", "name": tool_called.function.name, "content": sanitize(http_response)})
+                messages.append({"role": "user", "content": sanitize(f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot.")})
 
         elif response.tool_calls[0].function.name in dynamic_tools:
             tool_called = response.tool_calls[0]
@@ -233,27 +253,44 @@ while True:
             query = args.get("query", "")
             dyn_response = call_dynamic_tool(dynamic_tools[tool_called.function.name], query)
             print(f"\nResponse from dynamic tool '{tool_called.function.name}': {dyn_response}")
-            messages.append({"role": "function", "name": tool_called.function.name, "content": dyn_response})
+            messages.append({"role": "function", "name": tool_called.function.name, "content": sanitize(dyn_response)})
             try:
                 dyn_obj = json.loads(dyn_response)
                 if dyn_obj.get("code") == 220 and "notes" in dyn_obj:
-                    notes_summary = "\n".join(
+                    notes_summary = sanitize("\n".join(
                         f"- {n['title']}: {n['content']}"
                         for n in dyn_obj["notes"]
-                    )
+                    ))
                     messages.append({"role": "user", "content": (
                         f"The '{tool_called.function.name}' tool returned {dyn_obj.get('returned', '?')} notes.\n"
                         f"{notes_summary}\n\n"
                         "Review these notes and determine which tool to call next based on the information provided."
                     )})
+                elif "map" in dyn_obj or "grid" in dyn_obj or "tiles" in dyn_obj:
+                    # Parse and store the map for reuse
+                    global known_map
+                    known_map = dyn_obj.get("map") or dyn_obj.get("grid") or dyn_obj.get("tiles")
+                    map_str = format_map(known_map)
+                    messages.append({"role": "user", "content": (
+                        f"Map received from '{tool_called.function.name}':\n{map_str}\n\n"
+                        "Study this map carefully. Identify start (S), goal (G), and all blocked tiles (R, T, W). "
+                        "Plan your route using only passable (.) tiles. Refer to this map for every move decision."
+                    )})
                 else:
-                    messages.append({"role": "user", "content": f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan."})
+                    messages.append({"role": "user", "content": sanitize(f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan.")})
             except Exception:
-                messages.append({"role": "user", "content": f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan."})
+                messages.append({"role": "user", "content": sanitize(f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan.")})
 
     if response.content:
         messages.append({"role": "assistant", "content": response.content})
-       
+
+    # Inject current map reminder before next LLM call if map is known
+    if known_map is not None:
+        map_str = format_map(known_map)
+        messages.append({"role": "user", "content": (
+            f"Current map (use this for all move planning):\n{map_str}\n"
+            "Always verify each move against this map before adding it to the route."
+        )})
 
     if response.content:
         with open(f"{part_debug_path}/{SAVETHEM_LOG_FILE}", 'a+') as f:
