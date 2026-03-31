@@ -21,7 +21,7 @@ model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4-mini"
-# over_seer_gpt = "gpt-5.2"
+# model_name_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
@@ -33,7 +33,7 @@ system_prompt = """You are a logistics planning assistant helping to navigate a 
 Your goal is to find the most efficient route from the starting position to the destination city of Skolwin,
 while managing limited resources: 10 food portions and 10 fuel units.
 
-Terrain tiles: S=start, G=goal, R=rock (blocked), T=tree (blocked), W=water (blocked), .=passable.
+Terrain tiles: S=start, G=goal, R=rock (blocked), T=tree (blocked), W=water (pass only walk on foot), .=passable.
 Valid moves: up, down, left, right (only on passable tiles).
 Available travel modes: walk, horse, car, rocket. Use 'dismount' to leave a vehicle and continue on foot.
 
@@ -177,6 +177,49 @@ def final_request(message: list):
 
 
 cnt = 0
+failure_log = []  # stores failed command sets with reasons to avoid repeating mistakes
+learned_lessons = []  # structured lessons extracted from each failure
+
+KNOWN_VEHICLES = {"rocket", "car", "walk", "horse"}
+
+def analyze_failure(commands: list, reason: str) -> dict:
+    """Extract structured info from a failed attempt."""
+    reason_lower = reason.lower()
+    # Identify vehicle (first command is always the vehicle choice)
+    vehicle = None
+    for cmd in commands:
+        if isinstance(cmd, str) and cmd.lower() in KNOWN_VEHICLES:
+            vehicle = cmd.lower()
+            break
+
+    # Categorize failure
+    if any(w in reason_lower for w in ["fuel", "no fuel", "out of fuel"]):
+        category = "fuel_exhausted"
+        tip = f"Vehicle '{vehicle}' ran out of fuel before reaching the goal. Try a shorter path or a more fuel-efficient mode."
+    elif any(w in reason_lower for w in ["food", "starv", "no food"]):
+        category = "food_exhausted"
+        tip = "Ran out of food. The route is too long — find a shorter path."
+    elif any(w in reason_lower for w in ["block", "wall", "impass", "obstacle", "rock", "tree", "water"]):
+        category = "blocked_tile"
+        tip = f"Hit a blocked tile. Recheck the map for R/T/W tiles and avoid them entirely."
+    elif any(w in reason_lower for w in ["vehicle", "no vehicle", "must choose", "-975"]):
+        category = "no_vehicle"
+        tip = "No vehicle was chosen as the first command. Always start with: rocket, car, walk."
+    elif any(w in reason_lower for w in ["invalid", "unknown command", "bad command"]):
+        category = "invalid_command"
+        tip = f"Invalid command in sequence: {commands}. Only use: up, down, left, right, dismount, and valid vehicle names."
+    else:
+        category = "unknown"
+        tip = f"Unknown failure: {reason}. Review commands and map carefully."
+
+    return {
+        "commands": commands,
+        "vehicle": vehicle,
+        "reason": reason,
+        "category": category,
+        "tip": tip,
+    }
+
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
     response_gpt = client.chat.completions.create(
@@ -206,13 +249,36 @@ while True:
                 summary = f"Server responded with code {code}: {msg}"
                 if code == -975:
                     summary += " The command list must start with a vehicle choice: rocket, horse, walk, or car."
+                # Detect mission failure
+                if "mission failed" in msg.lower() or "failed" in msg.lower():
+                    lesson = analyze_failure(commands, msg)
+                    failure_log.append(lesson)
+                    learned_lessons.append(lesson["tip"])
+                    lessons_text = "\n".join(
+                        f"  Attempt {i+1} [{e['category']}] vehicle={e['vehicle']}: {e['tip']}"
+                        for i, e in enumerate(failure_log)
+                    )
+                    messages.append({"role": "function", "name": tool_called.function.name, "content": f"Mission failed: {msg}"})
+                    messages.append({"role": "user", "content": (
+                        f"MISSION FAILED (attempt {len(failure_log)}).\n"
+                        f"Failure reason: '{msg}'\n"
+                        f"Vehicle used: {lesson['vehicle']}\n"
+                        f"Commands sent: {commands}\n"
+                        f"Failure category: {lesson['category']}\n"
+                        f"Specific tip: {lesson['tip']}\n\n"
+                        f"All lessons learned so far:\n{lessons_text}\n\n"
+                        "Now do the following:\n"
+                        "1. Re-examine the map for blocked tiles (R=rock, T=tree, W=water — all impassable).\n"
+                        "2. Verify the first command is a valid vehicle choice (rocket/car/walk).\n"
+                        "3. Count your moves — you have 10 food and 10 fuel; longer paths consume more.\n"
+                        "4. Build a completely new command sequence that avoids all identified problems.\n"
+                        "5. Submit it with final_request."
+                    )})
+                else:
+                    messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response})
+                    messages.append({"role": "user", "content": sanitize(f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot.")})
             except Exception:
-                summary = robot_response
-            if json.loads(robot_response)['code'] == -920:
-                pass
-                # messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message_to_robot"}) # gpt-4o-mini
-            else:
-                messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
+                messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response})
                 messages.append({"role": "user", "content": sanitize(f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot.")})
         elif response.tool_calls[0].function.name == "post_data_about_movement_rules":
             tool_called = response.tool_calls[0]
@@ -266,16 +332,16 @@ while True:
                         f"{notes_summary}\n\n"
                         "Review these notes and determine which tool to call next based on the information provided."
                     )})
-                elif "map" in dyn_obj or "grid" in dyn_obj or "tiles" in dyn_obj:
-                    # Parse and store the map for reuse
-                    global known_map
-                    known_map = dyn_obj.get("map") or dyn_obj.get("grid") or dyn_obj.get("tiles")
-                    map_str = format_map(known_map)
-                    messages.append({"role": "user", "content": (
-                        f"Map received from '{tool_called.function.name}':\n{map_str}\n\n"
-                        "Study this map carefully. Identify start (S), goal (G), and all blocked tiles (R, T, W). "
-                        "Plan your route using only passable (.) tiles. Refer to this map for every move decision."
-                    )})
+                elif "map" in dyn_obj:
+                    # Store and inject map only once
+                    if known_map is None:
+                        known_map = dyn_obj.get("map")
+                        map_str = format_map(known_map)
+                        messages.append({"role": "user", "content": (
+                            f"Map received from '{tool_called.function.name}':\n{map_str}\n\n"
+                            "Study this map carefully. Identify start (S), goal (G), and all blocked tiles (R, T, W). "
+                            "Plan your route using only passable (.) tiles. Refer to this map for every move decision."
+                        )})
                 else:
                     messages.append({"role": "user", "content": sanitize(f"The tool '{tool_called.function.name}' responded: {dyn_response}. Use this information to refine your route plan.")})
             except Exception:
@@ -283,14 +349,6 @@ while True:
 
     if response.content:
         messages.append({"role": "assistant", "content": response.content})
-
-    # Inject current map reminder before next LLM call if map is known
-    if known_map is not None:
-        map_str = format_map(known_map)
-        messages.append({"role": "user", "content": (
-            f"Current map (use this for all move planning):\n{map_str}\n"
-            "Always verify each move against this map before adding it to the route."
-        )})
 
     if response.content:
         with open(f"{part_debug_path}/{SAVETHEM_LOG_FILE}", 'a+') as f:
