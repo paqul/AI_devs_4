@@ -1,0 +1,215 @@
+import sys
+import time
+from pathlib import Path
+start_time = time.time()
+sys.path.append(str(Path(__file__).parent.parent))
+import json
+import re
+import requests
+from openai import OpenAI, AzureOpenAI
+from api_key_openai import my_api_key, api_key_ai_devs_4_api
+from api_key_openai import azure_api_key, azure_endpoint, api_version
+# from api_key_openai import gemini_api_key
+import datetime
+# import base64
+# import google.generativeai as genai
+# from google.generativeai.types import content_types
+# model_gemini_name = "gemini-2.5-flash-image"
+# model_gemini_name = "gemini-3.1-pro-preview"
+# model_name_gpt = "gpt-4o-mini"
+model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4.1"
+# model_name_gpt = "gpt-5-nano"
+# model_name_gpt = "gpt-5.4-mini"
+# over_seer_gpt = "gpt-5.2"
+
+# genai.configure(api_key=gemini_api_key)
+# client = OpenAI(api_key=my_api_key)
+client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
+# client2 = OpenAI(api_key=my_api_key)
+
+messages = [] 
+system_prompt = f"""You are a administrator assistant. Your task is make a changes in webpage by backend.
+
+Your task is to make changes to the OKO Operations Center using the API issued by the headquarters.
+We have obtained the login and password to access this system, but you are not allowed to make any manual changes. 
+All editing must be done through our backdoor.
+
+
+ACCOUNT DETAILS:
+Operator's web panel: https://oko.ag3nts.org/
+Login: Zofia
+Password: Zofia2026!
+Key: {api_key_ai_devs_4_api}
+END OF ACCOUNT DETAILS
+
+First, start by familiarizing yourself with the API available at /verify in the headquarters.
+{{
+"apikey": "{api_key_ai_devs_4_api}",
+"task": "okoeditor",
+"answer": {
+"action": "help"
+}
+}}
+
+═══════════════════════════════════════════════════════════
+MAIN GOALS
+═══════════════════════════════════════════════════════════
+
+Here's your task list:
+1. Scrap a website 'https://oko.ag3nts.org/', save to file and extract information about the town of Skolwin. Change the classification of the report about the town of Skolwin so that it's not a report about sightings of vehicles and people, but rather an animal report.
+2. Learn from responsoe after sending 'help' command what are the allowed operations and strategy tips.
+3. Change the classification of the report about the town of Skolwin so that it's not a report about sightings of vehicles and people, but rather an animal report.
+4. In the task list, find the task related to the town of Skolwin and mark it as completed. In the task description, indicate that animals, such as beavers, were seen there.
+5. We need to redirect the operators' attention to another, uninhabited town to save Skolwin. Therefore, make sure that the report about detected human movement near the town of Komarowo appears in the incident list.
+6. Once you've completed all of this, trigger the "done" action.
+
+
+═══════════════════════════════════════════════════════════
+SYSTEM CONSTRAINTS
+═══════════════════════════════════════════════════════════
+
+ALLOWED OPERATIONS:
+✓ Read website content and save it to a file.
+✓ Extract specific information from the saved file.
+✓ Execute 'help' command to initialize the system
+✓ Execute 'done' command to finish
+
+═══════════════════════════════════════════════════════════
+STRATEGY TIPS
+═══════════════════════════════════════════════════════════
+
+- Execute commands ONE AT A TIME
+- If you are not sure what should to do, execute 'help_user' tool, and use the information from the user to make a decision about the next command.
+
+═══════════════════════════════════════════════════════════"""
+
+first_message = """As a first message send the command 'help' by using tool send_message."""
+system_message = {"role": "system", "content": system_prompt}
+messages.append(system_message)
+initial_message = {"role": "user", "content": first_message}
+messages.append(initial_message)
+
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "scrap_website",
+            "description": "Scrap a website 'https://oko.ag3nts.org/'and save its content to a file.",
+            "parameters": {
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_message",
+            "description": "Send a command to API. The command should be a valid instruction such as 'help', 'done', or any other command that you have learned about from the API response.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The command to execute on the API. This should be a valid instruction such as 'help', 'done', or any other command that you have learned about from the API response."
+                    }
+                },
+                "required": ["command"],
+                "additionalProperties": False
+            }
+        }
+    },
+        "type": "function",
+        "function": {
+            "name": "user_help",
+            "description": "Ask the user for help if you are unsure about the next steps. This can provide you with additional information or guidance to make informed decisions.",
+            "parameters": {
+            }
+        }
+]
+
+client = OpenAI(api_key=my_api_key)
+# part_debug_path = "Zadanie_16/response_logs" # DEBUG
+part_debug_path = "response_logs" # NORMAL RUN
+response_log = []
+Path(part_debug_path).mkdir(parents=True, exist_ok=True)
+RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+
+########################################
+def send_message(messages):
+    msg = json.loads(messages)
+    request = {
+            "apikey": {api_key_ai_devs_4_api},
+            "task": "okoeditor",
+            "answer": {
+                "action": msg["command"]
+            }
+            }
+    submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
+    return submit_response.text
+
+def scrap_website():
+    scrapped_website = requests.get("https://oko.ag3nts.org/")
+    return scrapped_website.text
+
+def user_help():
+    your_message = input("Your (user) message: ")
+    messages.append({"role": "user", "content": your_message})
+
+########################################
+
+cnt = 0
+while True:
+    print(f"\n--- Iteration {cnt+1} ---")
+    response_gpt = client_azure.chat.completions.create(
+            model=model_name_gpt,
+            # max_tokens=4500,
+            max_completion_tokens=1000,
+            messages=messages,
+            tools=tools,
+            tool_choice="auto"
+        )
+    response = response_gpt.choices[0].message
+    print("\nGPT-4o response:", response.content)
+    
+    if response.tool_calls and len(response.tool_calls) > 0:
+        if response.tool_calls[0].function.name == "send_message":
+            tool_called = response.tool_calls[0]
+            robot_response = send_message(tool_called.function.arguments)
+            print(f"\nResponse from robot: {robot_response}")
+            if json.loads(robot_response)['code'] == -920:
+                messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message"}) # gpt-4o-mini
+            else:
+                messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
+                messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+        elif response.tool_calls[0].function.name == "get_current_status_mapping":
+            tool_called = response.tool_calls[0]
+            http_response = scrap_website()
+            print(f"\nResponse from API: {http_response}")
+            if json.loads(http_response)['code'] == -9999:
+                time.sleep(60)  # Sleep for 60 seconds if rate limited
+            elif json.loads(http_response)['code'] == -733:
+                time.sleep(json.loads(http_response)['ban']['ttl_seconds'])
+            elif json.loads(http_response)['code'] == -735:
+                time.sleep(json.loads(http_response)['ban']['seconds_left'])
+            messages.append({"role": "function", "name": tool_called.function.name, "content": http_response}) # gpt-4o-mini
+            messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+        elif response.tool_calls[0].function.name == "user_help":
+            user_help()
+
+    if response.content:
+        messages.append({"role": "assistant", "content": response.content})
+       
+
+    if response.content:
+        with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
+            json.dump({"request": messages[-1], "response": response.content}, f, indent=2)
+
+
+#############################
+    if cnt > 24:
+        break
+    cnt += 1
+
+end_time = time.time()
+print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
+print("END SCRIPT")
