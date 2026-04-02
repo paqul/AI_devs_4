@@ -43,15 +43,6 @@ Password: Zofia2026!
 Key: {api_key_ai_devs_4_api}
 END OF ACCOUNT DETAILS
 
-First, start by familiarizing yourself with the API available at /verify in the headquarters.
-{{
-"apikey": "{api_key_ai_devs_4_api}",
-"task": "okoeditor",
-"answer": {
-"action": "help"
-}
-}}
-
 ═══════════════════════════════════════════════════════════
 MAIN GOALS
 ═══════════════════════════════════════════════════════════
@@ -118,6 +109,7 @@ tools = [
             }
         }
     },
+    {
         "type": "function",
         "function": {
             "name": "user_help",
@@ -125,6 +117,7 @@ tools = [
             "parameters": {
             }
         }
+    }
 ]
 
 client = OpenAI(api_key=my_api_key)
@@ -138,7 +131,7 @@ RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%
 def send_message(messages):
     msg = json.loads(messages)
     request = {
-            "apikey": {api_key_ai_devs_4_api},
+            "apikey": api_key_ai_devs_4_api,
             "task": "okoeditor",
             "answer": {
                 "action": msg["command"]
@@ -174,23 +167,17 @@ while True:
     if response.tool_calls and len(response.tool_calls) > 0:
         if response.tool_calls[0].function.name == "send_message":
             tool_called = response.tool_calls[0]
-            robot_response = send_message(tool_called.function.arguments)
-            print(f"\nResponse from robot: {robot_response}")
-            if json.loads(robot_response)['code'] == -920:
+            api_response = send_message(tool_called.function.arguments)
+            print(f"\nResponse from robot: {api_response}")
+            if json.loads(api_response)['code'] == -920:
                 messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message"}) # gpt-4o-mini
             else:
-                messages.append({"role": "function", "name": tool_called.function.name, "content": robot_response}) # gpt-4o-mini
-                messages.append({"role": "user", "content": f"The API responded: {robot_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
-        elif response.tool_calls[0].function.name == "get_current_status_mapping":
+                messages.append({"role": "function", "name": tool_called.function.name, "content": api_response}) # gpt-4o-mini
+                messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+        elif response.tool_calls[0].function.name == "scrap_website":
             tool_called = response.tool_calls[0]
             http_response = scrap_website()
             print(f"\nResponse from API: {http_response}")
-            if json.loads(http_response)['code'] == -9999:
-                time.sleep(60)  # Sleep for 60 seconds if rate limited
-            elif json.loads(http_response)['code'] == -733:
-                time.sleep(json.loads(http_response)['ban']['ttl_seconds'])
-            elif json.loads(http_response)['code'] == -735:
-                time.sleep(json.loads(http_response)['ban']['seconds_left'])
             messages.append({"role": "function", "name": tool_called.function.name, "content": http_response}) # gpt-4o-mini
             messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
         elif response.tool_calls[0].function.name == "user_help":
@@ -203,10 +190,19 @@ while True:
     if response.content:
         with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
             json.dump({"request": messages[-1], "response": response.content}, f, indent=2)
-
+    if response.tool_calls:
+        if response.tool_calls[0].function.name == "send_message":
+            with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
+                json.dump({"request": messages[-1], "response": json.loads(api_response)}, f, indent=2)
+        elif response.tool_calls[0].function.name == "scrap_website":
+            with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
+                json.dump({"request": messages[-1], "response": (http_response)}, f, indent=2)
+        elif response.tool_calls[0].function.name == "user_help":
+            with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
+                json.dump({"request": messages[-1], "response": "User provided help input"}, f, indent=2)
 
 #############################
-    if cnt > 24:
+    if cnt > 14:
         break
     cnt += 1
 
