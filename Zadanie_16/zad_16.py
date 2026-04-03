@@ -97,7 +97,15 @@ tools = [
         "type": "function",
         "function": {
             "name": "send_message",
-            "description": "Send a command to the API. Use 'command' for simple actions like 'help' or 'done'. For 'update', pass a full 'answer' object with all required fields (e.g. {\"action\": \"update\", \"id\": 123, \"field\": \"value\"}). The 'answer' field takes priority over 'command'.",
+            "description": (
+                "Send a command to the API. "
+                "For simple actions use 'command': 'help' or 'done'. "
+                "For 'update' use the 'answer' object with ONLY these allowed fields: "
+                "action, page, id, content, title, done. "
+                "NEVER include 'apikey' in the answer — it is added automatically. "
+                "The 'id' must be a 32-character hexadecimal string (get it from scraped page data). "
+                "Example update: {\"action\": \"update\", \"id\": \"<32-char-hex>\", \"title\": \"new title\", \"content\": \"new content\"}"
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -107,7 +115,7 @@ tools = [
                     },
                     "answer": {
                         "type": "object",
-                        "description": "Full answer payload for complex actions like 'update'. Must include 'action' and any required fields. Example: {\"action\": \"update\", \"id\": 123, \"category\": \"animals\"}",
+                        "description": "Full answer payload for 'update' actions. Allowed fields: action, page, id, content, title, done. The 'id' must be a 32-character hexadecimal string from the scraped page. Do NOT include 'apikey'. Example: {\"action\": \"update\", \"id\": \"a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4\", \"title\": \"new title\", \"content\": \"new content\"}",
                         "additionalProperties": True
                     }
                 },
@@ -172,8 +180,8 @@ def html_to_text(html: str) -> str:
 
 def send_message(arguments):
     msg = json.loads(arguments)
-    # Allow passing a full answer dict (for 'update' etc.) or just a command string
     answer = msg.get("answer") if "answer" in msg else {"action": msg["command"]}
+    answer.pop("apikey", None)  # never send apikey inside answer block
     request = {
             "apikey": api_key_ai_devs_4_api,
             "task": "okoeditor",
@@ -217,12 +225,12 @@ while True:
                 if json.loads(api_response)['code'] == -920:
                     pending_user_messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message"})
                 else:
-                    pending_user_messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+                    pending_user_messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."})
             elif tool_called.function.name == "scrap_website":
                 http_response = scrap_website()
                 print(f"\nResponse from API: {http_response}")
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": http_response})
-                pending_user_messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
+                pending_user_messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."})
             elif tool_called.function.name == "user_help":
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": "Asking user for help."})
                 user_help()
@@ -261,7 +269,7 @@ while True:
                 json.dump({"request": messages[-1], "response": website_content}, f, indent=2)
 
 #############################
-    if cnt > 10:
+    if cnt > 100:
         break
     cnt += 1
 
