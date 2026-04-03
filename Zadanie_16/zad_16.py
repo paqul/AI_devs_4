@@ -9,6 +9,8 @@ import requests
 from openai import OpenAI, AzureOpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
 from api_key_openai import azure_api_key, azure_endpoint, api_version
+from playwright_client import PlaywrightClient
+from playwright.sync_api import Playwright, sync_playwright, expect
 # from api_key_openai import gemini_api_key
 import datetime
 # import base64
@@ -112,6 +114,15 @@ tools = [
     {
         "type": "function",
         "function": {
+            "name": "playwright_scrap",
+            "description": "Scrap a website using Playwright and return its content as object. This can be useful for extracting dynamic content that may not be accessible through simple HTTP requests.",
+            "parameters": {
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "user_help",
             "description": "Ask the user for help if you are unsure about the next steps. This can provide you with additional information or guidance to make informed decisions.",
             "parameters": {
@@ -143,6 +154,13 @@ def send_message(messages):
 def scrap_website():
     scrapped_website = requests.get("https://oko.ag3nts.org/")
     return scrapped_website.text
+
+
+def playwright_scrap():
+    with sync_playwright() as playwright:
+        page = PlaywrightClient(playwright)
+        content = page.content()
+    return content
 
 def user_help():
     your_message = input("Your (user) message: ")
@@ -182,6 +200,8 @@ while True:
             messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the robot."})
         elif response.tool_calls[0].function.name == "user_help":
             user_help()
+        elif response.tool_calls[0].function.name == "playwright_scrap":
+            website_content = playwright_scrap()
 
     if response.content:
         messages.append({"role": "assistant", "content": response.content})
@@ -200,9 +220,12 @@ while True:
         elif response.tool_calls[0].function.name == "user_help":
             with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
                 json.dump({"request": messages[-1], "response": "User provided help input"}, f, indent=2)
+        elif response.tool_calls[0].function.name == "playwright_scrap":
+            with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
+                json.dump({"request": messages[-1], "response": website_content}, f, indent=2)
 
 #############################
-    if cnt > 14:
+    if cnt > 10:
         break
     cnt += 1
 
