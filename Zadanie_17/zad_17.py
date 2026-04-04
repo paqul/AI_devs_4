@@ -75,6 +75,7 @@ SYSTEM CONSTRAINTS
 
 ALLOWED OPERATIONS:
 ✓ Execute 'help' command to get knowledge about the system
+✓ Execute 'get' command to get data from system (e.g., 'get weather_forecast' or 'get turbine_status' or get 'documentation')
 ✓ Execute 'start' command to start service window. (40 seconds timer starts after this)
 ✓ Execute 'config' to setup the turbine configuration - but be careful, you have to provide the correct unlock code, which is a valid MD5 signature of the configuration parameters.
 ✓ Execute 'done' command to finish and get as a response 'FLG|*' if the configuration was correct and the turbine can start producing power.
