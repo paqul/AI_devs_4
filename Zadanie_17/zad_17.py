@@ -166,8 +166,8 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-part_debug_path = "Zadanie_16/response_logs" # DEBUG
-# part_debug_path = "response_logs" # NORMAL RUN
+# part_debug_path = "Zadanie_16/response_logs" # DEBUG
+part_debug_path = "response_logs" # NORMAL RUN
 response_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
