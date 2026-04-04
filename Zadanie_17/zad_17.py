@@ -117,21 +117,30 @@ tools = [
         "function": {
             "name": "send_message",
             "description": (
-                "Send a action to the API. "
-                "For simple actions use 'action': 'help' or 'done'. "
-                "For '<any_command>' use the 'answer' object with ONLY allowed fields received after use 'help' "
-                "Example: {\"action\": \"config\", \"configs\": {\"2026-03-24 20:00:00\": {\"pitchAngle\": 45, \"turbineMode\": \"production\", \"unlockCode\": \"signature-md5\"}}}"
+                "Send an action to the windpower API. "
+                "ALLOWED actions (use exactly): 'help', 'get', 'config', 'start', 'done', 'getResult', 'unlockCodeGenerator'. "
+                "For 'get' you MUST include 'param' — ALLOWED param values: 'weather', 'turbinecheck', 'powerplantcheck', 'documentation'. "
+                "Example get: {\"action\": \"get\", \"param\": \"weather\"}. "
+                "Example config: {\"action\": \"config\", \"configs\": {\"2026-03-24 20:00:00\": {\"pitchAngle\": 45, \"turbineMode\": \"production\", \"unlockCode\": \"signature-md5\"}}}. "
+                "For 'unlockCodeGenerator' include the params needed to generate the unlock code signature. "
+                "NEVER use any action or param value not listed above."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "action": {
                         "type": "string",
-                        "description": "Simple action string: 'help' or 'done'."
+                        "enum": ["help", "get", "config", "start", "done", "getResult", "unlockCodeGenerator"],
+                        "description": "The action to send. Must be one of the allowed values."
+                    },
+                    "param": {
+                        "type": "string",
+                        "enum": ["weather", "turbinecheck", "powerplantcheck", "documentation"],
+                        "description": "Required when action is 'get'. Must be one of the allowed param values."
                     },
                     "answer": {
                         "type": "object",
-                        "description": "Full answer payload for 'update' actions. Allowed fields: action, page, id, content, title, done. The 'id' must be a 32-character hexadecimal string from the scraped page. Do NOT include 'apikey'. Example: {\"action\": \"update\", \"id\": \"a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4\", \"title\": \"new title\", \"content\": \"new content\"}",
+                        "description": "Full answer payload for complex actions like 'config'. Do NOT include 'apikey'.",
                         "additionalProperties": True
                     }
                 },
@@ -178,7 +187,10 @@ RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%
 ########################################
 
 def send_message(arguments):
-    msg = json.loads(arguments)
+    try:
+        msg = json.loads(arguments)
+    except json.JSONDecodeError as e:
+        return json.dumps({"code": -1, "message": f"Malformed JSON in tool arguments: {e}. Keep arguments short and well-formed."})
     if "answer" in msg:
         answer = msg["answer"]
     else:
@@ -255,11 +267,13 @@ while True:
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": api_response})
                 api_response_data = json.loads(api_response)
                 if "Service window timeout exceeded" in api_response_data.get("message", ""):
-                    # Keep only system message + trim oldest non-system messages to free context
                     system_msgs = [m for m in messages if m["role"] == "system"]
                     other_msgs = [m for m in messages if m["role"] != "system"]
                     keep = max(1, len(other_msgs) // 2)  # keep newest half
-                    messages[:] = system_msgs + other_msgs[-keep:]
+                    kept = other_msgs[-keep:]
+                    while kept and kept[0]["role"] in ("tool", "assistant"):
+                        kept.pop(0)
+                    messages[:] = system_msgs + kept
                     print(f"\n[Context trimmed: kept {keep} most recent non-system messages]")
                     pending_user_messages.append({"role": "user", "content": "Service window timed out. Context has been trimmed. Send 'start' action again to open a new service window, then re-send all required configurations."})
                 elif api_response_data.get('code') == -920:
@@ -298,6 +312,9 @@ while True:
 
 
 #############################
+    if "api_response" in dir() and "{FLG|" in api_response:
+        print(f"\n*** FLAG RECEIVED: {api_response} ***")
+        break
     if cnt > 800:
         break
     cnt += 1
