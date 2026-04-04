@@ -253,7 +253,16 @@ while True:
                 api_response = send_message(tool_called.function.arguments)
                 print(f"\nResponse from API: {api_response}")
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": api_response})
-                if json.loads(api_response)['code'] == -920:
+                api_response_data = json.loads(api_response)
+                if "Service window timeout exceeded" in api_response_data.get("message", ""):
+                    # Keep only system message + trim oldest non-system messages to free context
+                    system_msgs = [m for m in messages if m["role"] == "system"]
+                    other_msgs = [m for m in messages if m["role"] != "system"]
+                    keep = max(1, len(other_msgs) // 2)  # keep newest half
+                    messages[:] = system_msgs + other_msgs[-keep:]
+                    print(f"\n[Context trimmed: kept {keep} most recent non-system messages]")
+                    pending_user_messages.append({"role": "user", "content": "Service window timed out. Context has been trimmed. Send 'start' action again to open a new service window, then re-send all required configurations."})
+                elif api_response_data.get('code') == -920:
                     pending_user_messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message"})
                 else:
                     pending_user_messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."})
