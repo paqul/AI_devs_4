@@ -1,0 +1,95 @@
+{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 13,\n    \"message\": \"Windpower API help\",\n    \"actions\": {\n        \"start\": {\n            \"required\": [],\n            \"description\": \"Starts a new service window and initializes task state.\"\n        },\n        \"get\": {\n            \"required\": [\n                \"param\"\n            ],\n            \"paramValues\": [\n                \"weather\",\n                \"turbinecheck\",\n                \"powerplantcheck\",\n                \"documentation\"\n            ],\n            \"description\": \"Requests task data. For weather, turbinecheck, and powerplantcheck use getResult to fetch final response. Documentation is returned directly.\"\n        },\n        \"getResult\": {\n            \"required\": [],\n            \"description\": \"Returns one completed queued response with sourceFunction field. Retrieved item is removed from queue.\"\n        },\n        \"config\": {\n            \"requiredSingle\": [\n                \"startDate\",\n                \"startHour\",\n                \"pitchAngle\",\n                \"turbineMode\",\n                \"unlockCode\"\n            ],\n            \"requiredBatch\": [\n                \"configs\"\n            ],\n            \"description\": \"Stores scheduling config points. Accepts single point or multiple points in configs. turbineMode: 'production' enables generation, 'idle' disables turbine. unlockCode is required for every point.\"\n        },\n        \"unlockCodeGenerator\": {\n            \"required\": [\n                \"startDate\",\n                \"startHour\",\n                \"windMs\",\n                \"pitchAngle\"\n            ],\n            \"description\": \"Generates unlockCode signature for given configuration. Result is asynchronous and must be collected with getResult.\"\n        },\n        \"done\": {\n            \"required\": [],\n            \"description\": \"Validates final configuration and returns flag on success.\"\n        }\n    },\n    \"notes\": [\n        \"Run start first.\",\n        \"Run turbinecheck before done.\",\n        \"Use getResult for queued outputs.\"\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 13,
+    "message": "Windpower API help",
+    "actions": {
+      "start": {
+        "required": [],
+        "description": "Starts a new service window and initializes task state."
+      },
+      "get": {
+        "required": [
+          "param"
+        ],
+        "paramValues": [
+          "weather",
+          "turbinecheck",
+          "powerplantcheck",
+          "documentation"
+        ],
+        "description": "Requests task data. For weather, turbinecheck, and powerplantcheck use getResult to fetch final response. Documentation is returned directly."
+      },
+      "getResult": {
+        "required": [],
+        "description": "Returns one completed queued response with sourceFunction field. Retrieved item is removed from queue."
+      },
+      "config": {
+        "requiredSingle": [
+          "startDate",
+          "startHour",
+          "pitchAngle",
+          "turbineMode",
+          "unlockCode"
+        ],
+        "requiredBatch": [
+          "configs"
+        ],
+        "description": "Stores scheduling config points. Accepts single point or multiple points in configs. turbineMode: 'production' enables generation, 'idle' disables turbine. unlockCode is required for every point."
+      },
+      "unlockCodeGenerator": {
+        "required": [
+          "startDate",
+          "startHour",
+          "windMs",
+          "pitchAngle"
+        ],
+        "description": "Generates unlockCode signature for given configuration. Result is asynchronous and must be collected with getResult."
+      },
+      "done": {
+        "required": [],
+        "description": "Validates final configuration and returns flag on success."
+      }
+    },
+    "notes": [
+      "Run start first.",
+      "Run turbinecheck before done.",
+      "Use getResult for queued outputs."
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 60,\n    \"message\": \"Windpower session started.\",\n    \"sessionStart\": \"2026-04-04 12:03:29\",\n    \"sessionTimeout\": 40\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "Based on the instructions and the provided API response, the first action we need to take is starting a new service window to initialize the task state. This involves sending the `start` command.\n\nI will now send the `start` command."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 60,\n    \"message\": \"Windpower session started.\",\n    \"sessionStart\": \"2026-04-04 12:03:29\",\n    \"sessionTimeout\": 40\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 60,
+    "message": "Windpower session started.",
+    "sessionStart": "2026-04-04 12:03:29",
+    "sessionTimeout": 40
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -950,\n    \"message\": \"Field \\\"param\\\" is required when action is \\\"get\\\".\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "The session has started successfully, and we now have a 40-second window to complete the required tasks. The next steps include gathering information about the weather, turbine checks, and power plant requirements to make informed configuration decisions. This can be achieved by using the `get` command with the appropriate `param` values: `\"weather\"`, `\"turbinecheck\"`, and `\"powerplantcheck\"`.\n\nI will now initiate the `get` requests for these parameters (weather, turbinecheck, and powerplantcheck) in parallel to minimize time consumption."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -950,\n    \"message\": \"Field \\\"param\\\" is required when action is \\\"get\\\".\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -950,
+    "message": "Field \"param\" is required when action is \"get\"."
+  }
+}

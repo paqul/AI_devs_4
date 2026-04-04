@@ -9,8 +9,6 @@ import requests
 from openai import OpenAI, AzureOpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
 from api_key_openai import azure_api_key, azure_endpoint, api_version
-from playwright_client import PlaywrightClient, BrowserSession
-from playwright.sync_api import Playwright, sync_playwright, expect
 # from api_key_openai import gemini_api_key
 import datetime
 # import base64
@@ -49,22 +47,7 @@ Each generated report can only be downloaded once.
 An example configuration send might look like this - in the hour, always set the minutes and seconds to zeros.
 You can also send multiple configurations at once - different data format
 If you manage to configure everything within 40 seconds, you're saved and can move on to the power production phase.
-
-
-{
-  "apikey": "tutaj-twoj-klucz",
-  "task": "windpower",
-  "answer": {
-    "action": "config",
-    "startDate": "2238-12-31",
-    "startHour": "12:00:00",
-    "pitchAngle": 0,
-    "turbineMode": "idle",
-    "unlockCode": "tutaj-podpis-md5-z-unlockCodeGenerator"
-  }
-}
-
-
+So never wait for the response of a function if you can do something else in the meantime. Always keep sending commands and checking for responses, and when you get the response, analyze it and adjust your strategy accordingly.
 
 ═══════════════════════════════════════════════════════════
 MISSION OBJECTIVE
@@ -102,9 +85,22 @@ STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
 - Execute commands ONE AT A TIME
+- Split strategy for 2 MAIN PHASES,
+- First phase is phase TO LEARN and gather information, after command 'help' and before command 'start'.
+- Second phase is to EXECUTE the plan, after command 'start' and before command 'done'.
+- If you get response from API with code 11, or message "No completed queued response is available yet.", it means that you have to wait for the response to be generated. GO FORWARD WITH OTHER ACTIONS, and come back to check the response later.
 - If you are not sure what should to do, execute 'help_user' tool, and use the information from the user to make a decision about the next command.
 
-═══════════════════════════════════════════════════════════"""
+═══════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════
+CRITICAL RULES
+═══════════════════════════════════════════════════════════
+
+If you get response from API with code 11, or message "No completed queued response is available yet.", it means that you have to wait for the response to be generated. GO FORWARD WITH OTHER ACTIONS, and come back to check the response later.
+
+
+"""
 
 first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the system and the APIs you can use to get the necessary data to make a decision about the next steps. Remember to send only one command at a time."""
 system_message = {"role": "system", "content": system_prompt}
@@ -116,18 +112,9 @@ tools = [
     {
         "type": "function",
         "function": {
-            "name": "scrap_website",
-            "description": "Scrap a website 'https://oko.ag3nts.org/'and save its content to a file.",
-            "parameters": {
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
             "name": "send_message",
             "description": (
-                "Send a command to the API. "
+                "Send a action to the API. "
                 "For simple actions use 'action': 'help' or 'done'. "
                 "For '<any_command>' use the 'answer' object with ONLY allowed fields received after use 'help' "
                 "Example: {\"action\": \"config\", \"configs\": {\"2026-03-24 20:00:00\": {\"pitchAngle\": 45, \"turbineMode\": \"production\", \"unlockCode\": \"signature-md5\"}}}"
@@ -135,7 +122,7 @@ tools = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "command": {
+                    "action": {
                         "type": "string",
                         "description": "Simple action string: 'help' or 'done'."
                     },
@@ -152,26 +139,18 @@ tools = [
     {
         "type": "function",
         "function": {
-            "name": "browser_action",
-            "description": (
-                "Execute a single Playwright browser action on the open page. "
-                "Use this to click buttons, fill inputs, select options, navigate, or read page content. "
-                "The action is a Python expression string using the variable 'page'. "
-                "Examples: \"page.get_by_role('textbox', name='Login').fill('Zofia')\", "
-                "\"page.get_by_role('button', name='Zaloguj').click()\", "
-                "\"page.content()\". "
-                "After click/fill actions the current page HTML is returned automatically."
-            ),
+            "name": "func_3",
+            "description": "This is a placeholder function. Replace this description with the actual functionality.",
             "parameters": {
-                "type": "object",
-                "properties": {
-                    "action": {
-                        "type": "string",
-                        "description": "A valid Python Playwright expression using 'page', e.g. page.get_by_role('button', name='Submit').click()"
-                    }
-                },
-                "required": ["action"],
-                "additionalProperties": False
+            }
+        }
+    },
+        {
+        "type": "function",
+        "function": {
+            "name": "func_4",
+            "description": "This is a placeholder function. Replace this description with the actual functionality.",
+            "parameters": {
             }
         }
     },
@@ -187,54 +166,44 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-# part_debug_path = "Zadanie_16/response_logs" # DEBUG
-part_debug_path = "response_logs" # NORMAL RUN
-browser = BrowserSession()
+part_debug_path = "Zadanie_16/response_logs" # DEBUG
+# part_debug_path = "response_logs" # NORMAL RUN
 response_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
 ########################################
-def html_to_text(html: str) -> str:
-    pass
-    # html = re.sub(r'<script[^>]*>.*?</script>', ' ', html, flags=re.DOTALL | re.IGNORECASE)
-    # html = re.sub(r'<style[^>]*>.*?</style>', ' ', html, flags=re.DOTALL | re.IGNORECASE)
-    # html = re.sub(r'<[^>]+>', ' ', html)
-    # html = re.sub(r'&[a-zA-Z]+;', ' ', html)
-    # html = re.sub(r'\s+', ' ', html).strip()
-    # return html[:12000]
 
 def send_message(arguments):
     msg = json.loads(arguments)
-    answer = msg.get("answer") if "answer" in msg else {"action": msg["command"]}
-    answer.pop("apikey", None)  # never send apikey inside answer block
+    if "answer" in msg:
+        answer = msg["answer"]
+    else:
+        answer = {k: v for k, v in msg.items() if k != "apikey"}
     request = {
             "apikey": api_key_ai_devs_4_api,
             "task": "windpower",
-            "answer": {
-                "action": answer
-            }
+            "answer": answer
             }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
     return submit_response.text
 
-def scrap_website():
+def func_3():
     pass
-    # raw = browser.scrap()
-    # return html_to_text(raw)
+
+def func_4():
+    pass
 
 def user_help():
     your_message = input("Your (user) message: ")
     messages.append({"role": "user", "content": your_message})
 
-########################################
 
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
     response_gpt = client_azure.chat.completions.create(
             model=model_name_gpt,
-            # max_tokens=4500,
             max_completion_tokens=1000,
             messages=messages,
             tools=tools,
@@ -255,27 +224,13 @@ while True:
                     pending_user_messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message"})
                 else:
                     pending_user_messages.append({"role": "user", "content": f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."})
-            elif tool_called.function.name == "scrap_website":
-                # http_response = scrap_website()
-                # print(f"\nResponse from API: {http_response}")
-                # messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": http_response})
-                # pending_user_messages.append({"role": "user", "content": f"The API responded: {http_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."})
+            elif tool_called.function.name == "func_3":
+                pass
+            elif tool_called.function.name == "func_4":
                 pass
             elif tool_called.function.name == "user_help":
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": "Asking user for help."})
                 user_help()
-            elif tool_called.function.name == "browser_action":
-                # args = json.loads(tool_called.function.arguments)
-                # action_str = args.get("action", "")
-                # print(f"\nExecuting browser action: {action_str}")
-                # br_result = browser.execute_browser_action(action_str)
-                # messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": html_to_text(br_result)})
-                # pending_user_messages.append({"role": "user", "content": "Browser action executed. Current page state returned. Decide the next step."})
-                pass
-            elif tool_called.function.name == "playwright_scrap":
-                pass
-                # website_content = browser.scrap()
-                # messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": website_content})
             else:
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": f"Unknown tool: {tool_called.function.name}"})
         messages.extend(pending_user_messages)
@@ -290,22 +245,19 @@ while True:
         if response.tool_calls[0].function.name == "send_message":
             with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
                 json.dump({"request": messages[-1], "response": json.loads(api_response)}, f, indent=2)
-        elif response.tool_calls[0].function.name == "scrap_website":
+        elif response.tool_calls[0].function.name == "func_3":
             with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
-                json.dump({"request": messages[-1], "response": (http_response)}, f, indent=2)
-        elif response.tool_calls[0].function.name == "user_help":
+                json.dump({"request": messages[-1], "response": "Func_3 executed"}, f, indent=2)
+        elif response.tool_calls[0].function.name == "func_4":
             with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
-                json.dump({"request": messages[-1], "response": "User provided help input"}, f, indent=2)
-        elif response.tool_calls[0].function.name == "playwright_scrap":
-            with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
-                json.dump({"request": messages[-1], "response": website_content}, f, indent=2)
+                json.dump({"request": messages[-1], "response": "Func_4 executed"}, f, indent=2)
+
 
 #############################
     if cnt > 800:
         break
     cnt += 1
 
-browser.close()
 end_time = time.time()
 print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
 print("END SCRIPT")
