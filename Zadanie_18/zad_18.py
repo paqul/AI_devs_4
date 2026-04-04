@@ -90,7 +90,7 @@ STRATEGY TIPS
 - Firstly analyze the map and plan your route to avoid wasting action points.
 - Secondly, check your resources and create appropriate units for the mission.
 - Use transporters to quickly reach key locations, but be mindful of the action points cost when transporting scouts.
-- Deploy scouts in areas that require further investigation on foot.
+- Deploy scouts next to buildings in areas that require further investigation on foot.
 - First move all units to the most promising locations, then use the inspect action to search the area and getLogs to analyze the results.
 - In first place, focus on areas that are more likely to hide the guerrilla, such as buildings or areas with good cover and highest floors.
 - If you find the guerrilla, call a helicopter immediately to ensure a swift evacuation.
