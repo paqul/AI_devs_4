@@ -89,17 +89,16 @@ STRATEGY TIPS
 - Split strategy for 2 MAIN PHASES,
 - First phase is phase TO LEARN and gather information, after command 'help' and before command 'start'.
 - Second phase is to EXECUTE the plan, after command 'start' and before command 'done'.
-- If you get response from API with code 11, or message "No completed queued response is available yet.", it means that you have to wait for the response to be generated. GO FORWARD WITH OTHER ACTIONS, and come back to check the response later.
+- If you get response from API with message "No completed queued response is available yet.", it means that you have to wait for the response to be generated. GO FORWARD WITH OTHER ACTIONS, and come back to check the response later.
 - If you are not sure what should to do, execute 'help_user' tool, and use the information from the user to make a decision about the next command.
 
 ═══════════════════════════════════════════════════════════
 
-═══════════════════════════════════════════════════════════
-CRITICAL RULES
-═══════════════════════════════════════════════════════════
-
-If you get response from API with code 11, or message "No completed queued response is available yet.", it means that you have to wait for the response to be generated. GO FORWARD WITH OTHER ACTIONS, and come back to check the response later.
-
+CRITICAL RULES:
+1. If you receive a response with status "queued" OR message "No completed queued response is available yet." OR any similar "not ready yet" message — DO NOT call getResult again immediately. Instead, send at least one OTHER command first (queue another data request, send a config, etc.), then come back to check getResult later.
+2. NEVER call getResult twice in a row. There must always be at least one different action between two getResult calls.
+3. Use the waiting time productively: queue new requests, process already-received data, prepare configurations.
+4. Only call getResult when you have no other pending actions — treat it as a last resort in each iteration.
 
 """
 
