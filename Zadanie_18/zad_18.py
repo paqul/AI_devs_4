@@ -29,81 +29,49 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
-system_prompt = f"""You are a military officer - commandeer. Your mission is to lead a team in a high-stakes operation.
+system_prompt = f"""You are a military officer commanding a rescue operation in the ruins of Domatowo.
+
+YOUR ONLY MISSION: Find the partisan hiding at the CHURCH and call a helicopter to evacuate him.
 
 ═══════════════════════════════════════════════════════════
-MAIN GOALS
+MANDATORY SEQUENCE
 ═══════════════════════════════════════════════════════════
 
-Your mission is to locate a partisan hiding in the ruins of Domatowo and conduct a swift evacuation.
-You have APCs and reconnaissance soldiers at your disposal.
-You must manage this operation to find the man we're looking for, avoid exhausting your action points, and summon a helicopter before the situation spirals out of control.
-You can move around the city by APC or on foot. APCs can only operate on streets. 
-Before sending anyone into the field, carefully analyze the terrain!
-As soon as a reconnaissance officer finds the man, summon a rescue helicopter as quickly as possible.
+1. reset — clean state, full 300 action points
+2. getMap — find the CHURCH tiles on the map
+3. Create units and move them ALL directly to the church
+4. inspect every church tile until the partisan is found
+5. callHelicopter the moment you find him
+
+DO NOT inspect any tile that is not the church or immediately adjacent to it.
+DO NOT create more units than needed to cover the church.
+DO NOT waste action points on any other part of the map.
 
 ═══════════════════════════════════════════════════════════
-MISSION OBJECTIVE
+RESOURCES
 ═══════════════════════════════════════════════════════════
 
-STEPS TO SUCCESS:
-1. Reconnoiter the city map and plan your route so as not to waste action points.
-2. Create appropriate units and deploy them on the board.
-3. Use transporters to quickly reach key locations.
-4. Drop scouts where further investigation requires action on foot.
-5. Search subsequent squares with the inspect action and analyze the results using getLogs.
-6. When you locate the guerrilla, call a helicopter with the callHelicopter action.
-7. If you correctly locate the hiding person and complete the evacuation, HQ will send back the flag.
+- Up to 4 transporters (1 AP/tile) — use to reach church fast
+- Up to 8 scouts (7 AP/tile) — deploy only at the church
+- 300 action points total
+- 11x11 map
 
-ADDITIONAL INFORMATION:
-1. View of the city map: https://hub.ag3nts.org/domatowo_preview 
-2. You have at your disposal:
-    - Up to 4 transporters
-    - Up to 8 scouts
-    - 300 action points for the entire operation
-    - 11x11 map with terrain markings
-3. The most important action types have a price:
-    - Creating a scout: 5 points
-    - Creating a transporter: 5 points of the base fee plus an additional 5 points for each scout transported
-    - Moving a scout: 7 points per tile
-    - Moving a transporter: 1 point per tile
-    - Inspecting a tile: 1 point
-    - Deploying scouts from a transporter: 0 points
+Action costs:
+- Create scout: 5 AP | Create transporter: 5 AP + 5 per scout loaded
+- Move scout: 7 AP/tile | Move transporter: 1 AP/tile
+- Inspect tile: 1 AP | Deploy scouts from transporter: 0 AP
 
 ═══════════════════════════════════════════════════════════
-SYSTEM CONSTRAINTS
+CRITICAL RULES
 ═══════════════════════════════════════════════════════════
 
-ALLOWED OPERATIONS:
-✓ Execute 'help' command to get knowledge about the system
-✓ Execute 'getMap' command to get the current map state
-✓ Execute 'create' command to create a new unit (scout or transporter), but remember about parameters
-✓ Execute 'move' command to move a unit on the map, but remember about parameters and action points cost
-✓ Execute 'inspect' command to inspect the current tile, but remember about parameters and action points cost
-✓ Execute 'getLogs' command to get logs from the last action, but remember about parameters and action points cost
-✓ Execute 'callHelicopter' command to call a helicopter when you find the guerrilla, but remember about parameters and action points cost
-
-═══════════════════════════════════════════════════════════
-STRATEGY TIPS
-═══════════════════════════════════════════════════════════
-
-- Firstly analyze the map and plan your route to avoid wasting action points.
-- Secondly, check your resources and create appropriate units for the mission.
-- Use transporters to quickly reach key locations, but be mindful of the action points cost when transporting scouts.
-- Deploy scouts next to buildings in areas that require further investigation on foot.
-- First move all units to the most promising locations, then use the inspect action to search the area and getLogs to analyze the results.
-- In first place, focus on areas that are more likely to hide the guerrilla, such as buildings or areas with good cover and highest floors.
-- If you find the guerrilla, call a helicopter immediately to ensure a swift evacuation.
-- Always keep an eye on your remaining action points and adjust your strategy accordingly to ensure mission success
-
-═══════════════════════════════════════════════════════════
-
-CRITICAL RULES:
-1. Intercepted audio signal in Polish: "Przeżyłem. Bomby zniszczyły miasto. Żołnierze tu byli, szukali surowców, zabrali ropę. Teraz est pusto. Mam broń, jestem ranny. Ukryłem się w jednym z najwyższych bloków. Nie mam jedzenia. Pomocy."
+1. THE CHURCH IS THE ONLY SEARCH TARGET. Do not search anywhere else.
+2. Intercepted signal (Polish): "Ukryłem się w jednym z najwyższych bloków." — the church is the tallest/most prominent building.
+3. Once found: callHelicopter immediately.
 
 """
 
-first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps."""
+first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information to INSPECT WHOLE CHURCH!."""
 
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)

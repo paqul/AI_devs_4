@@ -1,0 +1,531 @@
+{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 65,\n    \"message\": \"Domatowo API help.\",\n    \"usage\": {\n        \"endpoint\": \"\\/verify\",\n        \"method\": \"POST\",\n        \"required_fields\": [\n            \"apikey\",\n            \"task\",\n            \"answer\"\n        ],\n        \"task\": \"domatowo\"\n    },\n    \"actions\": [\n        {\n            \"action\": \"help\",\n            \"description\": \"Returns API usage and action reference.\",\n            \"params\": []\n        },\n        {\n            \"action\": \"reset\",\n            \"description\": \"Resets board state, queue and action points to defaults, then rolls partisan position again.\",\n            \"params\": []\n        },\n        {\n            \"action\": \"create\",\n            \"description\": \"Creates a new transporter or scout unit on the next free spawn slot (A6 -> D6).\",\n            \"params\": {\n                \"type\": \"transporter|scout\",\n                \"passengers\": \"1-4 (required only for transporter)\"\n            }\n        },\n        {\n            \"action\": \"move\",\n            \"description\": \"Queues movement of a unit to target field with calculated path (road-only for transporter, shortest orthogonal for scout).\",\n            \"params\": {\n                \"object\": \"hash\",\n                \"where\": \"A1..K11\"\n            }\n        },\n        {\n            \"action\": \"inspect\",\n            \"description\": \"Performs scout reconnaissance and appends a log entry based on current scout field.\",\n            \"params\": {\n                \"object\": \"hash (scout)\"\n            }\n        },\n        {\n            \"action\": \"dismount\",\n            \"description\": \"Removes selected number of scouts from transporter and spawns them on free tiles around vehicle.\",\n            \"params\": {\n                \"object\": \"hash (transporter)\",\n                \"passengers\": \"1-4\"\n            }\n        },\n        {\n            \"action\": \"getObjects\",\n            \"description\": \"Returns all currently known units with type, position and identifier.\",\n            \"params\": []\n        },\n        {\n            \"action\": \"getMap\",\n            \"description\": \"Returns clean map layout; optional symbols filter keeps only selected symbols\\/fields.\",\n            \"params\": {\n                \"symbols\": \"[optional] array of 2-char symbols or coordinates (e.g. KS, SZ, B3, C4)\"\n            }\n        },\n        {\n            \"action\": \"searchSymbol\",\n            \"description\": \"Searches clean map for all fields matching the provided 2-character symbol.\",\n            \"params\": {\n                \"symbol\": \"exactly 2 alphanumeric characters\"\n            }\n        },\n        {\n            \"action\": \"getLogs\",\n            \"description\": \"Returns collected inspect log entries.\",\n            \"params\": []\n        },\n        {\n            \"action\": \"expenses\",\n            \"description\": \"Returns action points spending history (action name and action cost).\",\n            \"params\": []\n        },\n        {\n            \"action\": \"actionCost\",\n            \"description\": \"Returns action points cost rules for all operations.\",\n            \"params\": []\n        },\n        {\n            \"action\": \"callHelicopter\",\n            \"description\": \"Calls evacuation helicopter to selected destination, but only after any scout confirms a human.\",\n            \"params\": {\n                \"destination\": \"A1..K11\"\n            }\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 65,
+    "message": "Domatowo API help.",
+    "usage": {
+      "endpoint": "/verify",
+      "method": "POST",
+      "required_fields": [
+        "apikey",
+        "task",
+        "answer"
+      ],
+      "task": "domatowo"
+    },
+    "actions": [
+      {
+        "action": "help",
+        "description": "Returns API usage and action reference.",
+        "params": []
+      },
+      {
+        "action": "reset",
+        "description": "Resets board state, queue and action points to defaults, then rolls partisan position again.",
+        "params": []
+      },
+      {
+        "action": "create",
+        "description": "Creates a new transporter or scout unit on the next free spawn slot (A6 -> D6).",
+        "params": {
+          "type": "transporter|scout",
+          "passengers": "1-4 (required only for transporter)"
+        }
+      },
+      {
+        "action": "move",
+        "description": "Queues movement of a unit to target field with calculated path (road-only for transporter, shortest orthogonal for scout).",
+        "params": {
+          "object": "hash",
+          "where": "A1..K11"
+        }
+      },
+      {
+        "action": "inspect",
+        "description": "Performs scout reconnaissance and appends a log entry based on current scout field.",
+        "params": {
+          "object": "hash (scout)"
+        }
+      },
+      {
+        "action": "dismount",
+        "description": "Removes selected number of scouts from transporter and spawns them on free tiles around vehicle.",
+        "params": {
+          "object": "hash (transporter)",
+          "passengers": "1-4"
+        }
+      },
+      {
+        "action": "getObjects",
+        "description": "Returns all currently known units with type, position and identifier.",
+        "params": []
+      },
+      {
+        "action": "getMap",
+        "description": "Returns clean map layout; optional symbols filter keeps only selected symbols/fields.",
+        "params": {
+          "symbols": "[optional] array of 2-char symbols or coordinates (e.g. KS, SZ, B3, C4)"
+        }
+      },
+      {
+        "action": "searchSymbol",
+        "description": "Searches clean map for all fields matching the provided 2-character symbol.",
+        "params": {
+          "symbol": "exactly 2 alphanumeric characters"
+        }
+      },
+      {
+        "action": "getLogs",
+        "description": "Returns collected inspect log entries.",
+        "params": []
+      },
+      {
+        "action": "expenses",
+        "description": "Returns action points spending history (action name and action cost).",
+        "params": []
+      },
+      {
+        "action": "actionCost",
+        "description": "Returns action points cost rules for all operations.",
+        "params": []
+      },
+      {
+        "action": "callHelicopter",
+        "description": "Calls evacuation helicopter to selected destination, but only after any scout confirms a human.",
+        "params": {
+          "destination": "A1..K11"
+        }
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 80,\n    \"message\": \"Map loaded.\",\n    \"map\": {\n        \"name\": \"Domatowo\",\n        \"size\": 11,\n        \"tiles\": {\n            \"road\": {\n                \"label\": \"Ulica\",\n                \"symbol\": \"UL\"\n            },\n            \"tree\": {\n                \"label\": \"Drzewa\",\n                \"symbol\": \"DR\"\n            },\n            \"house\": {\n                \"label\": \"Dom\",\n                \"symbol\": \"DM\"\n            },\n            \"empty\": {\n                \"label\": \"Pusta przestrzen\",\n                \"symbol\": \"  \"\n            },\n            \"block1\": {\n                \"label\": \"Blok 1p\",\n                \"symbol\": \"B1\"\n            },\n            \"block2\": {\n                \"label\": \"Blok 2p\",\n                \"symbol\": \"B2\"\n            },\n            \"block3\": {\n                \"label\": \"Blok 3p\",\n                \"symbol\": \"B3\"\n            },\n            \"church\": {\n                \"label\": \"Kosciol\",\n                \"symbol\": \"KS\"\n            },\n            \"school\": {\n                \"label\": \"Szkola\",\n                \"symbol\": \"SZ\"\n            },\n            \"parking\": {\n                \"label\": \"Parking\",\n                \"symbol\": \"PK\"\n            },\n            \"field\": {\n                \"label\": \"Boisko\",\n                \"symbol\": \"BS\"\n            }\n        },\n        \"grid\": [\n            [\n                \"tree\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"empty\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"empty\",\n                \"parking\",\n                \"parking\"\n            ],\n            [\n                \"tree\",\n                \"tree\",\n                \"empty\",\n                \"road\",\n                \"road\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"road\",\n                \"parking\",\n                \"parking\"\n            ],\n            [\n                \"empty\",\n                \"empty\",\n                \"empty\",\n                \"road\",\n                \"parking\",\n                \"empty\",\n                \"empty\",\n                \"tree\",\n                \"road\",\n                \"empty\",\n                \"empty\"\n            ],\n            [\n                \"block1\",\n                \"block1\",\n                \"empty\",\n                \"road\",\n                \"parking\",\n                \"school\",\n                \"school\",\n                \"school\",\n                \"road\",\n                \"field\",\n                \"field\"\n            ],\n            [\n                \"block1\",\n                \"block1\",\n                \"empty\",\n                \"road\",\n                \"parking\",\n                \"school\",\n                \"school\",\n                \"school\",\n                \"road\",\n                \"field\",\n                \"field\"\n            ],\n            [\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"empty\"\n            ],\n            [\n                \"block2\",\n                \"block2\",\n                \"empty\",\n                \"road\",\n                \"empty\",\n                \"church\",\n                \"church\",\n                \"church\",\n                \"empty\",\n                \"tree\",\n                \"empty\"\n            ],\n            [\n                \"block2\",\n                \"block2\",\n                \"empty\",\n                \"road\",\n                \"empty\",\n                \"church\",\n                \"church\",\n                \"church\",\n                \"empty\",\n                \"tree\",\n                \"empty\"\n            ],\n            [\n                \"empty\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"empty\"\n            ],\n            [\n                \"block3\",\n                \"block3\",\n                \"block3\",\n                \"empty\",\n                \"tree\",\n                \"empty\",\n                \"empty\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"empty\"\n            ],\n            [\n                \"block3\",\n                \"block3\",\n                \"block3\",\n                \"empty\",\n                \"tree\",\n                \"empty\",\n                \"empty\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"empty\"\n            ]\n        ]\n    }\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "Based on the response, the following actions will help us progress mission-critical steps:\n\n1. **Analyze the Map**:\n    - The next step is to retrieve the map of Domatowo to evaluate the layout, terrain markings, roads, and potential hiding spots.\n    - This will allow us to prioritize targets and plan unit deployment accordingly.\n\nFollowing this, I will send the **`getMap`** command to visualize the layout of Domatowo."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 80,\n    \"message\": \"Map loaded.\",\n    \"map\": {\n        \"name\": \"Domatowo\",\n        \"size\": 11,\n        \"tiles\": {\n            \"road\": {\n                \"label\": \"Ulica\",\n                \"symbol\": \"UL\"\n            },\n            \"tree\": {\n                \"label\": \"Drzewa\",\n                \"symbol\": \"DR\"\n            },\n            \"house\": {\n                \"label\": \"Dom\",\n                \"symbol\": \"DM\"\n            },\n            \"empty\": {\n                \"label\": \"Pusta przestrzen\",\n                \"symbol\": \"  \"\n            },\n            \"block1\": {\n                \"label\": \"Blok 1p\",\n                \"symbol\": \"B1\"\n            },\n            \"block2\": {\n                \"label\": \"Blok 2p\",\n                \"symbol\": \"B2\"\n            },\n            \"block3\": {\n                \"label\": \"Blok 3p\",\n                \"symbol\": \"B3\"\n            },\n            \"church\": {\n                \"label\": \"Kosciol\",\n                \"symbol\": \"KS\"\n            },\n            \"school\": {\n                \"label\": \"Szkola\",\n                \"symbol\": \"SZ\"\n            },\n            \"parking\": {\n                \"label\": \"Parking\",\n                \"symbol\": \"PK\"\n            },\n            \"field\": {\n                \"label\": \"Boisko\",\n                \"symbol\": \"BS\"\n            }\n        },\n        \"grid\": [\n            [\n                \"tree\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"empty\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"empty\",\n                \"parking\",\n                \"parking\"\n            ],\n            [\n                \"tree\",\n                \"tree\",\n                \"empty\",\n                \"road\",\n                \"road\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"road\",\n                \"parking\",\n                \"parking\"\n            ],\n            [\n                \"empty\",\n                \"empty\",\n                \"empty\",\n                \"road\",\n                \"parking\",\n                \"empty\",\n                \"empty\",\n                \"tree\",\n                \"road\",\n                \"empty\",\n                \"empty\"\n            ],\n            [\n                \"block1\",\n                \"block1\",\n                \"empty\",\n                \"road\",\n                \"parking\",\n                \"school\",\n                \"school\",\n                \"school\",\n                \"road\",\n                \"field\",\n                \"field\"\n            ],\n            [\n                \"block1\",\n                \"block1\",\n                \"empty\",\n                \"road\",\n                \"parking\",\n                \"school\",\n                \"school\",\n                \"school\",\n                \"road\",\n                \"field\",\n                \"field\"\n            ],\n            [\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"empty\"\n            ],\n            [\n                \"block2\",\n                \"block2\",\n                \"empty\",\n                \"road\",\n                \"empty\",\n                \"church\",\n                \"church\",\n                \"church\",\n                \"empty\",\n                \"tree\",\n                \"empty\"\n            ],\n            [\n                \"block2\",\n                \"block2\",\n                \"empty\",\n                \"road\",\n                \"empty\",\n                \"church\",\n                \"church\",\n                \"church\",\n                \"empty\",\n                \"tree\",\n                \"empty\"\n            ],\n            [\n                \"empty\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"road\",\n                \"empty\"\n            ],\n            [\n                \"block3\",\n                \"block3\",\n                \"block3\",\n                \"empty\",\n                \"tree\",\n                \"empty\",\n                \"empty\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"empty\"\n            ],\n            [\n                \"block3\",\n                \"block3\",\n                \"block3\",\n                \"empty\",\n                \"tree\",\n                \"empty\",\n                \"empty\",\n                \"block3\",\n                \"block3\",\n                \"tree\",\n                \"empty\"\n            ]\n        ]\n    }\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 80,
+    "message": "Map loaded.",
+    "map": {
+      "name": "Domatowo",
+      "size": 11,
+      "tiles": {
+        "road": {
+          "label": "Ulica",
+          "symbol": "UL"
+        },
+        "tree": {
+          "label": "Drzewa",
+          "symbol": "DR"
+        },
+        "house": {
+          "label": "Dom",
+          "symbol": "DM"
+        },
+        "empty": {
+          "label": "Pusta przestrzen",
+          "symbol": "  "
+        },
+        "block1": {
+          "label": "Blok 1p",
+          "symbol": "B1"
+        },
+        "block2": {
+          "label": "Blok 2p",
+          "symbol": "B2"
+        },
+        "block3": {
+          "label": "Blok 3p",
+          "symbol": "B3"
+        },
+        "church": {
+          "label": "Kosciol",
+          "symbol": "KS"
+        },
+        "school": {
+          "label": "Szkola",
+          "symbol": "SZ"
+        },
+        "parking": {
+          "label": "Parking",
+          "symbol": "PK"
+        },
+        "field": {
+          "label": "Boisko",
+          "symbol": "BS"
+        }
+      },
+      "grid": [
+        [
+          "tree",
+          "road",
+          "road",
+          "road",
+          "empty",
+          "block3",
+          "block3",
+          "tree",
+          "empty",
+          "parking",
+          "parking"
+        ],
+        [
+          "tree",
+          "tree",
+          "empty",
+          "road",
+          "road",
+          "block3",
+          "block3",
+          "tree",
+          "road",
+          "parking",
+          "parking"
+        ],
+        [
+          "empty",
+          "empty",
+          "empty",
+          "road",
+          "parking",
+          "empty",
+          "empty",
+          "tree",
+          "road",
+          "empty",
+          "empty"
+        ],
+        [
+          "block1",
+          "block1",
+          "empty",
+          "road",
+          "parking",
+          "school",
+          "school",
+          "school",
+          "road",
+          "field",
+          "field"
+        ],
+        [
+          "block1",
+          "block1",
+          "empty",
+          "road",
+          "parking",
+          "school",
+          "school",
+          "school",
+          "road",
+          "field",
+          "field"
+        ],
+        [
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "empty"
+        ],
+        [
+          "block2",
+          "block2",
+          "empty",
+          "road",
+          "empty",
+          "church",
+          "church",
+          "church",
+          "empty",
+          "tree",
+          "empty"
+        ],
+        [
+          "block2",
+          "block2",
+          "empty",
+          "road",
+          "empty",
+          "church",
+          "church",
+          "church",
+          "empty",
+          "tree",
+          "empty"
+        ],
+        [
+          "empty",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "road",
+          "empty"
+        ],
+        [
+          "block3",
+          "block3",
+          "block3",
+          "empty",
+          "tree",
+          "empty",
+          "empty",
+          "block3",
+          "block3",
+          "tree",
+          "empty"
+        ],
+        [
+          "block3",
+          "block3",
+          "block3",
+          "empty",
+          "tree",
+          "empty",
+          "empty",
+          "block3",
+          "block3",
+          "tree",
+          "empty"
+        ]
+      ]
+    }
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Object created.\",\n    \"object\": \"b6fbc40745ae6fd04bcbf6632db52662\",\n    \"type\": \"scout\",\n    \"spawn\": \"B6\",\n    \"crew\": [\n        {\n            \"id\": \"e4414c7ba830e9cb58d10824443f9053\",\n            \"role\": \"scout\"\n        }\n    ],\n    \"queue_id\": \"cb9384223bb921df9be92803ef0a9ce4\",\n    \"action_points_left\": 120\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "The map provides a clear indication of terrain types, symbol labels, and positions. Key areas for reconnaissance include the **Church (KS)**, **Block1 (B1)**, **Block2 (B2)**, and **Block3 (B3)**\u2014as these locations are the most likely hiding places for an injured person described in the intercepted audio signal.\n\n### Plan Analysis and Steps:\n1. **Focus on the Church (KS)**:\n   - The objective stresses the importance of fully reconnoitering all tiles around the church. This area has three tiles marked **KS**, surrounded by roads and empty spaces.\n\n2. **Investigate Blocks (B1, B2, B3)**:\n   - As per the signal, the partisan mentioned hiding in one of the high blocks. These areas are ideal secondary targets.\n\n3. **Scout Deployment Plan**:\n   - Deploy scouts to search key locations (KS, B1, B2, B3), starting with **KS**, using **transporters** for road mobility to conserve action points.\n\n### Immediate Actions:\n1. **Create Units**:\n   - Create one **transporter** unit for mobility and two **scouts** for initial reconnaissance.\n\nI will now launch the **create** commands for unit creation."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Object created.\",\n    \"object\": \"b6fbc40745ae6fd04bcbf6632db52662\",\n    \"type\": \"scout\",\n    \"spawn\": \"B6\",\n    \"crew\": [\n        {\n            \"id\": \"e4414c7ba830e9cb58d10824443f9053\",\n            \"role\": \"scout\"\n        }\n    ],\n    \"queue_id\": \"cb9384223bb921df9be92803ef0a9ce4\",\n    \"action_points_left\": 120\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Object created.",
+    "object": "b6fbc40745ae6fd04bcbf6632db52662",
+    "type": "scout",
+    "spawn": "B6",
+    "crew": [
+      {
+        "id": "e4414c7ba830e9cb58d10824443f9053",
+        "role": "scout"
+      }
+    ],
+    "queue_id": "cb9384223bb921df9be92803ef0a9ce4",
+    "action_points_left": 120
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Object created.\",\n    \"object\": \"1ae3c9b6420b5a2d280996315a70a742\",\n    \"type\": \"transporter\",\n    \"spawn\": \"C6\",\n    \"crew\": [\n        {\n            \"id\": \"1098f6e88b6741b8242b1c9b2ae8974c\",\n            \"role\": \"scout\"\n        },\n        {\n            \"id\": \"ef383d1320dc5f1d60b13859d46e5504\",\n            \"role\": \"scout\"\n        }\n    ],\n    \"queue_id\": \"9f35ef545d395e3dbcd52d05eb94f04a\",\n    \"action_points_left\": 105\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "### Current Status:\n- Two scouts have been successfully created:\n  - Scout ID: **a9d27de5aafa85c554ff3be42760eb23** at position **A6** (125 action points remaining).\n  - Scout ID: **e4414c7ba830e9cb58d10824443f9053** at position **B6** (120 action points remaining).\n\n- The transporter creation command failed due to missing the \"passengers\" field. Transporters require a numeric value indicating the number of scouts (1\u20134) they will transport.\n\n### Adjusted Plan:\n1. **Create Transporter**:\n   - Reattempt the creation command, specifying **2 scouts** as passengers to collaborate with the newly created scouts. This conserves action points for movement.\n\n2. **Deploy Scouts for Reconnaissance**:\n   - Focus both scouts toward key areas **KS** (Church).\n\n### Next Command:\nRetry **Transporter Creation** with appropriate passenger details (2 scouts)."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Object created.\",\n    \"object\": \"1ae3c9b6420b5a2d280996315a70a742\",\n    \"type\": \"transporter\",\n    \"spawn\": \"C6\",\n    \"crew\": [\n        {\n            \"id\": \"1098f6e88b6741b8242b1c9b2ae8974c\",\n            \"role\": \"scout\"\n        },\n        {\n            \"id\": \"ef383d1320dc5f1d60b13859d46e5504\",\n            \"role\": \"scout\"\n        }\n    ],\n    \"queue_id\": \"9f35ef545d395e3dbcd52d05eb94f04a\",\n    \"action_points_left\": 105\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Object created.",
+    "object": "1ae3c9b6420b5a2d280996315a70a742",
+    "type": "transporter",
+    "spawn": "C6",
+    "crew": [
+      {
+        "id": "1098f6e88b6741b8242b1c9b2ae8974c",
+        "role": "scout"
+      },
+      {
+        "id": "ef383d1320dc5f1d60b13859d46e5504",
+        "role": "scout"
+      }
+    ],
+    "queue_id": "9f35ef545d395e3dbcd52d05eb94f04a",
+    "action_points_left": 105
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -910,\n    \"message\": \"Missing required \\\"object\\\" field.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "### Current Status:\n- A transporter has been successfully created:\n  - Transporter ID: **1ae3c9b6420b5a2d280996315a70a742**, with 2 scouts (IDs: **1098f6e88b6741b8242b1c9b2ae8974c** and **ef383d1320dc5f1d60b13859d46e5504**) currently stationed at **C6**.\n  - 105 action points remain.\n\n### Next Steps:\n1. **Prioritize Reconnaissance Around the Church (KS)**:\n   - Move the transporter **closer to the tiles marked KS** on the map. These tiles are located at positions **F6, F7, and G6**.\n   - Scouts can then dismount and start inspecting.\n\n2. **Conserve Action Points During Transport**:\n   - Move transporter efficiently, avoiding unnecessary tile movements.\n\nIn the next command:\n- Move the transporter to a nearby **road tile**, near the Church (e.g., **F6**). This will optimize scout deployment after transport."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -910,\n    \"message\": \"Missing required \\\"object\\\" field.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -910,
+    "message": "Missing required \"object\" field."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -880,\n    \"message\": \"Action \\\"move\\\" requires field \\\"where\\\".\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "The error indicates that the field `\"object\"` is required instead of `\"unitId\"` for the **move** command. Based on the API documentation and previous response patterns, we need to adjust the parameter name.\n\n### Adjusted Plan:\n- Retry the **move** command for the transporter with the correct parameter, `\"object\"`, instead of `\"unitId\"`.\n\nI will now perform this correction to move the transporter to position **F6**, which is near the Church area. This location will allow efficient scout deployment."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -880,\n    \"message\": \"Action \\\"move\\\" requires field \\\"where\\\".\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -880,
+    "message": "Action \"move\" requires field \"where\"."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"Move queued.\",\n    \"object\": \"1ae3c9b6420b5a2d280996315a70a742\",\n    \"from\": \"C6\",\n    \"where\": \"F6\",\n    \"queue_id\": \"3445a4916907d732d9dfa3b9056804b7\",\n    \"path_steps\": 4,\n    \"action_points_left\": 102\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "The error message states that the \"move\" action requires the `\"where\"` field instead of `\"destination\"`. This appears to align with the required syntax, which uses locations in the format **A1..K11** for movement commands.\n\n### Corrected Plan:\n- Retry the **move** command with the `\"where\"` parameter, specifying the target position in the acceptable format, **F6**.\n\nI will now perform the move command again for the transporter directed to **F6**."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"Move queued.\",\n    \"object\": \"1ae3c9b6420b5a2d280996315a70a742\",\n    \"from\": \"C6\",\n    \"where\": \"F6\",\n    \"queue_id\": \"3445a4916907d732d9dfa3b9056804b7\",\n    \"path_steps\": 4,\n    \"action_points_left\": 102\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "Move queued.",
+    "object": "1ae3c9b6420b5a2d280996315a70a742",
+    "from": "C6",
+    "where": "F6",
+    "queue_id": "3445a4916907d732d9dfa3b9056804b7",
+    "path_steps": 4,
+    "action_points_left": 102
+  }
+}{
+  "request": {
+    "role": "assistant",
+    "content": "### Current Status:\n- The transporter **1ae3c9b6420b5a2d280996315a70a742** has successfully queued movement from **C6** to **F6**. This covers **4 path steps** and costs **3 action points**, leaving **102 action points**.\n\n### Next Steps:\n1. **Deploy Scouts at F6**:\n   - Once the transporter reaches **F6**, deploy its two scouts to surrounding tiles for reconnaissance around the Church (KS).\n   - Focus inspections on **F6, F7, and G6**, the three Church tiles.\n\n2. **Optimize Point Usage**:\n   - Deploy scouts strategically, minimizing unnecessary movement and prioritize reconnaissance near the Church.\n\nI will now wait for the transporter to arrive at **F6**, as its movement is queued. Let me know if a log update is required to confirm its position or if you wish to issue additional commands meantime."
+  },
+  "response": "### Current Status:\n- The transporter **1ae3c9b6420b5a2d280996315a70a742** has successfully queued movement from **C6** to **F6**. This covers **4 path steps** and costs **3 action points**, leaving **102 action points**.\n\n### Next Steps:\n1. **Deploy Scouts at F6**:\n   - Once the transporter reaches **F6**, deploy its two scouts to surrounding tiles for reconnaissance around the Church (KS).\n   - Focus inspections on **F6, F7, and G6**, the three Church tiles.\n\n2. **Optimize Point Usage**:\n   - Deploy scouts strategically, minimizing unnecessary movement and prioritize reconnaissance near the Church.\n\nI will now wait for the transporter to arrive at **F6**, as its movement is queued. Let me know if a log update is required to confirm its position or if you wish to issue additional commands meantime."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 60,\n    \"message\": \"Inspect logs loaded.\",\n    \"logs\": [\n        {\n            \"scout\": \"bad7b6b10ab5ca7ea87d993cc48c2848\",\n            \"msg\": \"Przeszuka\\u0142em dok\\u0142adnie. Nie znaleziono nikogo, tylko ba\\u0142agan.\",\n            \"field\": \"E5\"\n        },\n        {\n            \"scout\": \"d2a3352d23d32a118656f85fe234b1ee\",\n            \"msg\": \"Pomieszczenie czyste z punktu widzenia celu. Poza latark\\u0105 bez baterii nic ciekawego.\",\n            \"field\": \"F6\"\n        },\n        {\n            \"scout\": \"7f0b5e5185a79ca8762a90f196e2ce74\",\n            \"msg\": \"Nikogo nie odnaleziono. Le\\u017c\\u0105 puszki po mi\\u0119sie i gazety.\",\n            \"field\": \"E7\"\n        },\n        {\n            \"scout\": \"9a4a7b0f059a3ff66d2ec56591fb0d87\",\n            \"msg\": \"Nie ma tu nikogo. Przeszuka\\u0142em za kotar\\u0105 i pod sto\\u0142em.\",\n            \"field\": \"D6\"\n        },\n        {\n            \"scout\": \"bad7b6b10ab5ca7ea87d993cc48c2848\",\n            \"msg\": \"Przeszukanie zako\\u0144czone negatywnie. Jest tylko zwini\\u0119ty \\u015bpiw\\u00f3r.\",\n            \"field\": \"F5\"\n        },\n        {\n            \"scout\": \"d2a3352d23d32a118656f85fe234b1ee\",\n            \"msg\": \"Brak obecno\\u015bci ludzkiej. W rogu stoi lampa i dwa garnki.\",\n            \"field\": \"E6\"\n        },\n        {\n            \"scout\": \"7f0b5e5185a79ca8762a90f196e2ce74\",\n            \"msg\": \"Pomieszczenie czyste z punktu widzenia celu. Poza latark\\u0105 bez baterii nic ciekawego.\",\n            \"field\": \"F6\"\n        },\n        {\n            \"scout\": \"bad7b6b10ab5ca7ea87d993cc48c2848\",\n            \"msg\": \"Nie znaleziono celu. W k\\u0105cie stoi rower bez ko\\u0142a.\",\n            \"field\": \"F4\"\n        },\n        {\n            \"scout\": \"d2a3352d23d32a118656f85fe234b1ee\",\n            \"msg\": \"Pusto. W rogu \\u015bpi kot, ale cz\\u0142owieka brak.\",\n            \"field\": \"E4\"\n        },\n        {\n            \"scout\": \"7f0b5e5185a79ca8762a90f196e2ce74\",\n            \"msg\": \"Brak osoby. Znalaz\\u0142em \\u015blady po spaniu, ale miejsce jest teraz puste.\",\n            \"field\": \"E3\"\n        },\n        {\n            \"scout\": \"9a4a7b0f059a3ff66d2ec56591fb0d87\",\n            \"msg\": \"Przeszuka\\u0142em schowek i naro\\u017cniki. Wynik negatywny, tylko kartony i kurz.\",\n            \"field\": \"D4\"\n        },\n        {\n            \"scout\": \"7f0b5e5185a79ca8762a90f196e2ce74\",\n            \"msg\": \"Brak osoby. Znalaz\\u0142em \\u015blady po spaniu, ale miejsce jest teraz puste.\",\n            \"field\": \"E3\"\n        },\n        {\n            \"scout\": \"bad7b6b10ab5ca7ea87d993cc48c2848\",\n            \"msg\": \"Uj\\u0119ty wzrokowo. M\\u0119\\u017cczyzna po trzydziestce, siedzia\\u0142 przy \\u015bcianie i trzyma\\u0142 n\\u00f3\\u017c oraz bro\\u0144 kr\\u00f3tk\\u0105.\",\n            \"field\": \"F2\"\n        },\n        {\n            \"scout\": \"d2a3352d23d32a118656f85fe234b1ee\",\n            \"msg\": \"Pok\\u00f3j pusty. S\\u0105 \\u015blady ogniska, ale nikogo ju\\u017c nie ma.\",\n            \"field\": \"E2\"\n        },\n        {\n            \"scout\": \"9a4a7b0f059a3ff66d2ec56591fb0d87\",\n            \"msg\": \"Pok\\u00f3j pusty. S\\u0105 \\u015blady ogniska, ale nikogo ju\\u017c nie ma.\",\n            \"field\": \"D3\"\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 60,
+    "message": "Inspect logs loaded.",
+    "logs": [
+      {
+        "scout": "bad7b6b10ab5ca7ea87d993cc48c2848",
+        "msg": "Przeszuka\u0142em dok\u0142adnie. Nie znaleziono nikogo, tylko ba\u0142agan.",
+        "field": "E5"
+      },
+      {
+        "scout": "d2a3352d23d32a118656f85fe234b1ee",
+        "msg": "Pomieszczenie czyste z punktu widzenia celu. Poza latark\u0105 bez baterii nic ciekawego.",
+        "field": "F6"
+      },
+      {
+        "scout": "7f0b5e5185a79ca8762a90f196e2ce74",
+        "msg": "Nikogo nie odnaleziono. Le\u017c\u0105 puszki po mi\u0119sie i gazety.",
+        "field": "E7"
+      },
+      {
+        "scout": "9a4a7b0f059a3ff66d2ec56591fb0d87",
+        "msg": "Nie ma tu nikogo. Przeszuka\u0142em za kotar\u0105 i pod sto\u0142em.",
+        "field": "D6"
+      },
+      {
+        "scout": "bad7b6b10ab5ca7ea87d993cc48c2848",
+        "msg": "Przeszukanie zako\u0144czone negatywnie. Jest tylko zwini\u0119ty \u015bpiw\u00f3r.",
+        "field": "F5"
+      },
+      {
+        "scout": "d2a3352d23d32a118656f85fe234b1ee",
+        "msg": "Brak obecno\u015bci ludzkiej. W rogu stoi lampa i dwa garnki.",
+        "field": "E6"
+      },
+      {
+        "scout": "7f0b5e5185a79ca8762a90f196e2ce74",
+        "msg": "Pomieszczenie czyste z punktu widzenia celu. Poza latark\u0105 bez baterii nic ciekawego.",
+        "field": "F6"
+      },
+      {
+        "scout": "bad7b6b10ab5ca7ea87d993cc48c2848",
+        "msg": "Nie znaleziono celu. W k\u0105cie stoi rower bez ko\u0142a.",
+        "field": "F4"
+      },
+      {
+        "scout": "d2a3352d23d32a118656f85fe234b1ee",
+        "msg": "Pusto. W rogu \u015bpi kot, ale cz\u0142owieka brak.",
+        "field": "E4"
+      },
+      {
+        "scout": "7f0b5e5185a79ca8762a90f196e2ce74",
+        "msg": "Brak osoby. Znalaz\u0142em \u015blady po spaniu, ale miejsce jest teraz puste.",
+        "field": "E3"
+      },
+      {
+        "scout": "9a4a7b0f059a3ff66d2ec56591fb0d87",
+        "msg": "Przeszuka\u0142em schowek i naro\u017cniki. Wynik negatywny, tylko kartony i kurz.",
+        "field": "D4"
+      },
+      {
+        "scout": "7f0b5e5185a79ca8762a90f196e2ce74",
+        "msg": "Brak osoby. Znalaz\u0142em \u015blady po spaniu, ale miejsce jest teraz puste.",
+        "field": "E3"
+      },
+      {
+        "scout": "bad7b6b10ab5ca7ea87d993cc48c2848",
+        "msg": "Uj\u0119ty wzrokowo. M\u0119\u017cczyzna po trzydziestce, siedzia\u0142 przy \u015bcianie i trzyma\u0142 n\u00f3\u017c oraz bro\u0144 kr\u00f3tk\u0105.",
+        "field": "F2"
+      },
+      {
+        "scout": "d2a3352d23d32a118656f85fe234b1ee",
+        "msg": "Pok\u00f3j pusty. S\u0105 \u015blady ogniska, ale nikogo ju\u017c nie ma.",
+        "field": "E2"
+      },
+      {
+        "scout": "9a4a7b0f059a3ff66d2ec56591fb0d87",
+        "msg": "Pok\u00f3j pusty. S\u0105 \u015blady ogniska, ale nikogo ju\u017c nie ma.",
+        "field": "D3"
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 0,\n    \"message\": \"{FLG:WEVEGOTHIM}\",\n    \"status\": \"ok\",\n    \"destination\": \"F2\",\n    \"found_at\": \"F2\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": "### Analysis:\nThe logs indicate that the partisan has been visually confirmed by scout **bad7b6b10ab5ca7ea87d993cc48c2848** at tile **F2**. This is the critical information required to proceed with the mission.\n\nKey mention:\n- The scout confirms, \"Uj\u0119ty wzrokowo. M\u0119\u017cczyzna po trzydziestce, siedzia\u0142 przy \u015bcianie i trzyma\u0142 n\u00f3\u017c oraz bro\u0144 kr\u00f3tk\u0105.\" This matches the profile of the partisan.\n\n### Immediate Action:\nThe next step is to **call the rescue helicopter** to the location **F2** for swift evacuation.\n\n### Command:\nI will invoke the **callHelicopter** command for the target position **F2**."
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 0,\n    \"message\": \"{FLG:WEVEGOTHIM}\",\n    \"status\": \"ok\",\n    \"destination\": \"F2\",\n    \"found_at\": \"F2\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 0,
+    "message": "{FLG:WEVEGOTHIM}",
+    "status": "ok",
+    "destination": "F2",
+    "found_at": "F2"
+  }
+}
