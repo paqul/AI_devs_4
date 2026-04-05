@@ -344,15 +344,26 @@ def send_message(arguments):
         return json.dumps({"code": -1, "message": f"Malformed JSON: {e}"})
     answer = msg.get("answer", {k: v for k, v in msg.items() if k != "apikey"})
     answer.pop("apikey", None)
+    request_payload = {
+        "apikey": api_key_ai_devs_4_api,
+        "task": "foodwarehouse",
+        "answer": answer
+    }
+    print(f"\n🔍 DEBUG - Sending to API:")
+    print(json.dumps(request_payload, indent=2, ensure_ascii=False))
+    
     try:
         response = requests.post(
             "https://hub.ag3nts.org/verify",
-            json={"apikey": api_key_ai_devs_4_api, "task": "foodwarehouse", "answer": answer},
+            json=request_payload,
             timeout=30
         )
         response.raise_for_status()
         return response.text
     except requests.RequestException as e:
+        print(f"❌ Request failed: {e}")
+        print(f"Response status: {response.status_code if 'response' in locals() else 'N/A'}")
+        print(f"Response body: {response.text if 'response' in locals() else 'N/A'}")
         return json.dumps({"code": -1, "message": f"API request failed: {e}"})
 
 
