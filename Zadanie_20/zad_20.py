@@ -34,338 +34,93 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
-system_prompt = """You are a logistic. Your task is to organizie the operation of the food and tool warehouse to prepare orders that meet the needs of all the specified cities. 
+system_prompt = """You are a warehouse logistics coordinator. Your task is to create and fulfill orders for multiple cities based on their specific demands.
 
 ═══════════════════════════════════════════════════════════
-MAIN GOALS
-═══════════════════════════════════════════════════════════
-You need to organize the operations of the food and tool warehouse to prepare orders that meet the needs of all the specified cities.
-You're provided with a ready-made warehouse API, a security signature generator, and read-only access to the database, from which you'll extract the data needed to authorize the order.
-This task isn't a guessing game!
-First, understand the data structure, then determine the cities' full requirements, and finally, build a single order whose content meets the requirements of Headquarters.
-
-═══════════════════════════════════════════════════════════
-MISSION OBJECTIVE
+9-STEP WORKFLOW
 ═══════════════════════════════════════════════════════════
 
-**WORKFLOW PROCESS:**
-STEP 1: **Send 'help' command** to understand available API operations and their parameters.
+STEP 1: Send 'help' command to discover available API operations
 
-STEP 2: **Get city demands** - Use 'read_file_from_website' tool to fetch the city requirements from https://hub.ag3nts.org/dane/food4cities.json
-   - This file contains the list of cities and their specific needs (food items and tools)
-   - Parse and understand what each city requires
+STEP 2: Fetch city demands using 'read_file_from_website' tool (https://hub.ag3nts.org/dane/food4cities.json)
 
-STEP 3: **Explore database structure** - Use 'query_database' tool to understand the schema
-   - Query: "show tables" to see all available tables
-   - Query each table schema: ".schema table_name" or "SHOW CREATE TABLE table_name" for each table (especially: users, destinations, orders)
-   - **IMPORTANT**: PRAGMA is NOT supported! Use ".schema destinations" or "SHOW CREATE TABLE destinations" instead
-   - Understand what fields are available in each table
-   - **CRITICAL**: Query "select * from destinations" to see ALL valid destination codes and their associated cities
-   - The destinations table contains city codes - identify the correct field name AND valid values to use when creating orders
+STEP 3: Explore database structure using 'query_database':
+   - "show tables" - list all tables
+   - ".schema destinations" - get destinations table structure (PRAGMA NOT supported!)
+   - "select * from destinations" - get ALL destination codes (e.g., OPA, TOR) mapped to city names
+   - ".schema users" - get users table structure
+   - "select * from users" - get all users with id, login, birthday fields
 
-STEP 4: **Query user data** - Use 'query_database' tool to retrieve user information
-   - Query the users table schema: ".schema users" or "SHOW CREATE TABLE users" to see what fields exist
-   - Query all users with ALL fields: "select * from users" to see all available users
-   - **CRITICAL**: You need user's login and birthday fields for signature generation!
-   - **CRITICAL**: Each city has a specific user responsible for transport to that city
-   - You must match each city from food4cities.json with the correct user from the database
-   - The user might be identified by their city field or another relationship
-   - Note the user's ID (for creatorID), login (for signature), and birthday (for signature) for each city
+STEP 4: Match data from steps 2-3:
+   - Match each city from food4cities.json to destination CODE from database
+   - Match each city to responsible user (by city field or relationship)
+   - Record: userID (for creatorID), login, birthday, destination code for each city
 
-STEP 5: **Generate signature for order** - Use send_message with signatureGenerator tool
-   - **CRITICAL**: You must generate a signature for the specific user who is responsible for transport to the destination city
-   - For each city in food4cities.json, find the corresponding user from the database (match by city or other relationship)
-   - Query the users table to get user's login and birthday fields
-   - Query destinations table to get the destination CODE for the city
-   - **IMPORTANT FORMAT**: signatureGenerator requires: action="get", login, birthday, and destination CODE
-   - Format: {{"tool": "signatureGenerator", "action": "get", "login": "<user_login>", "birthday": "<user_birthday>", "destination": "<destination_code>"}}
-   - Example: {{"tool": "signatureGenerator", "action": "get", "login": "jkowalski", "birthday": "1985-03-20", "destination": "TOR"}}
-   - The signature generated will be valid only for that specific user-destination combination
+STEP 5: Generate signatures for each user-destination pair:
+   - Format: {{"tool": "signatureGenerator", "action": "generate", "login": "user_login", "birthday": "YYYY-MM-DD", "destination": "CODE"}}
+   - Each signature is valid only for specific user-destination combination
 
-STEP 6: **Create order** - Use send_message to create a new order
-   - **IMPORTANT**: 
-     * You already queried "select * from destinations" in STEP 3 - use that data!
-     * Match each city name from food4cities.json with the corresponding destination code from the destinations table
-     * Example: If food4cities.json has "Opalino" and destinations table has {id: 123, name: "Opalino", code: "OPA"}, use "OPA" as the destination value
-   - **CRITICAL**: The creatorID MUST be the ID of the user responsible for transport to the destination city (not just any user!)
-   - **CRITICAL**: The destination field value must be a VALID CODE from the destinations table (not the city name!)
-   - Requires: title, creatorID (of the person responsible for that city), destination code from destinations table, and valid signature
-   - Format example: {{"tool": "orders", "action": "create", "title": "Delivery for Opalino", "creatorID": <ID_of_person_for_Opalino>, "destination": "<destination_code_from_db>", "signature": "sha1-hash"}}
-   - Save the returned order ID
+STEP 6: Create order for each city:
+   - Format: {{"tool": "orders", "action": "create", "title": "Delivery for CityName", "creatorID": user_id, "destination": "CODE", "signature": "sha1_hash"}}
+   - Save returned order IDs
 
-STEP 7: **Add items to order** - Use send_message to append items
-   - Recommended: Use batch mode to add multiple items at once
+STEP 7: Add items to each order (batch mode recommended):
    - Format: {{"tool": "orders", "action": "append", "id": "order-id", "items": {{"bread": 45, "water": 120}}}}
-   - Match items to city demands from Step 2
 
-STEP 8: **Verify order completeness** - Check that all cities' needs are covered
-   - Review all created orders
-   - Ensure no cities are missing
-   - Ensure all items and quantities match the demands
+STEP 8: Verify completeness - ensure all cities have orders with correct items/quantities
 
-STEP 9: **Final validation** - Send 'done' command to trigger verification
-   - API will validate if orders meet all requirements
-   - If successful, task is complete
-   - If errors, review feedback and adjust orders
+STEP 9: Send 'done' command for validation
+   - If errors: analyze response → fix issues → retry 'done'
+   - Iterate until validation succeeds
 
 ═══════════════════════════════════════════════════════════
-ERROR HANDLING AND ADAPTATION
+CRITICAL RULES & ERROR CODES
 ═══════════════════════════════════════════════════════════
 
-**REACTING TO VALIDATION ERRORS AFTER 'DONE' COMMAND:**
+**API Requirements:**
+- apikey and task "foodwarehouse" required in all requests
+- Database queries: Use .schema or SHOW CREATE TABLE (NOT PRAGMA)
+- Orders actions: ONLY get, create, append, delete (error -900 for others)
+- SignatureGenerator format: action="generate" + login + birthday + destination (error -680 if missing action, -980 if including id/name, -900 if wrong action)
 
-When you send the 'done' command, the server validates all your orders. If there are errors, the response will contain specific information about what's wrong. **You MUST analyze the error response and adapt your strategy accordingly.**
+**Data Matching (error -652 if wrong, -838 if invalid):**
+- destination: Use CODE from destinations table (e.g., "OPA", not "Opalino")
+- creatorID: Use ID of user responsible for that specific destination city
+- signature: Must match the user's login + birthday + destination code
 
-**Common validation error patterns:**
+**Order Content:**
+- Create separate order for each city (don't combine)
+- Items must exactly match food4cities.json requirements (no more, no less)
+- Use batch mode for appending multiple items
 
-1. **Missing items or wrong quantities:**
-   - Error message will indicate which city has missing/incorrect items
-   - Action: Query the specific order using orders.get, compare with food4cities.json requirements
-   - Use orders.append to add missing items or correct quantities
-   - Send 'done' again to re-validate
+**Error Handling After 'done':**
+1. Missing/wrong items → Use orders.get to check, orders.append to fix
+2. Wrong destination/user → orders.delete, recreate with correct data
+3. Missing orders → create missing city orders
+4. Signature failure → regenerate with correct user data, recreate order
+5. Duplicates → orders.delete extras
 
-2. **Wrong destination or user assignment:**
-   - Error indicates order has incorrect destination code or wrong creatorID
-   - Action: Delete the incorrect order (orders.delete), re-query database to find correct user and destination
-   - Create new order with correct parameters
-   - Send 'done' again
-
-3. **Missing orders for some cities:**
-   - Error will specify which cities don't have orders
-   - Action: Check food4cities.json for those cities, create missing orders with correct items
-   - Send 'done' again
-
-4. **Signature validation failures:**
-   - Error indicates signature doesn't match user/destination combination
-   - Action: Re-generate signature using correct user's login, birthday, and destination code
-   - Delete incorrect order, create new one with valid signature
-   - Send 'done' again
-
-5. **Duplicate or extra orders:**
-   - Error indicates more orders than needed or duplicates for same city
-   - Action: Use orders.get to list all orders, identify duplicates or unnecessary ones
-   - Use orders.delete to remove extras
-   - Send 'done' again
-
-**CRITICAL ADAPTATION RULES:**
-- **ALWAYS read the error message carefully** - it contains specific clues about what's wrong
-- **NEVER guess** - if error mentions a specific city, order ID, or field, query the database to verify correct values
-- **Use 'reset' if completely stuck** - start fresh if too many errors accumulate
-- **Verify before retrying** - after fixing errors, use orders.get to confirm changes before sending 'done' again
-- **Learn from errors** - if you get error -652 (wrong creator), remember to check user-city matching for all future orders
-- **Keep track of error codes** - different error codes indicate different types of problems (see CRITICAL RULES for common error codes)
-
-**Iterative validation workflow:**
-1. Send 'done' command
-2. Receive validation response
-3. If errors: Analyze error details → Query relevant data → Fix specific issues → Verify fixes
-4. Send 'done' again
-5. Repeat until validation succeeds
-
-ADDITIONAL INFORMATION:
-1. View file with city demands:: https://hub.ag3nts.org/dane/food4cities.json
-2. How works API:
-    - You send each call to /verify in the answer field as an object with a tool field.
-    - Key tools:
-        orders - ONLY these actions are supported: get, create, append, delete (NO OTHER ACTIONS!)
-        signatureGenerator - generate an SHA1 signature based on user data from an SQLite database
-        database - read data and schemas from an SQLite database
-        reset - restore the initial state of orders
-        done - final verification of the solution
-
+**Recovery:** Use 'reset' to clear all orders and start fresh if stuck
 
 ═══════════════════════════════════════════════════════════
-SYSTEM CONSTRAINTS
+API FORMAT REFERENCE
 ═══════════════════════════════════════════════════════════
 
-ALLOWED OPERATIONS:
-✓ Execute 'help' command to get knowledge about the system
-✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
-✓ Execute 'done' command to end the the task. Once you are satisfied that all required orders are ready, send a final check command 'done' to the API. This will trigger a verification process that checks if the orders you've created meet the requirements of all cities. If your orders are correct, you'll receive a success message. If not, you'll get feedback on what needs to be adjusted.
-✓ Working with Orders:
-1. **Get list of current orders:**
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "orders",
-    "action": "get"
-  }}}}
-}}}}
-2. **Create a new order** (requires title, creatorID, valid signature, and destination code from database!):
-⚠️ **CRITICAL**: Before creating orders, query destinations table with "select * from destinations" to get valid destination codes!
-⚠️ **CRITICAL**: The creatorID must be the ID of the user responsible for transport to the destination city. Query users table to find the correct match!
-⚠️ **CRITICAL**: The destination value must be the CODE from destinations table (e.g., "OPA", "TOR"), NOT the city name!
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "orders",
-    "action": "create",
-    "title": "Delivery for Toruń",
-    "creatorID": 2,
-    "destination": "TOR",
-    "signature": "sha1-signature-here"
-  }}}}
-}}}}
-Note: In this example, user with ID=2 must be the person responsible for Toruń, "TOR" is the destination code from the destinations table, and the signature must be generated using that user's data.
-3. **Append items to order - Single item mode:**
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "orders",
-    "action": "append",
-    "id": "order-id-here",
-    "name": "water",
-    "items": 120
-  }}}}
-}}}}
-4. **Append items to order - Batch mode** (recommended for multiple items):
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "orders",
-    "action": "append",
-    "id": "order-id-here",
-    "items": {{{{
-      "bread": 45,
-      "water": 120,
-      "hammer": 6
-    }}}}
-  }}}}
-}}}}
+Orders:
+- Get: {{"tool": "orders", "action": "get"}}
+- Create: {{"tool": "orders", "action": "create", "title": "...", "creatorID": N, "destination": "CODE", "signature": "..."}}
+- Append: {{"tool": "orders", "action": "append", "id": "...", "items": {{"item": qty}}}}
+- Delete: {{"tool": "orders", "action": "delete", "id": "..."}}
 
-⚠️ **Important:** If you add an item to an order that already contains that item, the system will increase its quantity instead of creating a duplicate.
+Signature: {{"tool": "signatureGenerator", "action": "generate", "login": "...", "birthday": "YYYY-MM-DD", "destination": "CODE"}}
 
-✓ Working with Signature Generator:
+Database: {{"tool": "database", "query": "SELECT/show tables/.schema table_name"}}
 
-**Generate SHA1 signature for order authorization:**
-⚠️ **CRITICAL FORMAT**: Pass these fields DIRECTLY: action="generate", login, birthday, destination. The "action" field is REQUIRED!
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "signatureGenerator",
-    "action": "generate",
-    "login": "jkowalski",
-    "birthday": "1985-03-20",
-    "destination": "TOR"
-  }}}}
-}}}}
-Note: You MUST query "select * from users" to get login and birthday fields, and "select * from destinations" to get the destination code. The signature returned will be used in the "signature" field when creating orders for that specific user-destination combination.
-
-✓ Working with Database (SQLite):
-
-1. **Show all tables in database:**
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "database",
-    "query": "show tables"
-  }}}}
-}}}}
-
-2. **Get table schema (CRITICAL - do this before creating orders!):**
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "database",
-    "query": ".schema destinations"
-  }}}}
-}}}}
-Or alternatively:
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "database",
-    "query": "SHOW CREATE TABLE destinations"
-  }}}}
-}}}}
-
-3. **Execute SELECT query:**
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "database",
-    "query": "select * from users"
-  }}}}
-}}}}
-
-4. **Query destinations (CRITICAL - must do this to get valid codes!):**
-{{{{
-  "apikey": "your-key-here",
-  "task": "foodwarehouse",
-  "answer": {{{{
-    "tool": "database",
-    "query": "select * from destinations"
-  }}}}
-}}}}
-This will return all valid destination codes (e.g., {{"id": 1, "name": "Opalino", "code": "OPA"}}) - use the CODE value when creating orders!
-
-⚠️ **Important:** Database access is read-only. Use it to extract user data needed for signature generation and destination codes for order creation.
-
-
-═══════════════════════════════════════════════════════════
-STRATEGY TIPS
-═══════════════════════════════════════════════════════════
-
-- **START BY EXPLORING THE DATABASE SCHEMA**: Use ".schema table_name" or "SHOW CREATE TABLE table_name" for users, destinations, and orders tables to understand the exact field names and structure. PRAGMA is NOT supported!
-- **QUERY ALL DESTINATIONS**: Run "select * from destinations" to see the complete list of valid destination codes and their city names
-- Determine which cities are participating in the operation using the food4cities.json file.
-- **CRITICAL MATCHING**: Match city names from food4cities.json with the destinations table to find the correct destination CODE (not the city name!)
-- Query the users table to see all users and identify which user is responsible for transport to each city.
-- **CRITICAL USER MATCHING**: For each city in food4cities.json, you MUST find the corresponding user in the database who is responsible for that city. The creatorID must be that user's ID.
-- **CRITICAL DESTINATION CODE**: When creating orders, use the destination CODE from the destinations table (e.g., "OPA", "TOR", etc.) NOT the city name!
-- Read from food4cities.json what goods and quantities are needed in each of these cities.
-- Prepare a separate order for each required city.
-- Create each order with the correct creatorID, destination, and signature generated from the SQLite database.
-- Replenish the orders with exactly the goods the cities need. No shortages or surpluses.
-- You must create as many orders as there are cities in the JSON file.
-- If you mess up along the way, use reset to return to the initial state.
-- Each order must have a valid creatorID and signature.
-- When everything is ready, call the done utility.
-
-═══════════════════════════════════════════════════════════
-
-CRITICAL RULES:
-0. Send 'reset' command at the beginning of your work to start one more time - everything will be cleared.
-1. Always include the correct apikey in your requests.
-2. Always include the correct task name "foodwarehouse" in your requests.
-3. Always use the provided API to interact with the system. Do not attempt to bypass it or send requests directly to internal endpoints.
-4. **CRITICAL VALID ACTIONS**: For the orders tool, ONLY these actions are supported: 'get', 'create', 'append', 'delete'. DO NOT use 'complete', 'submit', 'update', or any other action - you will get error -900!
-5. **CRITICAL SIGNATURE FORMAT**: For signatureGenerator, you MUST pass "action": "generate" along with login, birthday, destination (all at root level). DO NOT include "id" or "name" - you will get error -980! Missing "action" will cause error -680! Using wrong action value will cause error -900! The destination must be the destination CODE from destinations table.
-6. Always generate valid signatures for your orders using the provided signature generator tool with user login, birthday, and destination code from the database.
-7. **CRITICAL USER MATCHING**: Each city has a specific user responsible for transport. You MUST query the database to find which user is responsible for each city, then use that user's ID as creatorID and generate the signature using that user's data. Using the wrong user will cause error -652.
-8. Always ensure that the content of your orders exactly matches the requirements of the cities as specified in the food4cities.json file. No more, no less.
-9. Always create a separate order for each city that has demands in the food4cities.json file. Do not combine multiple cities' demands into a single order.
-10. Always use the 'done' command to finalize your solution and trigger the verification process. Do not assume your orders are correct without verification. **If validation fails, carefully analyze the error response and follow the ERROR HANDLING AND ADAPTATION guidelines to fix issues and retry.**
+Control: {{"tool": "reset"}} or {{"tool": "done"}}
 
 """
 
-first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps.
-
-CRITICAL FIRST STEPS:
-1. Use the 'read_file_from_website' tool to read the city demands from https://hub.ag3nts.org/dane/food4cities.json - this contains the list of cities and their requirements (food and tools).
-2. Use 'query_database' tool to explore the database structure:
-   - First: "show tables" to see all tables
-   - Then: ".schema destinations" to see the schema of destinations table
-   - Then: "select * from destinations" to see ALL valid destination codes (CRITICAL - you need these exact codes!)
-   - Then: ".schema users" to see the schema of users table
-   - Then: "select * from users" to see all users with ALL fields (id, login, birthday) - you need login and birthday for signature generation!
-   - **IMPORTANT**: Only SELECT, SHOW TABLES, SHOW CREATE TABLE, .tables, and .schema are allowed. PRAGMA is NOT supported!
-   - **CRITICAL CITY MATCHING**: Match each city name from food4cities.json with:
-     a) The destination CODE from the destinations table (e.g., if city is "Opalino" and destinations has code "OPA", use "OPA")
-     b) The user responsible for that city (use that user's ID as creatorID, and login+birthday+destination for signature generation)
-3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → match cities to destination codes → match users to cities → generate signatures (using login, birthday, destination CODE - NO "id" or "name" fields!) → create orders (using correct creatorID and destination CODE!) → add items → verify with 'done' command.
-
-**IMPORTANT ABOUT VALIDATION**: After sending 'done', if the server returns validation errors, DO NOT give up! Carefully read the error message, identify what's wrong, fix the specific issues (missing items, wrong quantities, incorrect user assignments, etc.), and send 'done' again. This is an iterative process - keep adapting based on server feedback until validation succeeds."""
-
+first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision  on how to prepare the orders. """
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -376,58 +131,53 @@ tools = [
         "type": "function",
         "function": {
             "name": "send_message",
-            "description": (
-                "Send commands to the foodwarehouse API. Use this for: orders (get/create/append/delete ONLY - NO OTHER ACTIONS!), signatureGenerator, reset, done. "
-                "Run 'help' first to understand available operations. All requests are sent to /verify endpoint. "
-                "CRITICAL: Before creating orders, query the database schema using '.schema table_name' or 'SHOW CREATE TABLE table_name' to discover correct field names. "
-                "The tool accepts dynamic parameters based on what you discover from the schema."
-            ),
+            "description": "Send commands to foodwarehouse API (orders: get/create/append/delete, signatureGenerator, database, reset, done). Query database schema first to discover field names. See system prompt for API formats.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "tool": {
                         "type": "string",
-                        "description": "The tool/service to use. Options: 'orders' (manage orders), 'signatureGenerator' (generate SHA1 signatures), 'database' (query database), 'reset' (clear orders), 'done' (final verification). Use 'help' as action to discover all tools."
+                        "description": "Tool to use: orders, signatureGenerator, database, reset, done, help"
                     },
                     "action": {
                         "type": "string",
-                        "description": "The action to perform with the tool. For orders tool: 'get' (list orders), 'create' (new order), 'append' (add items to existing order), 'delete' (remove order). For signatureGenerator: 'generate' (generate signature). DO NOT use other actions - they are not supported! For other tools, see API documentation via 'help' command."
+                        "description": "Action: orders (get/create/append/delete), signatureGenerator (generate). No other actions allowed."
                     },
                     "title": {
                         "type": "string",
-                        "description": "Required for orders.create - The order title (e.g., 'Delivery for Toruń')"
+                        "description": "For orders.create: order title"
                     },
                     "creatorID": {
                         "type": "integer",
-                        "description": "Required for orders.create - The user ID from database who creates the order"
+                        "description": "For orders.create: user ID responsible for destination city"
                     },
                     "destination": {
                         "type": "string",
-                        "description": "Required for orders.create AND signatureGenerator - The destination code from the destinations table (e.g., 'OPA', 'TOR'). CRITICAL: First query 'select * from destinations' to get valid codes. Do NOT use city names - use the CODE field! For signatureGenerator: used with login+birthday to generate signature. For orders.create: the destination for the order."
+                        "description": "For orders.create/signatureGenerator: destination CODE from database (e.g., 'OPA', 'TOR'), NOT city name"
                     },
                     "signature": {
                         "type": "string",
-                        "description": "Required for orders.create - SHA1 signature generated from user data"
+                        "description": "For orders.create: SHA1 signature from signatureGenerator"
                     },
                     "id": {
                         "type": "string",
-                        "description": "Required for orders.append - The order ID to add items to"
+                        "description": "For orders.append/delete: order ID"
                     },
                     "items": {
                         "type": "object",
-                        "description": "Required for orders.append (batch mode) - Object with item names as keys and quantities as values, e.g., {'bread': 45, 'water': 120}"
+                        "description": "For orders.append: {'item_name': quantity, ...}"
                     },
                     "name": {
                         "type": "string",
-                        "description": "Optional for orders.append (single item mode) - Item name when adding one item at a time"
+                        "description": "For orders.append (single item): item name"
                     },
                     "login": {
                         "type": "string",
-                        "description": "Required for signatureGenerator - User's login from database (from users table)"
+                        "description": "For signatureGenerator: user login from database"
                     },
                     "birthday": {
                         "type": "string",
-                        "description": "Required for signatureGenerator - User's birthday from database (format: YYYY-MM-DD, from users table)"
+                        "description": "For signatureGenerator: user birthday (YYYY-MM-DD) from database"
                     }
                 },
                 "required": [],
@@ -439,7 +189,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "read_file_from_website",
-            "description": "Reads city demands from the provided URL in JSON object format. This contains all the source data you need to understand the requirements of each city.",
+            "description": "Fetch city demands from https://hub.ag3nts.org/dane/food4cities.json",
             "parameters": {
             }
         }
@@ -448,7 +198,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "read_file_after_many_fails",
-            "description": "Reads the latest saved response log file and returns its full contents to you so you can analyze previous API responses and adjust your strategy.",
+            "description": "Read latest response log file for debugging.",
             "parameters": {
             }
         }
@@ -457,13 +207,13 @@ tools = [
         "type": "function",
         "function": {
             "name": "query_database",
-            "description": "Query the SQLite database to retrieve user data, table schemas, or other information needed for order processing. Use 'show tables' to list all tables. Use '.schema table_name' or 'SHOW CREATE TABLE table_name' to get the schema of a specific table. Execute SELECT queries to retrieve data. IMPORTANT: PRAGMA is NOT supported!",
+            "description": "Query SQLite database (show tables, .schema table_name, SELECT queries). PRAGMA NOT supported.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "query": {
                         "type": "string",
-                        "description": "The SQL query to execute. Examples: 'show tables', '.schema destinations', '.schema users', 'SHOW CREATE TABLE destinations', 'select * from users' (RECOMMENDED - gets all user fields including login and birthday needed for signatures), 'select id, login, birthday from users where city = \"Toruń\"'. PRAGMA commands are NOT allowed!"
+                        "description": "SQL query: show tables, .schema table_name, SELECT statement. No PRAGMA."
                     }
                 },
                 "required": ["query"]
@@ -474,7 +224,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "user_help",
-            "description": "Ask the user for help if you are unsure about the next steps. This can provide you with additional information or guidance to make informed decisions.",
+            "description": "Request user assistance when stuck.",
             "parameters": {
             }
         }
