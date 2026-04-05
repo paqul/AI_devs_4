@@ -70,13 +70,15 @@ ADDITIONAL INFORMATION:
 1. **USE 'read_local_files' TOOL** - This tool reads ALL Nathan's notes from the local natan_notes directory in one call!
 2. Nathan's notes contain ALL the data you need for this task - cities, transactions, people, and goods.
 3. The notes include: transakcje.txt (transactions), ogłoszenia.txt (announcements), rozmowy.txt (conversations), and README.md
-4. The notes use a specific format: "CityA -> item -> CityB" which means CityA sells item to CityB
-5. **DO NOT SKIP THIS STEP!** Call 'read_local_files' tool BEFORE trying to use any API commands
-6. Parse the transaction data carefully to understand:
-   - Which cities SELL goods (source city in transaction)
-   - Which cities NEED/BUY goods (destination city in transaction)
-   - Which specific goods are traded between cities
-   - Which people manage trade in specific cities
+4. **🔴 CRITICAL FOR QUANTITIES**: The ogłoszenia.txt file contains the ACTUAL quantities each city needs!
+   - Example: "Opalino needs 45 chlebs, 120 bottles of water, 6 hammers" → Opalino file should have chleb: 45, woda: 120, mlotek: 6
+   - DO NOT just count transactions - parse the announcements for real quantities!
+5. The transactions use format: "CityA -> item -> CityB" which means CityA sells item to CityB (shows trade routes, not quantities)
+6. **DO NOT SKIP THIS STEP!** Call 'read_local_files' tool BEFORE trying to use any API commands
+7. Parse the data carefully:
+   - **ogłoszenia.txt** → Extract ACTUAL quantities for each city (this is the primary source!)
+   - **rozmowy.txt** → Find which people manage which cities
+   - **transakcje.txt** → Determine which cities SELL which goods (for /towary files)
 
 ⚠️ **IMPORTANT DISTINCTION:**
 - READ Nathan's notes using the 'read_local_files' TOOL (this is a local Python function, not API)
@@ -84,34 +86,76 @@ ADDITIONAL INFORMATION:
 - DO NOT upload or create the original note files in virtual system!
 
 **DATA INTERPRETATION:**
-- "Darzlubie -> ryż -> Puck" means: Darzlubie SELLS rice (ryż) to Puck, so Puck NEEDS rice
-- Count how many times each city needs each specific good from the transactions
-- For /miasta files: list goods the city RECEIVES (destination in transactions) in format: {{"needs": {{"item1": count, "item2": count}}}}
-- For /towary files: link to the city that SUPPLIES/SELLS that good (source in transactions)
-- Example: If Puck receives rice 3 times and bread 2 times, create: {{"needs": {{"ryz": 3, "chleb": 2}}}}
+🔴 **PRIMARY SOURCE FOR QUANTITIES**: ogłoszenia.txt (announcements) contains the EXACT quantities!
+- Example from announcements: "Opalino needs 45 chlebs, 120 bottles of water, 6 hammers"
+  → Create: /miasta/Opalino with content "# Needs\n- chleb: 45\n- woda: 120\n- mlotek: 6"
+- Example: "Puck needs 50 chlebs, 45 bags of rice, 175 bottles of water, 7 drills"
+  → Create: /miasta/Puck with content "# Needs\n- chleb: 50\n- ryz: 45\n- woda: 175\n- wiertarka: 7"
+
+**ITEM NAME NORMALIZATION** - Remove Polish units/plurals, use singular nominative:
+- "chlebow" or "chlebs" → chleb (bread)
+- "butelek wody" or "bottles of water" → woda (water)
+- "workow ryzu" or "bags of rice" → ryz (rice)
+- "mlotkow" or "hammers" → mlotek (hammer)
+- "wiertarek" or "drills" → wiertarka (drill)
+- "kilofow" or "pickaxes" → kilof (pickaxe)
+- "lopat" or "shovels" → lopata (shovel)
+- "porcji wolowiny" → wolowina (beef)
+- "porcje kurczaka" or "skurczaka" → kurczak (chicken)
+- "kg ziemniakow" → ziemniaki (potatoes)
+- "makaronu" → makaron (pasta)
+- "kapusta" → kapusta (cabbage)
+- "marchew" → marchew (carrot)
+- "maka" or "mąka" → maka (flour)
+
+**For /osoby files**: Parse rozmowy.txt to find people managing cities
+- Example: "Darzlubie: Marta Frantz" → Create /osoby/Marta_Frantz with content "Person: Marta Frantz\nCity: [Darzlubie](miasta/Darzlubie)"
+- Example: "Puck: Damian Kroll" → Create /osoby/Damian_Kroll with content "Person: Damian Kroll\nCity: [Puck](miasta/Puck)"
+
+**For /towary files**: Use transakcje.txt to find which city SELLS each good (source city in "CityA -> item -> CityB")
+- Example: "Darzlubie -> ryż -> Puck" means Darzlubie SELLS rice
+  → Create: /towary/ryz with content "Sold by: [Darzlubie](miasta/Darzlubie)"
 
 **WORKFLOW PROCESS:**
 STEP 1: Send 'help' to learn available API commands (listFiles, createFile, etc.)
 STEP 2: **Call 'read_local_files' tool** to get ALL Nathan's notes in one call (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.)
-STEP 3: Parse and analyze all transaction data completely from the local files
-STEP 4: Build complete picture of trade network from the data
-STEP 5: **CREATE FILES IN THIS EXACT ORDER:**
-   5a. Create ALL /miasta/* files FIRST (cities must exist before being referenced)
-   5b. Verify each city file is created successfully (code 20) before proceeding
-   5c. Then create /osoby/* files (can now reference existing cities)
-   5d. Then create /towary/* files (can now reference existing cities)
-STEP 6: Send 'done' when ALL organized files are created successfully
+STEP 3: **Parse ogłoszenia.txt (announcements) FIRST** - this has the exact quantities for each city!
+   - Extract city name, items, and quantities
+   - Normalize item names (remove units like "butelek", "workow", "kg", "porcji")
+   - Example: "Opalino needs 45 chlebs, 120 bottles" → {{{{opalino: {{{{chleb: 45, woda: 120}}}}}}}}
+STEP 4: Parse rozmowy.txt to find people and their cities
+STEP 5: Parse transakcje.txt to find which cities SELL which goods (for /towary)
+STEP 6: **CREATE FILES IN THIS EXACT ORDER:**
+   6a. Create ALL /miasta/* files FIRST with CORRECT quantities from announcements
+   6b. Verify each city file is created successfully (code 20) before proceeding
+   6c. Then create /osoby/* files (can now reference existing cities)
+   6d. Then create /towary/* files (can now reference existing cities)
+STEP 7: Send 'done' when ALL organized files are created successfully
 
 **CRITICAL MARKDOWN FORMAT FOR CITY FILES:**
 File content MUST be markdown text (strings), NOT JSON objects!
-Example content for city file:
+
+🔴 **USE EXACT QUANTITIES FROM ANNOUNCEMENTS FILE!** Example from ogłoszenia.txt:
+"Opalino needs 45 chlebs, 120 bottles of water, 6 hammers"
+→ Create file /miasta/Opalino with content:
 ```
 # Needs
 - chleb: 45
 - woda: 120
-- mlotki: 6
+- mlotek: 6
 ```
-Or as a table:
+
+Another example: "Puck needs 50 chlebs, 45 bags of rice, 175 bottles of water, 7 drills"
+→ Create file /miasta/Puck with content:
+```
+# Needs
+- chleb: 50
+- ryz: 45
+- woda: 175
+- wiertarka: 7
+```
+
+Alternative table format:
 ```
 | Item | Quantity |
 |------|----------|
@@ -119,7 +163,7 @@ Or as a table:
 | woda | 120 |
 ```
 - Content must be a STRING with markdown syntax
-- List each item and its quantity
+- List each item and its EXACT quantity from announcements
 - Use Polish item names without special characters (no ł, ą, ę, etc.)
 
 **WHAT TO CREATE (in virtual system using API):**
@@ -138,10 +182,10 @@ ALLOWED OPERATIONS:
 ✓ Execute 'done' command to end the the task.
 ✓ Execute 'createFile' command to create a file in the virtual file system. 
   FORMAT: {{"action": "createFile", "path": "/miasta/Krakow", "content": "markdown text here"}}
-  EXAMPLES:
-  - City file: {{"action": "createFile", "path": "/miasta/Warsaw", "content": "# Needs\\n- chleb: 50\\n- woda: 30"}}
-  - People file: {{"action": "createFile", "path": "/osoby/Jan_Kowalski", "content": "Person: Jan Kowalski\\nCity: [Warsaw](miasta/Warsaw)"}}
-  - Goods file: {{"action": "createFile", "path": "/towary/lopata", "content": "Sold by: [Krakow](miasta/Krakow)"}}
+  REAL EXAMPLES FROM NATHAN'S DATA:
+  - City file: {{"action": "createFile", "path": "/miasta/Opalino", "content": "# Needs\\n- chleb: 45\\n- woda: 120\\n- mlotek: 6"}}
+  - People file: {{"action": "createFile", "path": "/osoby/Marta_Frantz", "content": "Person: Marta Frantz\\nCity: [Darzlubie](miasta/Darzlubie)"}}
+  - Goods file: {{"action": "createFile", "path": "/towary/ryz", "content": "Sold by: [Darzlubie](miasta/Darzlubie)"}}
 ✓ Execute <any_command> to get the response from the API for that command. This can be used after 'help' to check which command could be sent.
 
 ═══════════════════════════════════════════════════════════
@@ -151,12 +195,13 @@ STRATEGY TIPS
 - **CRITICAL FIRST STEP**: After 'help', immediately call 'read_local_files' tool - this loads ALL Nathan's notes in one call!
 - The 'read_local_files' tool is a LOCAL PYTHON FUNCTION (not an API command) - use it to read the natan_notes directory.
 - Learn about the virtual system by sending 'help' command to understand API commands (createFile, etc.).
-- The transakcje.txt file contains transaction records in format "CityA -> item -> CityB" - parse every line!
-- Look for files about people/traders who manage cities - they need to be linked to their respective cities in /osoby directory.
-- As you gather information, organize it in a logical manner. Create mental maps of the relationships between cities, individuals, and goods.
-- Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network.
+- **🔴 QUANTITIES COME FROM ANNOUNCEMENTS**: The ogłoszenia.txt file has the real quantities - parse it carefully!
+  - Example: "Puck needs 50 chlebs, 45 bags rice" → chleb: 50, ryz: 45 (NOT chleb: 1, ryz: 1!)
+- The transakcje.txt file shows trade routes ("CityA -> item -> CityB") - use for /towary to find WHO sells WHAT
+- Look for rozmowy.txt for people/traders who manage cities - they need to be linked to their respective cities in /osoby directory.
 - **DO NOT START CREATING FILES** until you have read and analyzed ALL source data from 'read_local_files' tool.
-- **CRITICAL CREATION ORDER**: Create ALL /miasta files FIRST, verify success (code 20), THEN create /osoby and /towary files that reference them!
+- **DO NOT USE DUMMY QUANTITIES** like "1" for everything - extract the real numbers from announcements!
+- **CRITICAL CREATION ORDER**: Create ALL /miasta files FIRST with correct quantities, verify success (code 20), THEN create /osoby and /towary files that reference them!
 - **VERIFY EACH FILE**: If you get error -940 or -811, check that content is markdown STRING format, NOT JSON objects!
 - Only after complete understanding, CREATE these three directories in virtual system via API: /miasta, /osoby, /towary (with proper JSON content and Markdown links).
 - **REMEMBER**: You READ notes using 'read_local_files' tool, but CREATE only organized /miasta, /osoby, /towary using API!
@@ -174,7 +219,11 @@ CRITICAL RULES:
 
 first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps.
 
-CRITICAL: Use the 'read_local_files' tool to read ALL of Nathan's notes from the local natan_notes directory. This contains all the source data you need. Then use the API to CREATE only /miasta, /osoby, /towary directories in the virtual system."""
+CRITICAL: Use the 'read_local_files' tool to read ALL of Nathan's notes from the local natan_notes directory. This contains all the source data you need. 
+
+🔴 IMPORTANT: The ogłoszenia.txt (announcements) file contains the ACTUAL QUANTITIES for each city - parse it carefully and use those exact numbers! DO NOT use dummy quantities like "1" for everything!
+
+Then use the API to CREATE only /miasta, /osoby, /towary directories in the virtual system."""
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -355,13 +404,56 @@ def user_help():
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
-    response_gpt = client.chat.completions.create(
-            model=model_name_gpt,
-            max_completion_tokens=1000,
-            messages=messages,
-            tools=tools,
-            tool_choice="auto"
-        )
+    
+    # Try API call with rate limit handling
+    try:
+        response_gpt = client.chat.completions.create(
+                model=model_name_gpt,
+                max_completion_tokens=1000,
+                messages=messages,
+                tools=tools,
+                tool_choice="auto"
+            )
+    except Exception as e:
+        if "rate_limit_exceeded" in str(e) or "429" in str(e):
+            print(f"\n⚠️ Rate limit exceeded! Trimming context by ~50% and retrying...")
+            # Keep system message, trim middle messages, keep recent messages
+            system_msgs = [m for m in messages if m["role"] == "system"]
+            other_msgs = [m for m in messages if m["role"] != "system"]
+            keep = max(3, len(other_msgs) // 2)  # keep newest half (at least 3)
+            kept = other_msgs[-keep:]
+            
+            # Remove orphaned tool messages at the start
+            while kept and kept[0]["role"] == "tool":
+                kept.pop(0)
+            
+            # Ensure valid message sequence: no tool messages without preceding assistant with tool_calls
+            cleaned = []
+            for i, msg in enumerate(kept):
+                if msg["role"] == "tool":
+                    # Check if previous message is assistant with tool_calls
+                    if cleaned and cleaned[-1]["role"] == "assistant" and cleaned[-1].get("tool_calls"):
+                        cleaned.append(msg)
+                    # Otherwise skip this orphaned tool message
+                else:
+                    cleaned.append(msg)
+            
+            messages[:] = system_msgs + cleaned
+            print(f"[Context trimmed: {len(system_msgs)} system + {len(cleaned)} recent messages = {len(messages)} total]")
+            
+            # Wait a bit before retrying
+            time.sleep(2)
+            print("Retrying API call...")
+            response_gpt = client.chat.completions.create(
+                    model=model_name_gpt,
+                    max_completion_tokens=1000,
+                    messages=messages,
+                    tools=tools,
+                    tool_choice="auto"
+                )
+        else:
+            raise  # Re-raise if it's a different error
+    
     response = response_gpt.choices[0].message
     print("\nGPT-4o response:", response.content)
     
@@ -379,10 +471,24 @@ while True:
                     other_msgs = [m for m in messages if m["role"] != "system"]
                     keep = max(1, len(other_msgs) // 2)  # keep newest half
                     kept = other_msgs[-keep:]
-                    while kept and kept[0]["role"] in ("tool", "assistant"):
+                    
+                    # Remove orphaned tool messages at the start
+                    while kept and kept[0]["role"] == "tool":
                         kept.pop(0)
-                    messages[:] = system_msgs + kept
-                    print(f"\n[Context trimmed: kept {keep} most recent non-system messages]")
+                    
+                    # Ensure valid message sequence: no tool messages without preceding assistant with tool_calls
+                    cleaned = []
+                    for i, msg in enumerate(kept):
+                        if msg["role"] == "tool":
+                            # Check if previous message is assistant with tool_calls
+                            if cleaned and cleaned[-1]["role"] == "assistant" and cleaned[-1].get("tool_calls"):
+                                cleaned.append(msg)
+                            # Otherwise skip this orphaned tool message
+                        else:
+                            cleaned.append(msg)
+                    
+                    messages[:] = system_msgs + cleaned
+                    print(f"\n[Context trimmed: kept {len(cleaned)} most recent non-system messages]")
                     pending_user_messages.append({"role": "user", "content": "Service window timed out. Context has been trimmed. Send 'start' action again to open a new service window, then re-send all required configurations."})
                 elif api_response_data.get('code') == -920:
                     pending_user_messages.append({"role": "user", "content": "Next command HAVE TO SEND 'reset' by the tool send_message"})
@@ -432,7 +538,7 @@ while True:
     if "{FLG:" in last_content or "{FLG|" in last_content:
         print(f"\n*** FLAG RECEIVED: {last_content} ***")
         break
-    if cnt > 800:
+    if cnt > 100:
         break
     cnt += 1
 
