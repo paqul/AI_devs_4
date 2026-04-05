@@ -29,46 +29,28 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 # client2 = OpenAI(api_key=my_api_key)
 
 messages = [] 
-system_prompt = f"""You are a military officer - commandeer. Your mission is to lead a team in a high-stakes operation.
+system_prompt = f"""You are an archivist. Your task is to logically organize Nathan's notes in our virtual file system. 
+
 
 ═══════════════════════════════════════════════════════════
 MAIN GOALS
 ═══════════════════════════════════════════════════════════
+We need to discover which cities participated in the trade, which individuals were responsible for this trade in specific cities, and which goods were sold by whom.
 
-Your mission is to locate a partisan hiding in the ruins of Domatowo and conduct a swift evacuation.
-You have APCs and reconnaissance soldiers at your disposal.
-You must manage this operation to find the man we're looking for, avoid exhausting your action points, and summon a helicopter before the situation spirals out of control.
-You can move around the city by APC or on foot. APCs can only operate on streets. 
-Before sending anyone into the field, carefully analyze the terrain!
-As soon as a reconnaissance officer finds the man, summon a rescue helicopter as quickly as possible.
 
 ═══════════════════════════════════════════════════════════
 MISSION OBJECTIVE
 ═══════════════════════════════════════════════════════════
 
 STEPS TO SUCCESS:
-1. Reconnoiter the city map and plan your route so as not to waste action points.
-2. Create appropriate units and deploy them on the board.
-3. Use transporters to quickly reach key locations.
-4. Drop scouts where further investigation requires action on foot.
-5. Search subsequent squares with the inspect action and analyze the results using getLogs.
-6. When you locate the guerrilla, call a helicopter with the callHelicopter action.
-7. If you correctly locate the hiding person and complete the evacuation, HQ will send back the flag.
+1. Reconnoiter 
 
 ADDITIONAL INFORMATION:
-1. View of the city map: https://hub.ag3nts.org/domatowo_preview 
-2. You have at your disposal:
-    - Up to 4 transporters
-    - Up to 8 scouts
-    - 300 action points for the entire operation
-    - 11x11 map with terrain markings
-3. The most important action types have a price:
-    - Creating a scout: 5 points
-    - Creating a transporter: 5 points of the base fee plus an additional 5 points for each scout transported
-    - Moving a scout: 7 points per tile
-    - Moving a transporter: 1 point per tile
-    - Inspecting a tile: 1 point
-    - Deploying scouts from a transporter: 0 points
+1. View file structure in virtual system: https://hub.ag3nts.org/filesystem_preview.html
+2. Use the provided APIs to read files and gather information. Always analyze the content of the files carefully and look for any clues that can help you understand the trade network.
+3. Pay special attention to any mentions of cities, individuals, and goods in the notes. Try to piece together the relationships between them.
+4. Organize the information you gather in a logical manner, creating a clear picture of the trade network. This may involve creating a mental map of the connections between cities, individuals, and goods.
+5. Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network. Look for patterns and connections that may not be immediately obvious.
 
 ═══════════════════════════════════════════════════════════
 SYSTEM CONSTRAINTS
@@ -76,30 +58,19 @@ SYSTEM CONSTRAINTS
 
 ALLOWED OPERATIONS:
 ✓ Execute 'help' command to get knowledge about the system
-✓ Execute 'getMap' command to get the current map state
-✓ Execute 'create' command to create a new unit (scout or transporter), but remember about parameters
-✓ Execute 'move' command to move a unit on the map, but remember about parameters and action points cost
-✓ Execute 'inspect' command to inspect the current tile, but remember about parameters and action points cost
-✓ Execute 'getLogs' command to get logs from the last action, but remember about parameters and action points cost
-✓ Execute 'callHelicopter' command to call a helicopter when you find the guerrilla, but remember about parameters and action points cost
+✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
+✓ Execute 'done' command to end the the task.
 
+✓ Execute 
 ═══════════════════════════════════════════════════════════
 STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
-- Firstly analyze the map and plan your route to avoid wasting action points.
-- Secondly, check your resources and create appropriate units for the mission.
-- Use transporters to quickly reach key locations, but be mindful of the action points cost when transporting scouts.
-- Deploy scouts next to buildings in areas that require further investigation on foot.
-- First move all units to the most promising locations, then use the inspect action to search the area and getLogs to analyze the results.
-- In first place, focus on areas that are more likely to hide the guerrilla, such as buildings or areas with good cover and highest floors.
-- If you find the guerrilla, call a helicopter immediately to ensure a swift evacuation.
-- Always keep an eye on your remaining action points and adjust your strategy accordingly to ensure mission success
-
+- Firstly 
 ═══════════════════════════════════════════════════════════
 
 CRITICAL RULES:
-1. Intercepted audio signal in Polish: "Przeżyłem. Bomby zniszczyły miasto. Żołnierze tu byli, szukali surowców, zabrali ropę. Teraz est pusto. Mam broń, jestem ranny. Ukryłem się w jednym z najwyższych bloków. Nie mam jedzenia. Pomocy."
+1. 
 
 """
 
