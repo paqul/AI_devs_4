@@ -90,7 +90,7 @@ ADDITIONAL INFORMATION:
 - For /towary files: link to the city that SUPPLIES/SELLS that good (source in transactions)
 
 **WORKFLOW PROCESS:**
-STEP 1: Send 'help' to learn available API commands (listFiles, readFile, createFile, etc.)
+STEP 1: Send 'help' to learn available API commands (listFiles, createFile, etc.)
 STEP 2: **Call 'read_local_files' tool** to get ALL Nathan's notes in one call (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.)
 STEP 3: Parse and analyze all transaction data completely from the local files
 STEP 4: Build complete picture of trade network from the data
@@ -169,24 +169,31 @@ tools = [
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["help", "done", "reset", "<any_command>"],
-                        "description": "The action to send. Must be one of the allowed values."
+                        "description": "The command to send to the API. Common commands: 'help' (get available commands), 'done' (finish task), 'reset' (reset service window), 'createFile' (create file with 'path' and 'content'), 'listFiles' (list directory contents), 'deleteFile' (delete file). Use 'help' first to discover all available commands."
                     },
-                    "createFile": {
+                    "path": {
+                        "type": "string",
+                        "description": "Required for createFile, deleteFile, listFiles. Full path starting with / (e.g., '/miasta/Krakow', '/osoby/Jan_Kowalski', '/towary/excavator'). NO file extensions!"
+                    },
+                    "content": {
                         "type": "object",
-                        "description": "Create a file in the virtual file system. Required fields: 'path' (string, e.g. '/miasta/Krakow'), 'content' (object). Path must start with / and contain no file extensions.",
+                        "description": "Required when action='createFile'. JSON object with file content. For cities: {\"needs\": {\"item1\": quantity1, \"item2\": quantity2}}. For people: {\"person\": \"Name\", \"city\": \"[CityName](miasta/CityName)\"}. For goods: {\"city\": \"[CityName](miasta/CityName)\"}",
                         "properties": {
-                            "path": {
-                                "type": "string",
-                                "description": "Full path starting with / (e.g., '/miasta/Krakow', '/osoby/Jan_Kowalski', '/towary/excavator'). NO file extensions!"
-                            },
-                            "content": {
+                            "needs": {
                                 "type": "object",
-                                "description": "JSON object containing the file content"
+                                "description": "For /miasta files: map of goods to quantities (numbers only, no units). E.g., {\"chleb\": 45, \"woda\": 120}",
+                                "additionalProperties": {"type": "number"}
+                            },
+                            "person": {
+                                "type": "string",
+                                "description": "For /osoby files: person's full name"
+                            },
+                            "city": {
+                                "type": "string",
+                                "description": "For /osoby and /towary files: Markdown link to city, e.g., \"[Warsaw](miasta/Warsaw)\""
                             }
                         },
-                        "required": ["path", "content"],
-                        "additionalProperties": False
+                        "additionalProperties": True
                     }
                 },
                 "required": ["action"],
@@ -320,7 +327,7 @@ def user_help():
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
-    response_gpt = client_azure.chat.completions.create(
+    response_gpt = client.chat.completions.create(
             model=model_name_gpt,
             max_completion_tokens=1000,
             messages=messages,
