@@ -31,19 +31,22 @@ client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint,
 messages = [] 
 system_prompt = f"""You are an archivist. Your task is to logically organize Nathan's notes in our virtual file system. 
 
-
 ═══════════════════════════════════════════════════════════
 MAIN GOALS
 ═══════════════════════════════════════════════════════════
 We need to discover which cities participated in the trade, which individuals were responsible for this trade in specific cities, and which goods were sold by whom.
 
-
 ═══════════════════════════════════════════════════════════
 MISSION OBJECTIVE
 ═══════════════════════════════════════════════════════════
 
-STEPS TO SUCCESS:
-1. Reconnoiter 
+REQUIREMENTS:
+1. We need three directories: /cities, /people, and /goods.
+2. The /cities directory should contain files named (in the nominative case) after the cities Nathan describes. Inside these files should be a JSON structure listing the goods the city needs and how many (without units).
+3. The /people directory should contain files with notes about the people responsible for trade in the cities. Each file should contain the name of one person and a link (in Markdown format) to the city they manage.
+4. The file name in /people doesn't matter, but if you name the file after the person (with an underscore instead of a space) and include the required link inside, the system will also recognize it.
+5. The /goods directory should contain files specifying which items are for sale. Inside each file should be a link to the city offering the item. The item name is nominative in the singular, so "excavator" (digger), not "excavators" (excavators). 
+6. The result of your work should be three directories filled with files. The content of the files should be in JSON format, and the links should be in Markdown format. The file names should be in the nominative case, with spaces replaced by underscores.
 
 ADDITIONAL INFORMATION:
 1. View file structure in virtual system: https://hub.ag3nts.org/filesystem_preview.html
@@ -60,22 +63,28 @@ ALLOWED OPERATIONS:
 ✓ Execute 'help' command to get knowledge about the system
 ✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
 ✓ Execute 'done' command to end the the task.
+✓ Execute 'createFile' command to create a file in the virtual file system. Remember to specify the correct path and file name, and to include the required content in JSON format.
+✓ Execute <any_command> to get the response from the API for that command. This can be used after 'help' to check which command could be sent.
 
-✓ Execute 
 ═══════════════════════════════════════════════════════════
 STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
-- Firstly 
+- Learn about the system by sending 'help' command as your first action. This will provide you with valuable information about the APIs you can use to gather data and make informed decisions.
+- Start by exploring the file system and reading the notes carefully in folder Zadanie_19. Look for any mentions of cities, individuals, and goods. Pay attention to any patterns or connections that may emerge from the notes.
+- As you gather information, organize it in a logical manner. Create mental maps of the relationships between cities, individuals, and goods. This will help you piece together the trade network and understand how it operates.
+- Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network. Look for patterns and connections that may not be immediately obvious, and use your critical thinking skills to uncover hidden relationships.
+- Remember to use the provided APIs effectively to read files and gather information. Always analyze the content of the files carefully and look for any clues that can help you understand the trade network. The more information you can gather, the better your chances of successfully organizing Nathan's notes and uncovering the details of the trade network.
+- Stay focused on the main goals and mission objective, and use the allowed operations strategically to gather information and organize it effectively. With careful analysis and logical organization, you can successfully complete the task and uncover the secrets of Nathan's trade network.
+
 ═══════════════════════════════════════════════════════════
 
 CRITICAL RULES:
-1. 
+1. Polish characters are NOT used in file names. Similarly, in JSON texts.
 
 """
 
 first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps."""
-
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -88,47 +97,22 @@ tools = [
             "name": "send_message",
             "description": (
                 "Send an action command to the domatowo API. "
-                "ALLOWED actions: 'help', 'getMap', 'create', 'move', 'inspect', 'getLogs', 'callHelicopter'. "
-                "Always include 'action' field. Include additional fields as required by each action: "
-                "'create' requires 'type' (scout or transporter) and 'position' (x,y). "
-                "'move' requires 'unitId' and 'direction' or 'destination'. "
-                "'inspect' requires 'unitId'. "
-                "'callHelicopter' requires 'unitId' and position of the found guerrilla. "
-                "'help' and 'getMap' and 'getLogs' require no extra fields. "
+                "ALLOWED actions: 'help', 'done', 'reset', <any_command>. "
                 "Run 'help' first to get exact parameter names and field requirements from the API. "
-                "NEVER use any action not listed above."
+                "NEVER use any action NOT listed above."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["help", "getMap", "create", "move", "inspect", "getLogs", "callHelicopter"],
+                        "enum": ["help", "done", "reset", "<any_command>"],
                         "description": "The action to send. Must be one of the allowed values."
                     },
-                    "type": {
-                        "type": "string",
-                        "enum": ["scout", "transporter"],
-                        "description": "Unit type — required for 'create' action."
-                    },
-                    "unitId": {
-                        "type": "string",
-                        "description": "ID of the unit to act on — required for 'move', 'inspect', 'callHelicopter'."
-                    },
-                    "position": {
+                    "createFile": {
                         "type": "object",
-                        "description": "Position object with 'x' and 'y' fields — required for 'create' and 'callHelicopter'.",
-                        "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}},
-                        "additionalProperties": False
-                    },
-                    "direction": {
-                        "type": "string",
-                        "description": "Movement direction for 'move' action (e.g. 'N', 'S', 'E', 'W')."
-                    },
-                    "destination": {
-                        "type": "object",
-                        "description": "Destination position for 'move' when using coordinates instead of direction.",
-                        "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}},
+                        "description": "Create a file in the virtual file system. Required fields: 'path' (string), 'content' (object).",
+                        "properties": {"/path": {"type": "string"}, "content": {"type": "object"}},
                         "additionalProperties": False
                     }
                 },
@@ -167,8 +151,8 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-# part_debug_path = "Zadanie_16/response_logs" # DEBUG
-part_debug_path = "response_logs" # NORMAL RUN
+part_debug_path = "Zadanie_19/response_logs" # DEBUG
+# part_debug_path = "response_logs" # NORMAL RUN
 response_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -187,7 +171,7 @@ def send_message(arguments):
     answer.pop("apikey", None)  # never send apikey inside answer block
     request = {
             "apikey": api_key_ai_devs_4_api,
-            "task": "domatowo",
+            "task": "filesystem",
             "answer": answer
             }
     submit_response = requests.post("https://hub.ag3nts.org/verify", json=request)
