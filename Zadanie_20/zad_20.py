@@ -28,6 +28,9 @@ model_name_gpt = "gpt-4o"
 API_DELAY = 2.0  # Delay between API requests in seconds
 RATE_LIMIT_SLEEP = 90  # How long to sleep when rate limited (error -9999)
 
+# Context management
+MAX_CONTEXT_MESSAGES = 20  # Maximum messages to keep in context (excluding system/initial)
+
 # genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
 client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
@@ -246,7 +249,6 @@ def send_message(arguments):
     except json.JSONDecodeError as e:
         return json.dumps({"code": -1, "message": f"Malformed JSON: {e}"})
     answer = msg.get("answer", {k: v for k, v in msg.items() if k != "apikey"})
-    answer.pop("apikey", None)
     request_payload = {
         "apikey": api_key_ai_devs_4_api,
         "task": "foodwarehouse",
@@ -393,62 +395,60 @@ def handle_tool_call(tool_called):
         messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": f"Unknown tool: {tool_name}"})
         return None, f"Unknown tool: {tool_name}"
 
-def trim_messages(messages_list, keep_ratio=0.4):
+def keep_required_messages(messages_list):
     """
-    Trim messages to keep approximately keep_ratio of the content when hitting rate limits.
-    
-    CRITICAL: The system message (index 0) is NEVER removed under any circumstances.
+    Keep only required messages: system, initial, and last N messages.
+    Prevents unbounded context growth.
     """
-    if len(messages_list) <= 3:  # Don't trim if very few messages
+    if len(messages_list) <= MAX_CONTEXT_MESSAGES + 2:  # +2 for system and initial
         return messages_list
     
-    print(f"\n⚠️ TRIMMING MESSAGES: Reducing from {len(messages_list)} messages to ~{int(len(messages_list) * keep_ratio)}")
-    
-    # CRITICAL: ALWAYS preserve the system message (index 0) - this contains all instructions
-    # NEVER EVER cut off the system message!
-    system_msg = messages_list[0] if messages_list and messages_list[0].get("role") == "system" else None
-    if not system_msg:
-        print("⚠️ WARNING: No system message found at index 0!")
-        system_msg = None
-    
-    # Also keep the initial user message (index 1) if it exists
+    # Always keep system (index 0) and initial user message (index 1)
+    system_msg = messages_list[0]
     initial_msg = messages_list[1] if len(messages_list) > 1 else None
     
-    # Keep the most recent messages (last 40% of messages)
-    # Calculate from index 2 onwards (after system and initial messages)
+    # Keep only last MAX_CONTEXT_MESSAGES
+    recent_messages = messages_list[-(MAX_CONTEXT_MESSAGES):]
+    
+    trimmed = [system_msg]
+    if initial_msg and initial_msg not in recent_messages:
+        trimmed.append(initial_msg)
+    trimmed.extend(recent_messages)
+    
+    removed = len(messages_list) - len(trimmed)
+    if removed > 0:
+        print(f"💾 Context optimized: Kept {len(trimmed)}/{len(messages_list)} messages (removed {removed} old messages)")
+    
+    return trimmed
+
+def trim_messages(messages_list, keep_ratio=0.4):
+    """
+    Aggressive trim for rate limit situations.
+    CRITICAL: System message is NEVER removed.
+    """
+    if len(messages_list) <= 3:
+        return messages_list
+    
+    print(f"\n⚠️ RATE LIMIT TRIM: Reducing from {len(messages_list)} messages")
+    
+    system_msg = messages_list[0]
+    initial_msg = messages_list[1] if len(messages_list) > 1 else None
+    
+    # Keep last 40% of messages
     recent_count = max(3, int((len(messages_list) - 2) * keep_ratio))
     recent_messages = messages_list[-(recent_count):]
     
-    # Build trimmed list - SYSTEM MESSAGE MUST BE FIRST
-    trimmed = []
-    
-    # Step 1: ALWAYS add system message first (MANDATORY!)
-    if system_msg:
-        trimmed.append(system_msg)
-    else:
-        raise ValueError("CRITICAL ERROR: System message not found! Cannot proceed without instructions.")
-    
-    # Step 2: Add initial user message
+    trimmed = [system_msg]
     if initial_msg:
         trimmed.append(initial_msg)
     
-    # Step 3: Add summary of what was removed
     removed_count = len(messages_list) - len(trimmed) - len(recent_messages)
     if removed_count > 0:
-        trimmed.append({
-            "role": "user",
-            "content": f"[Context trimmed: {removed_count} messages removed due to rate limit. Continuing with recent context...]"
-        })
+        trimmed.append({"role": "user", "content": f"[{removed_count} messages trimmed due to rate limit]"})
     
-    # Step 4: Add recent messages
     trimmed.extend(recent_messages)
     
-    # SAFETY CHECK: Verify system message is preserved
-    if not trimmed or trimmed[0].get("role") != "system":
-        raise ValueError("CRITICAL ERROR: System message was not preserved during trimming!")
-    
-    print(f"✓ Trimmed to {len(trimmed)} messages. Removed {len(messages_list) - len(trimmed)} messages.")
-    print(f"✓ VERIFIED: System message preserved (role={trimmed[0].get('role')})")
+    print(f"✓ Trimmed to {len(trimmed)} messages")
     return trimmed
 
 ########################################
@@ -458,6 +458,10 @@ def trim_messages(messages_list, keep_ratio=0.4):
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
+    
+    # Keep only required messages to prevent context bloat
+    messages = keep_required_messages(messages)
+    
     try:
         response_gpt = client.chat.completions.create(
             model=model_name_gpt,
