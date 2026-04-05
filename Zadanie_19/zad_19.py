@@ -112,11 +112,11 @@ ALLOWED OPERATIONS:
 ✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
 ✓ Execute 'done' command to end the the task.
 ✓ Execute 'createFile' command to create a file in the virtual file system. 
-  FORMAT: {{"action": "createFile", "path": "/miasta/Krakow", "content": {{...}}}}
+  FORMAT: {{"action": "createFile", "path": "/miasta/Krakow", "content": {...}}}
   EXAMPLES:
-  - City file: {{"action": "createFile", "path": "/miasta/Warsaw", "content": {{{"steel": 50, "wood": 30}}}}}
-  - People file: {{"action": "createFile", "path": "/osoby/Jan_Kowalski", "content": {{"person": "Jan Kowalski", "city": "[Warsaw](miasta/Warsaw)"}}}}
-  - Goods file: {{"action": "createFile", "path": "/towary/excavator", "content": {{"city": "[Krakow](miasta/Krakow)"}}}}
+  - City file: {{"action": "createFile", "path": "/miasta/Warsaw", "content": {"steel": 50, "wood": 30}}}
+  - People file: {{"action": "createFile", "path": "/osoby/Jan_Kowalski", "content": {"person": "Jan Kowalski", "city": "[Warsaw](miasta/Warsaw)"}}}
+  - Goods file: {{"action": "createFile", "path": "/towary/excavator", "content": {"city": "[Krakow](miasta/Krakow)"}}}
 ✓ Execute <any_command> to get the response from the API for that command. This can be used after 'help' to check which command could be sent.
 
 ═══════════════════════════════════════════════════════════
