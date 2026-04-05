@@ -24,7 +24,7 @@ model_name_gpt = "gpt-4o"
 # over_seer_gpt = "gpt-5.2"
 
 # genai.configure(api_key=gemini_api_key)
-# client = OpenAI(api_key=my_api_key)
+client = OpenAI(api_key=my_api_key)
 client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
 # client2 = OpenAI(api_key=my_api_key)
 
@@ -80,7 +80,9 @@ STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
 CRITICAL RULES:
+0. Send 'reset' command at the beginning of your work to start a new service window, and include any necessary parameters if required by the system.
 1. Polish characters are NOT used in file names. Similarly, in JSON texts.
+2. Remeber ONLY three directories: /cities, /people, and /goods ! (In English language!, NOT IN Polish)
 
 """
 
@@ -222,7 +224,7 @@ def user_help():
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
-    response_gpt = client_azure.chat.completions.create(
+    response_gpt = client.chat.completions.create(
             model=model_name_gpt,
             max_completion_tokens=1000,
             messages=messages,
