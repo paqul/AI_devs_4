@@ -17,8 +17,8 @@ import datetime
 # from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
-model_name_gpt = "gpt-4o-mini"
-# model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4o-mini"
+model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4-mini"
@@ -533,6 +533,64 @@ def handle_tool_call(tool_called):
         messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": f"Unknown tool: {tool_name}"})
         return None, f"Unknown tool: {tool_name}"
 
+def trim_messages(messages_list, keep_ratio=0.4):
+    """
+    Trim messages to keep approximately keep_ratio of the content when hitting rate limits.
+    
+    CRITICAL: The system message (index 0) is NEVER removed under any circumstances.
+    """
+    if len(messages_list) <= 3:  # Don't trim if very few messages
+        return messages_list
+    
+    print(f"\n⚠️ TRIMMING MESSAGES: Reducing from {len(messages_list)} messages to ~{int(len(messages_list) * keep_ratio)}")
+    
+    # CRITICAL: ALWAYS preserve the system message (index 0) - this contains all instructions
+    # NEVER EVER cut off the system message!
+    system_msg = messages_list[0] if messages_list and messages_list[0].get("role") == "system" else None
+    if not system_msg:
+        print("⚠️ WARNING: No system message found at index 0!")
+        system_msg = None
+    
+    # Also keep the initial user message (index 1) if it exists
+    initial_msg = messages_list[1] if len(messages_list) > 1 else None
+    
+    # Keep the most recent messages (last 40% of messages)
+    # Calculate from index 2 onwards (after system and initial messages)
+    recent_count = max(3, int((len(messages_list) - 2) * keep_ratio))
+    recent_messages = messages_list[-(recent_count):]
+    
+    # Build trimmed list - SYSTEM MESSAGE MUST BE FIRST
+    trimmed = []
+    
+    # Step 1: ALWAYS add system message first (MANDATORY!)
+    if system_msg:
+        trimmed.append(system_msg)
+    else:
+        raise ValueError("CRITICAL ERROR: System message not found! Cannot proceed without instructions.")
+    
+    # Step 2: Add initial user message
+    if initial_msg:
+        trimmed.append(initial_msg)
+    
+    # Step 3: Add summary of what was removed
+    removed_count = len(messages_list) - len(trimmed) - len(recent_messages)
+    if removed_count > 0:
+        trimmed.append({
+            "role": "user",
+            "content": f"[Context trimmed: {removed_count} messages removed due to rate limit. Continuing with recent context...]"
+        })
+    
+    # Step 4: Add recent messages
+    trimmed.extend(recent_messages)
+    
+    # SAFETY CHECK: Verify system message is preserved
+    if not trimmed or trimmed[0].get("role") != "system":
+        raise ValueError("CRITICAL ERROR: System message was not preserved during trimming!")
+    
+    print(f"✓ Trimmed to {len(trimmed)} messages. Removed {len(messages_list) - len(trimmed)} messages.")
+    print(f"✓ VERIFIED: System message preserved (role={trimmed[0].get('role')})")
+    return trimmed
+
 ########################################
 # Main Loop
 ########################################
@@ -549,8 +607,21 @@ while True:
             tool_choice="auto"
         )
     except Exception as e:
-        print(f"\nError calling OpenAI API: {e}")
-        break
+        error_str = str(e)
+        print(f"\n❌ Error calling OpenAI API: {e}")
+        
+        # Check if it's a 429 rate limit error
+        if "429" in error_str or "rate_limit" in error_str.lower():
+            print("\n⚠️ Rate limit hit! Trimming message history by 60%...")
+            messages = trim_messages(messages, keep_ratio=0.4)
+            print("⏳ Waiting 2 seconds before retry...")
+            time.sleep(2)
+            continue  # Retry with trimmed messages
+        else:
+            # For other errors, break
+            print("❌ Non-rate-limit error, stopping.")
+            break
+            
     response = response_gpt.choices[0].message
     print("\nGPT response:", response.content)
     
