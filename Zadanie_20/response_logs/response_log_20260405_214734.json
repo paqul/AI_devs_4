@@ -1,0 +1,80 @@
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 140,\n    \"message\": \"Foodwarehouse API help.\",\n    \"usage\": {\n        \"endpoint\": \"\\/verify\",\n        \"method\": \"POST\",\n        \"required_fields\": [\n            \"apikey\",\n            \"task\",\n            \"answer\"\n        ],\n        \"task\": \"foodwarehouse\"\n    },\n    \"tools\": [\n        {\n            \"tool\": \"help\",\n            \"description\": \"Returns API usage and currently available tools.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"orders\",\n            \"description\": \"Reads and modifies warehouse orders. This tool is fully implemented.\",\n            \"actions\": [\n                {\n                    \"action\": \"get\",\n                    \"params\": {\n                        \"id\": \"optional order identifier\"\n                    }\n                },\n                {\n                    \"action\": \"create\",\n                    \"params\": {\n                        \"title\": \"required order title\",\n                        \"creatorID\": \"required existing ID of the user creating the order\",\n                        \"destination\": \"required numeric code of the target city\",\n                        \"signature\": \"required correct signature for creatorID and destination\"\n                    },\n                    \"notes\": [\n                        \"New orders start with an empty items list.\",\n                        \"creatorID must point to an existing user.\",\n                        \"destination must point to one of the valid city destination codes.\",\n                        \"signature must match for that creator.\"\n                    ]\n                },\n                {\n                    \"action\": \"append\",\n                    \"params\": {\n                        \"id\": \"required order identifier\",\n                        \"name\": \"required item name in single mode\",\n                        \"items\": \"single quantity OR batch object\\/array of items\"\n                    },\n                    \"notes\": [\n                        \"If the item already exists, quantity is increased.\",\n                        \"Batch mode accepts {\\\"woda\\\":5,\\\"kilof\\\":7} or [{\\\"name\\\":\\\"woda\\\",\\\"items\\\":5},{\\\"name\\\":\\\"kilof\\\",\\\"items\\\":7}].\"\n                    ]\n                },\n                {\n                    \"action\": \"delete\",\n                    \"params\": {\n                        \"id\": \"required order identifier\"\n                    },\n                    \"notes\": [\n                        \"Deletes the whole order.\"\n                    ]\n                }\n            ]\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"description\": \"Generates signatures for provided user and destination\",\n            \"actions\": [\n                {\n                    \"action\": \"generate\",\n                    \"params\": {\n                        \"login\": \"who is creating this order\",\n                        \"birthday\": \"required birthday in YYYY-MM-DD existing for user mentioned in login\",\n                        \"destination\": \"required numeric destination ID of the target city\"\n                    }\n                }\n            ]\n        },\n        {\n            \"tool\": \"done\",\n            \"description\": \"Validates whether one order fully satisfies all city needs and returns the flag on success.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"reset\",\n            \"description\": \"Restores the current user state to the initial set of seeded orders.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"database\",\n            \"description\": \"Read-only access to the SQLite database used by the task.\",\n            \"params\": {\n                \"query\": \"required string\"\n            },\n            \"notes\": [\n                \"Allowed commands: SELECT ..., SHOW TABLES, SHOW CREATE TABLE table_name, .tables, .schema, .schema table_name.\",\n                \"Write operations are blocked.\"\n            ]\n        }\n    ],\n    \"examples\": [\n        {\n            \"tool\": \"orders\",\n            \"action\": \"get\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"create\",\n            \"title\": \"Backup supply train\",\n            \"creatorID\": 9876,\n            \"destination\": 112211,\n            \"signature\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6f0\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"append\",\n            \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n            \"items\": {\n                \"woda\": 5,\n                \"kilof\": 70,\n                \"chleb\": 45\n            }\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"action\": \"generate\",\n            \"login\": \"jkowalski\",\n            \"birthday\": \"1971-01-01\",\n            \"destination\": 991828\n        },\n        {\n            \"tool\": \"done\"\n        },\n        {\n            \"tool\": \"reset\"\n        },\n        {\n            \"tool\": \"database\",\n            \"query\": \"show tables\"\n        }\n    ]\n}"
+}
+{
+  "tool": "read_file_from_website",
+  "response": "read_file_from_website executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "send_message",
+  "response": "{\"code\": -1, \"message\": \"API request failed: 400 Client Error: Bad Request for url: https://hub.ag3nts.org/verify\"}"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 991828,\n    \"hash\": \"2199777994d119b6a1c8871643e0b7054e7f91c1\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"bczajkowski\",\n    \"birthday\": \"1989-06-04\",\n    \"destination\": 234434,\n    \"hash\": \"7ca9c3c0ce24f742696e8caab50d5673aea1faea\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"esadowska\",\n    \"birthday\": \"1950-09-20\",\n    \"destination\": 676323,\n    \"hash\": \"c2c9dda31d82501f192085d883e46718ba4ef125\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"mkoodziej\",\n    \"birthday\": \"1987-08-14\",\n    \"destination\": 741906,\n    \"hash\": \"043b683396d02de888f20a86a06dd6b39bffd044\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"jgacek\",\n    \"birthday\": \"1978-12-25\",\n    \"destination\": 695992,\n    \"hash\": \"4cb69d376fe997ad80e3abf3f8d3360b71465406\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"bkurek\",\n    \"birthday\": \"1951-04-12\",\n    \"destination\": 140606,\n    \"hash\": \"86ea8a0b6007a99387dc8a4750745fad502e56b3\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"gjabonski\",\n    \"birthday\": \"1981-06-27\",\n    \"destination\": 707536,\n    \"hash\": \"84f93a71d6d928556de2a3aee5b7080237833794\"\n}"
+}

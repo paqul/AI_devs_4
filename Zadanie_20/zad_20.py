@@ -51,9 +51,11 @@ STEP 2: **Get city demands** - Use 'read_file_from_website' tool to fetch the ci
    - This file contains the list of cities and their specific needs (food items and tools)
    - Parse and understand what each city requires
 
-STEP 3: **Explore database structure** - Use 'query_database' tool with "show tables" to see available tables
-   - Identify the users table and any other relevant tables
-   - Understand the database schema
+STEP 3: **Explore database structure** - Use 'query_database' tool to understand the schema
+   - Query: "show tables" to see all available tables
+   - Query each table schema: "PRAGMA table_info(table_name)" for each table (especially: users, destinations, orders)
+   - Understand what fields are available in each table
+   - **CRITICAL**: The destinations table contains city codes - identify the correct field name to use when creating orders
 
 STEP 4: **Query user data** - Use 'query_database' tool to retrieve user information
    - Example: "select * from users" or "select id, name, city from users"
@@ -66,8 +68,10 @@ STEP 5: **Generate signature for order** - Use send_message with signatureGenera
    - Format: {{"tool": "signatureGenerator", "data": {{"id": 1, "name": "John", "city": "Warsaw"}}}}
 
 STEP 6: **Create order** - Use send_message to create a new order
-   - Requires: title, creatorID, destination code, and valid signature
-   - Format: {{"tool": "orders", "action": "create", "title": "Delivery for City", "creatorID": 1, "destination": "code", "signature": "sha1-hash"}}
+   - **IMPORTANT**: First use query_database to check the schema of destinations table with "PRAGMA table_info(destinations)"
+   - Identify the correct field name for the city code (it might NOT be called "destination")
+   - Requires: title, creatorID, the correct destination field name, and valid signature
+   - Format example: {{"tool": "orders", "action": "create", "title": "Delivery for City", "creatorID": 1, "<correct_field_name>": "code", "signature": "sha1-hash"}}
    - Save the returned order ID
 
 STEP 7: **Add items to order** - Use send_message to append items
@@ -115,7 +119,8 @@ ALLOWED OPERATIONS:
     "action": "get"
   }}}}
 }}}}
-2. **Create a new order** (requires title, creatorID, destination code, and valid signature):
+2. **Create a new order** (requires title, creatorID, valid signature, and destination field - MUST query database schema first!):
+⚠️ **CRITICAL**: Before creating orders, use query_database with "PRAGMA table_info(destinations)" to discover the correct field name for city codes!
 {{{{
   "apikey": "your-key-here",
   "task": "foodwarehouse",
@@ -124,7 +129,7 @@ ALLOWED OPERATIONS:
     "action": "create",
     "title": "Delivery for Toruń",
     "creatorID": 2,
-    "destination": "1234",
+    "<use_actual_field_name_here>": "1234",
     "signature": "sha1-signature-here"
   }}}}
 }}}}
@@ -170,7 +175,17 @@ ALLOWED OPERATIONS:
   }}}}
 }}}}
 
-2. **Execute SELECT query:**
+2. **Get table schema (CRITICAL - do this before creating orders!):**
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "database",
+    "query": "PRAGMA table_info(destinations)"
+  }}}}
+}}}}
+
+3. **Execute SELECT query:**
 {{{{
   "apikey": "your-key-here",
   "task": "foodwarehouse",
@@ -187,8 +202,9 @@ ALLOWED OPERATIONS:
 STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
+- **START BY EXPLORING THE DATABASE SCHEMA**: Use "PRAGMA table_info(table_name)" for users, destinations, and orders tables to understand the exact field names and structure.
 - Determine which cities are participating in the operation using the food4cities.json file.
-- Find the appropriate values ​​for the destination field for these cities.
+- Find the appropriate values for the destination field for these cities (check destinations table schema for correct field name).
 - Read from food4cities.json what goods and quantities are needed in each of these cities.
 - Prepare a separate order for each required city.
 - Create each order with the correct creatorID, destination, and signature generated from the SQLite database.
@@ -216,8 +232,12 @@ first_message = """As a first message send the command 'help' by using tool send
 
 CRITICAL FIRST STEPS:
 1. Use the 'read_file_from_website' tool to read the city demands from https://hub.ag3nts.org/dane/food4cities.json - this contains the list of cities and their requirements (food and tools).
-2. Use 'query_database' tool to explore the database structure ("show tables") and retrieve user information for signature generation.
-3. Follow the WORKFLOW PROCESS systematically: understand data → generate signatures → create orders → add items → verify with 'done' command."""
+2. Use 'query_database' tool to explore the database structure:
+   - First: "show tables" to see all tables
+   - Then: "PRAGMA table_info(destinations)" to see the schema of destinations table (CRITICAL - you need the correct field name!)
+   - Then: "PRAGMA table_info(users)" to see the schema of users table
+   - Then: SELECT queries to retrieve user data for signature generation
+3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → generate signatures → create orders (using correct field names!) → add items → verify with 'done' command."""
 
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
@@ -231,7 +251,9 @@ tools = [
             "name": "send_message",
             "description": (
                 "Send commands to the foodwarehouse API. Use this for: orders (get/create/append), signatureGenerator, reset, done. "
-                "Run 'help' first to understand available operations. All requests are sent to /verify endpoint."
+                "Run 'help' first to understand available operations. All requests are sent to /verify endpoint. "
+                "CRITICAL: Before creating orders, query the database schema using 'PRAGMA table_info(table_name)' to discover correct field names. "
+                "The tool accepts dynamic parameters based on what you discover from the schema."
             ),
             "parameters": {
                 "type": "object",
@@ -254,7 +276,7 @@ tools = [
                     },
                     "destination": {
                         "type": "string",
-                        "description": "Required for orders.create - The destination code for the city"
+                        "description": "Required for orders.create - The destination field value (IMPORTANT: Query the destinations table schema first using 'PRAGMA table_info(destinations)' to discover the correct field name - it might not be called 'destination'!)"
                     },
                     "signature": {
                         "type": "string",
@@ -304,13 +326,13 @@ tools = [
         "type": "function",
         "function": {
             "name": "query_database",
-            "description": "Query the SQLite database to retrieve user data, table schemas, or other information needed for order processing. Use 'show tables' to list all tables or execute SELECT queries to retrieve data.",
+            "description": "Query the SQLite database to retrieve user data, table schemas, or other information needed for order processing. Use 'show tables' to list all tables. Use 'PRAGMA table_info(table_name)' to get the schema of a specific table. Execute SELECT queries to retrieve data.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "query": {
                         "type": "string",
-                        "description": "The SQL query to execute. Examples: 'show tables', 'select * from users', 'select id, name, city from users where city = \"Toruń\"'"
+                        "description": "The SQL query to execute. Examples: 'show tables', 'PRAGMA table_info(destinations)', 'PRAGMA table_info(users)', 'select * from users', 'select id, name, city from users where city = \"Toruń\"'"
                     }
                 },
                 "required": ["query"]
