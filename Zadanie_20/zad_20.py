@@ -58,20 +58,28 @@ STEP 3: **Explore database structure** - Use 'query_database' tool to understand
    - **CRITICAL**: The destinations table contains city codes - identify the correct field name to use when creating orders
 
 STEP 4: **Query user data** - Use 'query_database' tool to retrieve user information
-   - Example: "select * from users" or "select id, name, city from users"
-   - Find the user who manages each city (match city names from demands with database)
-   - Note the userID (creatorID) for each city
+   - Query the users table schema: "PRAGMA table_info(users)" to see what fields exist
+   - Query all users: "select * from users" to see all available users
+   - **CRITICAL**: Each city has a specific user responsible for transport to that city
+   - You must match each city from food4cities.json with the correct user from the database
+   - The user might be identified by their city field or another relationship
+   - Note the userID for the person responsible for each city - this will be the creatorID
 
 STEP 5: **Generate signature for order** - Use send_message with signatureGenerator tool
-   - Provide user data (id, name, city) to generate SHA1 signature
-   - This signature is required to authorize order creation
-   - Format: {{"tool": "signatureGenerator", "data": {{"id": 1, "name": "John", "city": "Warsaw"}}}}
+   - **CRITICAL**: You must generate a signature for the specific user who is responsible for transport to the destination city
+   - For each city in food4cities.json, find the corresponding user from the database (match by city or other relationship)
+   - Provide that user's data (id, name, city) to generate SHA1 signature
+   - This signature is required to authorize order creation for that specific city
+   - Format: {{"tool": "signatureGenerator", "data": {{"id": <user_id>, "name": "<user_name>", "city": "<city_name>"}}}}
+   - The signature generated will be valid only for orders created by that specific user
 
 STEP 6: **Create order** - Use send_message to create a new order
    - **IMPORTANT**: First use query_database to check the schema of destinations table with "PRAGMA table_info(destinations)"
    - Identify the correct field name for the city code (it might NOT be called "destination")
-   - Requires: title, creatorID, the correct destination field name, and valid signature
-   - Format example: {{"tool": "orders", "action": "create", "title": "Delivery for City", "creatorID": 1, "<correct_field_name>": "code", "signature": "sha1-hash"}}
+   - **CRITICAL**: The creatorID MUST be the ID of the user responsible for transport to the destination city (not just any user!)
+   - Match the city from food4cities.json with the correct user from the users table
+   - Requires: title, creatorID (of the person responsible for that city), the correct destination field name, and valid signature
+   - Format example: {{"tool": "orders", "action": "create", "title": "Delivery for City", "creatorID": <ID_of_person_for_this_city>, "<correct_field_name>": "code", "signature": "sha1-hash"}}
    - Save the returned order ID
 
 STEP 7: **Add items to order** - Use send_message to append items
@@ -121,6 +129,7 @@ ALLOWED OPERATIONS:
 }}}}
 2. **Create a new order** (requires title, creatorID, valid signature, and destination field - MUST query database schema first!):
 ⚠️ **CRITICAL**: Before creating orders, use query_database with "PRAGMA table_info(destinations)" to discover the correct field name for city codes!
+⚠️ **CRITICAL**: The creatorID must be the ID of the user responsible for transport to the destination city. Query users table to find the correct match!
 {{{{
   "apikey": "your-key-here",
   "task": "foodwarehouse",
@@ -133,6 +142,7 @@ ALLOWED OPERATIONS:
     "signature": "sha1-signature-here"
   }}}}
 }}}}
+Note: In this example, user with ID=2 must be the person responsible for Toruń, and the signature must be generated using that user's data.
 3. **Append items to order - Single item mode:**
 {{{{
   "apikey": "your-key-here",
@@ -204,6 +214,8 @@ STRATEGY TIPS
 
 - **START BY EXPLORING THE DATABASE SCHEMA**: Use "PRAGMA table_info(table_name)" for users, destinations, and orders tables to understand the exact field names and structure.
 - Determine which cities are participating in the operation using the food4cities.json file.
+- Query the users table to see all users and identify which user is responsible for transport to each city.
+- **CRITICAL MATCHING**: For each city in food4cities.json, you MUST find the corresponding user in the database who is responsible for that city. The creatorID must be that user's ID.
 - Find the appropriate values for the destination field for these cities (check destinations table schema for correct field name).
 - Read from food4cities.json what goods and quantities are needed in each of these cities.
 - Prepare a separate order for each required city.
@@ -222,9 +234,10 @@ CRITICAL RULES:
 2. Always include the correct task name "foodwarehouse" in your requests.
 3. Always use the provided API to interact with the system. Do not attempt to bypass it or send requests directly to internal endpoints.
 4. Always generate valid signatures for your orders using the provided signature generator tool and user data from the database.
-5. Always ensure that the content of your orders exactly matches the requirements of the cities as specified in the food4cities.json file. No more, no less.
-6. Always create a separate order for each city that has demands in the food4cities.json file. Do not combine multiple cities' demands into a single order.
-7. Always use the 'done' command to finalize your solution and trigger the verification process. Do not assume your orders are correct without verification.
+5. **CRITICAL USER MATCHING**: Each city has a specific user responsible for transport. You MUST query the database to find which user is responsible for each city, then use that user's ID as creatorID and generate the signature using that user's data. Using the wrong user will cause error -652.
+6. Always ensure that the content of your orders exactly matches the requirements of the cities as specified in the food4cities.json file. No more, no less.
+7. Always create a separate order for each city that has demands in the food4cities.json file. Do not combine multiple cities' demands into a single order.
+8. Always use the 'done' command to finalize your solution and trigger the verification process. Do not assume your orders are correct without verification.
 
 """
 
@@ -235,9 +248,10 @@ CRITICAL FIRST STEPS:
 2. Use 'query_database' tool to explore the database structure:
    - First: "show tables" to see all tables
    - Then: "PRAGMA table_info(destinations)" to see the schema of destinations table (CRITICAL - you need the correct field name!)
-   - Then: "PRAGMA table_info(users)" to see the schema of users table
-   - Then: SELECT queries to retrieve user data for signature generation
-3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → generate signatures → create orders (using correct field names!) → add items → verify with 'done' command."""
+   - Then: "PRAGMA table_info(users)" to see the schema of users table (understand how users are linked to cities!)
+   - Then: "select * from users" to see all users and identify which user is responsible for each city
+   - **CRITICAL**: Match each city from food4cities.json with the correct user from the database. Each order's creatorID must be the user responsible for that specific city!
+3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → match users to cities → generate signatures (for correct users) → create orders (using correct creatorID and field names!) → add items → verify with 'done' command."""
 
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
@@ -431,19 +445,29 @@ def read_file_from_website():
         return {"error": f"Failed to fetch city demands: {e}"}
 
 def query_database(query):
+    """Query the SQLite database via API"""
+    request_payload = {
+        "apikey": api_key_ai_devs_4_api,
+        "task": "foodwarehouse",
+        "answer": {"tool": "database", "query": query}
+    }
+    
+    # Debug: Print what we're sending
+    print(f"\n🔍 DEBUG - Database query:")
+    print(json.dumps(request_payload, indent=2, ensure_ascii=False))
+    
     try:
         response = requests.post(
             "https://hub.ag3nts.org/verify",
-            json={
-                "apikey": api_key_ai_devs_4_api,
-                "task": "foodwarehouse",
-                "answer": {"tool": "database", "query": query}
-            },
+            json=request_payload,
             timeout=30
         )
         response.raise_for_status()
         return response.text
     except requests.RequestException as e:
+        print(f"❌ Database request failed: {e}")
+        print(f"Response status: {response.status_code if 'response' in locals() else 'N/A'}")
+        print(f"Response body: {response.text if 'response' in locals() else 'N/A'}")
         return json.dumps({"code": -1, "message": f"Database query failed: {e}"})
 
 def user_help():
@@ -468,6 +492,8 @@ def handle_tool_call(tool_called):
             api_response_data = json.loads(api_response)
             if api_response_data.get('code') == -920:
                 return "Next command HAVE TO SEND 'reset' by the tool send_message", api_response
+            elif api_response_data.get('code') == -9999:
+                time.sleep(60)  # Sleep for 60 seconds if rate limited
             return f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API.", api_response
         except json.JSONDecodeError:
             return api_response, api_response
