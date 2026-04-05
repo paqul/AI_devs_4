@@ -24,6 +24,10 @@ model_name_gpt = "gpt-4o-mini"
 # model_name_gpt = "gpt-5.4-mini"
 # over_seer_gpt = "gpt-5.2"
 
+# API Rate limiting configuration
+API_DELAY = 2.0  # Delay between API requests in seconds
+RATE_LIMIT_SLEEP = 90  # How long to sleep when rate limited (error -9999)
+
 # genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
 client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
@@ -446,6 +450,7 @@ def send_message(arguments):
     print(json.dumps(request_payload, indent=2, ensure_ascii=False))
     
     try:
+        time.sleep(API_DELAY)  # Rate limiting delay
         response = requests.post(
             "https://hub.ag3nts.org/verify",
             json=request_payload,
@@ -514,6 +519,7 @@ def query_database(query):
     print(json.dumps(request_payload, indent=2, ensure_ascii=False))
     
     try:
+        time.sleep(API_DELAY)  # Rate limiting delay
         response = requests.post(
             "https://hub.ag3nts.org/verify",
             json=request_payload,
@@ -550,7 +556,9 @@ def handle_tool_call(tool_called):
             if api_response_data.get('code') == -920:
                 return "Next command HAVE TO SEND 'reset' by the tool send_message", api_response
             elif api_response_data.get('code') == -9999:
-                time.sleep(60)  # Sleep for 60 seconds if rate limited
+                print(f"⚠️ RATE LIMITED! Sleeping for {RATE_LIMIT_SLEEP} seconds...")
+                time.sleep(RATE_LIMIT_SLEEP)
+                return f"⚠️ Rate limit reached (error -9999). Paused for {RATE_LIMIT_SLEEP} seconds. You should now retry the last command that failed. The message was: {api_response_data.get('message', 'Too many requests')}", api_response
             return f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API.", api_response
         except json.JSONDecodeError:
             return api_response, api_response
@@ -647,7 +655,7 @@ while True:
     try:
         response_gpt = client.chat.completions.create(
             model=model_name_gpt,
-            max_completion_tokens=1000,
+            max_completion_tokens=3000,
             messages=messages,
             tools=tools,
             tool_choice="auto"
@@ -694,7 +702,7 @@ while True:
     if "{FLG:" in last_content or "{FLG|" in last_content:
         print(f"\n*** FLAG RECEIVED: {last_content} ***")
         break
-    if cnt > 100:
+    if cnt > 200:
         break
     cnt += 1
 
