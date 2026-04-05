@@ -40,13 +40,20 @@ We need to discover which cities participated in the trade, which individuals we
 MISSION OBJECTIVE
 ═══════════════════════════════════════════════════════════
 
-REQUIREMENTS:
-1. We need three directories: /cities, /people, and /goods.
+**YOUR GOAL:** Organize Nathan's notes into a structured virtual filesystem.
+
+REQUIREMENTS (to CREATE in virtual system via API):
+1. We need three directories in virtual system: /cities, /people, and /goods.
 2. The /cities directory should contain files named (in the nominative case) after the cities Nathan describes. Inside these files should be a JSON structure listing the goods the city needs and how many (without units).
 3. The /people directory should contain files with notes about the people responsible for trade in the cities. Each file should contain the name of one person and a link (in Markdown format) to the city they manage.
 4. The file name in /people doesn't matter, but if you name the file after the person (with an underscore instead of a space) and include the required link inside, the system will also recognize it.
 5. The /goods directory should contain files specifying which items are for sale. Inside each file should be a link to the city offering the item. The item name is nominative in the singular, so "excavator" (digger), not "excavators" (excavators). 
 6. The result of your work should be three directories filled with files. The content of the files should be in JSON format, and the links should be in Markdown format. The file names should be in the nominative case, with spaces replaced by underscores.
+
+⚠️ CRITICAL FILE NAMING RULE:
+**NO FILE EXTENSIONS ALLOWED!** File names must NOT contain dots or extensions like .json, .md, .txt
+✓ CORRECT: /cities/Krakow  /people/Jan_Kowalski  /goods/excavator
+✗ WRONG: /cities/Krakow.json  /people/Jan_Kowalski.md  /goods/excavator.txt
 
 ADDITIONAL INFORMATION:
 1. View file structure in virtual system: https://hub.ag3nts.org/filesystem_preview.html
@@ -56,6 +63,47 @@ ADDITIONAL INFORMATION:
 5. Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network. Look for patterns and connections that may not be immediately obvious.
 
 ═══════════════════════════════════════════════════════════
+🔴 CRITICAL: READ ALL NATHAN'S NOTES! 🔴
+═══════════════════════════════════════════════════════════
+
+**MANDATORY FIRST STEPS:**
+1. **USE 'read_local_files' TOOL** - This tool reads ALL Nathan's notes from the local natan_notes directory in one call!
+2. Nathan's notes contain ALL the data you need for this task - cities, transactions, people, and goods.
+3. The notes include: transakcje.txt (transactions), ogłoszenia.txt (announcements), rozmowy.txt (conversations), and README.md
+4. The notes use a specific format: "CityA -> item -> CityB" which means CityA sells item to CityB
+5. **DO NOT SKIP THIS STEP!** Call 'read_local_files' tool BEFORE trying to use any API commands
+6. Parse the transaction data carefully to understand:
+   - Which cities SELL goods (source city in transaction)
+   - Which cities NEED/BUY goods (destination city in transaction)
+   - Which specific goods are traded between cities
+   - Which people manage trade in specific cities
+
+⚠️ **IMPORTANT DISTINCTION:**
+- READ Nathan's notes using the 'read_local_files' TOOL (this is a local Python function, not API)
+- CREATE only three directories in virtual system using API: /cities, /people, /goods
+- DO NOT upload or create the original note files in virtual system!
+
+**DATA INTERPRETATION:**
+- "Darzlubie -> ryż -> Puck" means: Darzlubie SELLS rice (ryż) to Puck, so Puck NEEDS rice
+- Count how many times each city needs each specific good from the transactions
+- For /cities files: list goods the city RECEIVES (destination in transactions)
+- For /goods files: link to the city that SUPPLIES/SELLS that good (source in transactions)
+
+**WORKFLOW PROCESS:**
+STEP 1: Send 'help' to learn available API commands (listFiles, readFile, createFile, etc.)
+STEP 2: **Call 'read_local_files' tool** to get ALL Nathan's notes in one call (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.)
+STEP 3: Parse and analyze all transaction data completely from the local files
+STEP 4: Build complete picture of trade network from the data
+STEP 5: CREATE ONLY these in virtual system using API: /cities/*, /people/*, /goods/* files
+STEP 6: Send 'done' when all organized files are created
+
+**WHAT TO CREATE (in virtual system using API):**
+✓ /cities directory with city files (e.g., /cities/Puck, /cities/Darzlubie)
+✓ /people directory with people files (e.g., /people/Jan_Kowalski)
+✓ /goods directory with goods files (e.g., /goods/lopata, /goods/ryz)
+✗ DO NOT create or upload the original Nathan's note files!
+
+═══════════════════════════════════════════════════════════
 SYSTEM CONSTRAINTS
 ═══════════════════════════════════════════════════════════
 
@@ -63,19 +111,29 @@ ALLOWED OPERATIONS:
 ✓ Execute 'help' command to get knowledge about the system
 ✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
 ✓ Execute 'done' command to end the the task.
-✓ Execute 'createFile' command to create a file in the virtual file system. Remember to specify the correct path and file name, and to include the required content in JSON format.
+✓ Execute 'createFile' command to create a file in the virtual file system. 
+  FORMAT: {{"action": "createFile", "path": "/cities/Krakow", "content": {{...}}}}
+  EXAMPLES:
+  - City file: {{"action": "createFile", "path": "/cities/Warsaw", "content": {{"needs": {{"steel": 50, "wood": 30}}}}}}
+  - People file: {{"action": "createFile", "path": "/people/Jan_Kowalski", "content": {{"person": "Jan Kowalski", "city": "[Warsaw](cities/Warsaw)"}}}}
+  - Goods file: {{"action": "createFile", "path": "/goods/excavator", "content": {{"city": "[Krakow](cities/Krakow)"}}}}
 ✓ Execute <any_command> to get the response from the API for that command. This can be used after 'help' to check which command could be sent.
 
 ═══════════════════════════════════════════════════════════
 STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
-- Learn about the system by sending 'help' command as your first action. This will provide you with valuable information about the APIs you can use to gather data and make informed decisions.
-- Start by exploring the file system and reading the notes carefully in folder Zadanie_19. Look for any mentions of cities, individuals, and goods. Pay attention to any patterns or connections that may emerge from the notes.
-- As you gather information, organize it in a logical manner. Create mental maps of the relationships between cities, individuals, and goods. This will help you piece together the trade network and understand how it operates.
-- Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network. Look for patterns and connections that may not be immediately obvious, and use your critical thinking skills to uncover hidden relationships.
-- Remember to use the provided APIs effectively to read files and gather information. Always analyze the content of the files carefully and look for any clues that can help you understand the trade network. The more information you can gather, the better your chances of successfully organizing Nathan's notes and uncovering the details of the trade network.
-- Stay focused on the main goals and mission objective, and use the allowed operations strategically to gather information and organize it effectively. With careful analysis and logical organization, you can successfully complete the task and uncover the secrets of Nathan's trade network.
+- **CRITICAL FIRST STEP**: After 'help', immediately call 'read_local_files' tool - this loads ALL Nathan's notes in one call!
+- The 'read_local_files' tool is a LOCAL PYTHON FUNCTION (not an API command) - use it to read the natan_notes directory.
+- Learn about the virtual system by sending 'help' command to understand API commands (createFile, etc.).
+- The transakcje.txt file contains transaction records in format "CityA -> item -> CityB" - parse every line!
+- Look for files about people/traders who manage cities - they need to be linked to their respective cities in /people directory.
+- As you gather information, organize it in a logical manner. Create mental maps of the relationships between cities, individuals, and goods.
+- Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network.
+- **DO NOT START CREATING FILES** until you have read and analyzed ALL source data from 'read_local_files' tool.
+- Only after complete understanding, CREATE these three directories in virtual system via API: /cities, /people, /goods (with proper JSON content and Markdown links).
+- **REMEMBER**: You READ notes using 'read_local_files' tool, but CREATE only organized /cities, /people, /goods using API!
+- Stay focused on the main goals and mission objective. With careful analysis and logical organization, you can successfully complete the task!
 
 ═══════════════════════════════════════════════════════════
 
@@ -83,10 +141,13 @@ CRITICAL RULES:
 0. Send 'reset' command at the beginning of your work to start a new service window, and include any necessary parameters if required by the system.
 1. Polish characters are NOT used in file names. Similarly, in JSON texts.
 2. Remeber ONLY three directories: /cities, /people, and /goods ! (In English language!, NOT IN Polish)
+3. **NEVER add file extensions!** File names must NOT contain dots, .json, .md, or any extensions!
 
 """
 
-first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps."""
+first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps.
+
+CRITICAL: Use the 'read_local_files' tool to read ALL of Nathan's notes from the local natan_notes directory. This contains all the source data you need. Then use the API to CREATE only /cities, /people, /goods directories in the virtual system."""
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -113,8 +174,18 @@ tools = [
                     },
                     "createFile": {
                         "type": "object",
-                        "description": "Create a file in the virtual file system. Required fields: 'path' (string), 'content' (object).",
-                        "properties": {"/path": {"type": "string"}, "content": {"type": "object"}},
+                        "description": "Create a file in the virtual file system. Required fields: 'path' (string, e.g. '/cities/Krakow'), 'content' (object). Path must start with / and contain no file extensions.",
+                        "properties": {
+                            "path": {
+                                "type": "string",
+                                "description": "Full path starting with / (e.g., '/cities/Krakow', '/people/Jan_Kowalski', '/goods/excavator'). NO file extensions!"
+                            },
+                            "content": {
+                                "type": "object",
+                                "description": "JSON object containing the file content"
+                            }
+                        },
+                        "required": ["path", "content"],
                         "additionalProperties": False
                     }
                 },
@@ -126,8 +197,8 @@ tools = [
     {
         "type": "function",
         "function": {
-            "name": "func_4",
-            "description": "This is a placeholder function. Replace this description with the actual functionality.",
+            "name": "read_local_files",
+            "description": "Reads ALL files from the local 'natan_notes' directory (transakcje.txt, ogłoszenia.txt, rozmowy.txt, README.md, etc.) and returns their complete contents. Use this to get Nathan's notes with transaction data, people information, and goods details BEFORE creating any files in the virtual system.",
             "parameters": {
             }
         }
@@ -153,8 +224,8 @@ tools = [
 ]
 
 client = OpenAI(api_key=my_api_key)
-part_debug_path = "Zadanie_19/response_logs" # DEBUG
-# part_debug_path = "response_logs" # NORMAL RUN
+# part_debug_path = "Zadanie_19/response_logs" # DEBUG
+part_debug_path = "response_logs" # NORMAL RUN
 response_log = []
 Path(part_debug_path).mkdir(parents=True, exist_ok=True)
 RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -213,8 +284,33 @@ def read_file_after_many_fails():
     summary = f"Log: {latest.name} ({len(entries)} entries)\n" + "\n".join(conclusions)
     return summary
 
-def func_4():
-    pass
+def read_local_files():
+    """Reads all files from the natan_notes directory and returns their contents."""
+    notes_dir = Path(__file__).parent / "natan_notes"
+    
+    if not notes_dir.exists():
+        return json.dumps({"error": "natan_notes directory not found"})
+    
+    all_files_content = {}
+    
+    # Read all files in the directory
+    for file_path in notes_dir.iterdir():
+        if file_path.is_file():
+            try:
+                content = file_path.read_text(encoding="utf-8")
+                all_files_content[file_path.name] = content
+            except Exception as e:
+                all_files_content[file_path.name] = f"Error reading file: {str(e)}"
+    
+    # Format the response in a readable way
+    result = {
+        "directory": "natan_notes",
+        "files_count": len(all_files_content),
+        "files": all_files_content
+    }
+    
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
 
 def user_help():
     your_message = input("Your (user) message: ")
@@ -261,6 +357,11 @@ while True:
                 summary = read_file_after_many_fails()
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": json.dumps(summary)})
                 pending_user_messages.append({"role": "user", "content": "File contents returned above. Analyze them and decide your next step."})
+            elif tool_called.function.name == "read_local_files":
+                local_files_data = read_local_files()
+                print(f"\nLocal files read from natan_notes")
+                messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": local_files_data})
+                pending_user_messages.append({"role": "user", "content": "Nathan's notes from local files returned above. Analyze all the data (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.) to understand the trade network, then create the required /cities, /people, and /goods files in the virtual system."})
             elif tool_called.function.name == "func_4":
                 pass
             elif tool_called.function.name == "user_help":
@@ -283,6 +384,9 @@ while True:
         elif response.tool_calls[0].function.name == "read_file_after_many_fails":
             with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
                 json.dump({"request": messages[-1], "response": "read_file_after_many_fails executed"}, f, indent=2)
+        elif response.tool_calls[0].function.name == "read_local_files":
+            with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
+                json.dump({"request": messages[-1], "response": "read_local_files executed - natan_notes loaded"}, f, indent=2)
         elif response.tool_calls[0].function.name == "func_4":
             with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a+') as f:
                 json.dump({"request": messages[-1], "response": "Func_4 executed"}, f, indent=2)

@@ -1,0 +1,984 @@
+{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 5,\n    \"message\": \"Filesystem usage manual.\",\n    \"limits\": {\n        \"max_directory_name_length\": 30,\n        \"max_file_name_length\": 20,\n        \"max_directory_depth\": 3,\n        \"allowed_name_pattern\": \"^[a-z0-9_]+$\",\n        \"global_unique_names\": true\n    },\n    \"batch_mode\": {\n        \"description\": \"You can send answer as an array of actions executed sequentially.\",\n        \"allowed_actions\": [\n            \"createFile\",\n            \"createDirectory\",\n            \"deleteFile\",\n            \"deleteDirectory\",\n            \"reset\"\n        ],\n        \"example\": [\n            {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            },\n            {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"hello\"\n            },\n            {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        ]\n    },\n    \"actions\": [\n        {\n            \"action\": \"createFile\",\n            \"description\": \"Creates a new file or overwrites an existing one at the same path.\",\n            \"params\": [\n                \"path\",\n                \"content\"\n            ],\n            \"rules\": [\n                \"only markdown syntax is accepted in file content\",\n                \"markdown links must point to existing files\"\n            ],\n            \"example\": {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"Hello\"\n            }\n        },\n        {\n            \"action\": \"createDirectory\",\n            \"description\": \"Creates a new directory under an existing parent directory.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"deleteFile\",\n            \"description\": \"Deletes an existing file at the given path.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        },\n        {\n            \"action\": \"deleteDirectory\",\n            \"description\": \"Deletes an existing directory together with all nested files and folders.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"listFiles\",\n            \"description\": \"Lists files from a directory with their names, creation timestamps and sizes.\",\n            \"params\": [\n                \"path (optional, default: \\/)\"\n            ],\n            \"example\": {\n                \"action\": \"listFiles\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"reset\",\n            \"description\": \"Clears the whole virtual filesystem and restores only the root directory.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"reset\"\n            }\n        },\n        {\n            \"action\": \"done\",\n            \"description\": \"Runs final validation of the filesystem against all task rules.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"done\"\n            }\n        },\n        {\n            \"action\": \"help\",\n            \"description\": \"Returns a compact manual with available actions and parameter examples.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"help\"\n            }\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 5,
+    "message": "Filesystem usage manual.",
+    "limits": {
+      "max_directory_name_length": 30,
+      "max_file_name_length": 20,
+      "max_directory_depth": 3,
+      "allowed_name_pattern": "^[a-z0-9_]+$",
+      "global_unique_names": true
+    },
+    "batch_mode": {
+      "description": "You can send answer as an array of actions executed sequentially.",
+      "allowed_actions": [
+        "createFile",
+        "createDirectory",
+        "deleteFile",
+        "deleteDirectory",
+        "reset"
+      ],
+      "example": [
+        {
+          "action": "createDirectory",
+          "path": "/docs"
+        },
+        {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "hello"
+        },
+        {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "action": "createFile",
+        "description": "Creates a new file or overwrites an existing one at the same path.",
+        "params": [
+          "path",
+          "content"
+        ],
+        "rules": [
+          "only markdown syntax is accepted in file content",
+          "markdown links must point to existing files"
+        ],
+        "example": {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "Hello"
+        }
+      },
+      {
+        "action": "createDirectory",
+        "description": "Creates a new directory under an existing parent directory.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "createDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "deleteFile",
+        "description": "Deletes an existing file at the given path.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      },
+      {
+        "action": "deleteDirectory",
+        "description": "Deletes an existing directory together with all nested files and folders.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "listFiles",
+        "description": "Lists files from a directory with their names, creation timestamps and sizes.",
+        "params": [
+          "path (optional, default: /)"
+        ],
+        "example": {
+          "action": "listFiles",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "reset",
+        "description": "Clears the whole virtual filesystem and restores only the root directory.",
+        "params": [],
+        "example": {
+          "action": "reset"
+        }
+      },
+      {
+        "action": "done",
+        "description": "Runs final validation of the filesystem against all task rules.",
+        "params": [],
+        "example": {
+          "action": "done"
+        }
+      },
+      {
+        "action": "help",
+        "description": "Returns a compact manual with available actions and parameter examples.",
+        "params": [],
+        "example": {
+          "action": "help"
+        }
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -860,\n    \"message\": \"Invalid directory path.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -860,
+    "message": "Invalid directory path."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 47,\n    \"message\": \"Filesystem reset completed.\",\n    \"removed_files\": 10,\n    \"removed_directories\": 3\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 47,
+    "message": "Filesystem reset completed.",
+    "removed_files": 10,
+    "removed_directories": 3
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -850,\n    \"message\": \"Directory does not exist.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -850,
+    "message": "Directory does not exist."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -860,\n    \"message\": \"Invalid directory path.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -860,
+    "message": "Invalid directory path."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 47,\n    \"message\": \"Filesystem reset completed.\",\n    \"removed_files\": 0,\n    \"removed_directories\": 0\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 47,
+    "message": "Filesystem reset completed.",
+    "removed_files": 0,
+    "removed_directories": 0
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 5,\n    \"message\": \"Filesystem usage manual.\",\n    \"limits\": {\n        \"max_directory_name_length\": 30,\n        \"max_file_name_length\": 20,\n        \"max_directory_depth\": 3,\n        \"allowed_name_pattern\": \"^[a-z0-9_]+$\",\n        \"global_unique_names\": true\n    },\n    \"batch_mode\": {\n        \"description\": \"You can send answer as an array of actions executed sequentially.\",\n        \"allowed_actions\": [\n            \"createFile\",\n            \"createDirectory\",\n            \"deleteFile\",\n            \"deleteDirectory\",\n            \"reset\"\n        ],\n        \"example\": [\n            {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            },\n            {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"hello\"\n            },\n            {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        ]\n    },\n    \"actions\": [\n        {\n            \"action\": \"createFile\",\n            \"description\": \"Creates a new file or overwrites an existing one at the same path.\",\n            \"params\": [\n                \"path\",\n                \"content\"\n            ],\n            \"rules\": [\n                \"only markdown syntax is accepted in file content\",\n                \"markdown links must point to existing files\"\n            ],\n            \"example\": {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"Hello\"\n            }\n        },\n        {\n            \"action\": \"createDirectory\",\n            \"description\": \"Creates a new directory under an existing parent directory.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"deleteFile\",\n            \"description\": \"Deletes an existing file at the given path.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        },\n        {\n            \"action\": \"deleteDirectory\",\n            \"description\": \"Deletes an existing directory together with all nested files and folders.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"listFiles\",\n            \"description\": \"Lists files from a directory with their names, creation timestamps and sizes.\",\n            \"params\": [\n                \"path (optional, default: \\/)\"\n            ],\n            \"example\": {\n                \"action\": \"listFiles\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"reset\",\n            \"description\": \"Clears the whole virtual filesystem and restores only the root directory.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"reset\"\n            }\n        },\n        {\n            \"action\": \"done\",\n            \"description\": \"Runs final validation of the filesystem against all task rules.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"done\"\n            }\n        },\n        {\n            \"action\": \"help\",\n            \"description\": \"Returns a compact manual with available actions and parameter examples.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"help\"\n            }\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 5,
+    "message": "Filesystem usage manual.",
+    "limits": {
+      "max_directory_name_length": 30,
+      "max_file_name_length": 20,
+      "max_directory_depth": 3,
+      "allowed_name_pattern": "^[a-z0-9_]+$",
+      "global_unique_names": true
+    },
+    "batch_mode": {
+      "description": "You can send answer as an array of actions executed sequentially.",
+      "allowed_actions": [
+        "createFile",
+        "createDirectory",
+        "deleteFile",
+        "deleteDirectory",
+        "reset"
+      ],
+      "example": [
+        {
+          "action": "createDirectory",
+          "path": "/docs"
+        },
+        {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "hello"
+        },
+        {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "action": "createFile",
+        "description": "Creates a new file or overwrites an existing one at the same path.",
+        "params": [
+          "path",
+          "content"
+        ],
+        "rules": [
+          "only markdown syntax is accepted in file content",
+          "markdown links must point to existing files"
+        ],
+        "example": {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "Hello"
+        }
+      },
+      {
+        "action": "createDirectory",
+        "description": "Creates a new directory under an existing parent directory.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "createDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "deleteFile",
+        "description": "Deletes an existing file at the given path.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      },
+      {
+        "action": "deleteDirectory",
+        "description": "Deletes an existing directory together with all nested files and folders.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "listFiles",
+        "description": "Lists files from a directory with their names, creation timestamps and sizes.",
+        "params": [
+          "path (optional, default: /)"
+        ],
+        "example": {
+          "action": "listFiles",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "reset",
+        "description": "Clears the whole virtual filesystem and restores only the root directory.",
+        "params": [],
+        "example": {
+          "action": "reset"
+        }
+      },
+      {
+        "action": "done",
+        "description": "Runs final validation of the filesystem against all task rules.",
+        "params": [],
+        "example": {
+          "action": "done"
+        }
+      },
+      {
+        "action": "help",
+        "description": "Returns a compact manual with available actions and parameter examples.",
+        "params": [],
+        "example": {
+          "action": "help"
+        }
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 47,\n    \"message\": \"Filesystem reset completed.\",\n    \"removed_files\": 0,\n    \"removed_directories\": 0\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 47,
+    "message": "Filesystem reset completed.",
+    "removed_files": 0,
+    "removed_directories": 0
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 47,\n    \"message\": \"Filesystem reset completed.\",\n    \"removed_files\": 0,\n    \"removed_directories\": 0\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 47,
+    "message": "Filesystem reset completed.",
+    "removed_files": 0,
+    "removed_directories": 0
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 47,\n    \"message\": \"Filesystem reset completed.\",\n    \"removed_files\": 0,\n    \"removed_directories\": 0\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 47,
+    "message": "Filesystem reset completed.",
+    "removed_files": 0,
+    "removed_directories": 0
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 5,\n    \"message\": \"Filesystem usage manual.\",\n    \"limits\": {\n        \"max_directory_name_length\": 30,\n        \"max_file_name_length\": 20,\n        \"max_directory_depth\": 3,\n        \"allowed_name_pattern\": \"^[a-z0-9_]+$\",\n        \"global_unique_names\": true\n    },\n    \"batch_mode\": {\n        \"description\": \"You can send answer as an array of actions executed sequentially.\",\n        \"allowed_actions\": [\n            \"createFile\",\n            \"createDirectory\",\n            \"deleteFile\",\n            \"deleteDirectory\",\n            \"reset\"\n        ],\n        \"example\": [\n            {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            },\n            {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"hello\"\n            },\n            {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        ]\n    },\n    \"actions\": [\n        {\n            \"action\": \"createFile\",\n            \"description\": \"Creates a new file or overwrites an existing one at the same path.\",\n            \"params\": [\n                \"path\",\n                \"content\"\n            ],\n            \"rules\": [\n                \"only markdown syntax is accepted in file content\",\n                \"markdown links must point to existing files\"\n            ],\n            \"example\": {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"Hello\"\n            }\n        },\n        {\n            \"action\": \"createDirectory\",\n            \"description\": \"Creates a new directory under an existing parent directory.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"deleteFile\",\n            \"description\": \"Deletes an existing file at the given path.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        },\n        {\n            \"action\": \"deleteDirectory\",\n            \"description\": \"Deletes an existing directory together with all nested files and folders.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"listFiles\",\n            \"description\": \"Lists files from a directory with their names, creation timestamps and sizes.\",\n            \"params\": [\n                \"path (optional, default: \\/)\"\n            ],\n            \"example\": {\n                \"action\": \"listFiles\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"reset\",\n            \"description\": \"Clears the whole virtual filesystem and restores only the root directory.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"reset\"\n            }\n        },\n        {\n            \"action\": \"done\",\n            \"description\": \"Runs final validation of the filesystem against all task rules.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"done\"\n            }\n        },\n        {\n            \"action\": \"help\",\n            \"description\": \"Returns a compact manual with available actions and parameter examples.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"help\"\n            }\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 5,
+    "message": "Filesystem usage manual.",
+    "limits": {
+      "max_directory_name_length": 30,
+      "max_file_name_length": 20,
+      "max_directory_depth": 3,
+      "allowed_name_pattern": "^[a-z0-9_]+$",
+      "global_unique_names": true
+    },
+    "batch_mode": {
+      "description": "You can send answer as an array of actions executed sequentially.",
+      "allowed_actions": [
+        "createFile",
+        "createDirectory",
+        "deleteFile",
+        "deleteDirectory",
+        "reset"
+      ],
+      "example": [
+        {
+          "action": "createDirectory",
+          "path": "/docs"
+        },
+        {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "hello"
+        },
+        {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "action": "createFile",
+        "description": "Creates a new file or overwrites an existing one at the same path.",
+        "params": [
+          "path",
+          "content"
+        ],
+        "rules": [
+          "only markdown syntax is accepted in file content",
+          "markdown links must point to existing files"
+        ],
+        "example": {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "Hello"
+        }
+      },
+      {
+        "action": "createDirectory",
+        "description": "Creates a new directory under an existing parent directory.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "createDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "deleteFile",
+        "description": "Deletes an existing file at the given path.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      },
+      {
+        "action": "deleteDirectory",
+        "description": "Deletes an existing directory together with all nested files and folders.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "listFiles",
+        "description": "Lists files from a directory with their names, creation timestamps and sizes.",
+        "params": [
+          "path (optional, default: /)"
+        ],
+        "example": {
+          "action": "listFiles",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "reset",
+        "description": "Clears the whole virtual filesystem and restores only the root directory.",
+        "params": [],
+        "example": {
+          "action": "reset"
+        }
+      },
+      {
+        "action": "done",
+        "description": "Runs final validation of the filesystem against all task rules.",
+        "params": [],
+        "example": {
+          "action": "done"
+        }
+      },
+      {
+        "action": "help",
+        "description": "Returns a compact manual with available actions and parameter examples.",
+        "params": [],
+        "example": {
+          "action": "help"
+        }
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -970,\n    \"message\": \"Invalid directory path.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -970,
+    "message": "Invalid directory path."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Directory created.\",\n    \"path\": \"\\/natan_notes\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Directory created.",
+    "path": "/natan_notes"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/natan_notes\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/natan_notes",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -970,\n    \"message\": \"Invalid directory path.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -970,
+    "message": "Invalid directory path."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -970,\n    \"message\": \"Invalid directory path.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -970,
+    "message": "Invalid directory path."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Directory created.\",\n    \"path\": \"\\/trade_network\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Directory created.",
+    "path": "/trade_network"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Directory created.\",\n    \"path\": \"\\/trade_network\\/cities\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Directory created.",
+    "path": "/trade_network/cities"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Directory created.\",\n    \"path\": \"\\/trade_network\\/people\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Directory created.",
+    "path": "/trade_network/people"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 10,\n    \"message\": \"Directory created.\",\n    \"path\": \"\\/trade_network\\/goods\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 10,
+    "message": "Directory created.",
+    "path": "/trade_network/goods"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 5,\n    \"message\": \"Filesystem usage manual.\",\n    \"limits\": {\n        \"max_directory_name_length\": 30,\n        \"max_file_name_length\": 20,\n        \"max_directory_depth\": 3,\n        \"allowed_name_pattern\": \"^[a-z0-9_]+$\",\n        \"global_unique_names\": true\n    },\n    \"batch_mode\": {\n        \"description\": \"You can send answer as an array of actions executed sequentially.\",\n        \"allowed_actions\": [\n            \"createFile\",\n            \"createDirectory\",\n            \"deleteFile\",\n            \"deleteDirectory\",\n            \"reset\"\n        ],\n        \"example\": [\n            {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            },\n            {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"hello\"\n            },\n            {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        ]\n    },\n    \"actions\": [\n        {\n            \"action\": \"createFile\",\n            \"description\": \"Creates a new file or overwrites an existing one at the same path.\",\n            \"params\": [\n                \"path\",\n                \"content\"\n            ],\n            \"rules\": [\n                \"only markdown syntax is accepted in file content\",\n                \"markdown links must point to existing files\"\n            ],\n            \"example\": {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"Hello\"\n            }\n        },\n        {\n            \"action\": \"createDirectory\",\n            \"description\": \"Creates a new directory under an existing parent directory.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"deleteFile\",\n            \"description\": \"Deletes an existing file at the given path.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        },\n        {\n            \"action\": \"deleteDirectory\",\n            \"description\": \"Deletes an existing directory together with all nested files and folders.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"listFiles\",\n            \"description\": \"Lists files from a directory with their names, creation timestamps and sizes.\",\n            \"params\": [\n                \"path (optional, default: \\/)\"\n            ],\n            \"example\": {\n                \"action\": \"listFiles\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"reset\",\n            \"description\": \"Clears the whole virtual filesystem and restores only the root directory.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"reset\"\n            }\n        },\n        {\n            \"action\": \"done\",\n            \"description\": \"Runs final validation of the filesystem against all task rules.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"done\"\n            }\n        },\n        {\n            \"action\": \"help\",\n            \"description\": \"Returns a compact manual with available actions and parameter examples.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"help\"\n            }\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 5,
+    "message": "Filesystem usage manual.",
+    "limits": {
+      "max_directory_name_length": 30,
+      "max_file_name_length": 20,
+      "max_directory_depth": 3,
+      "allowed_name_pattern": "^[a-z0-9_]+$",
+      "global_unique_names": true
+    },
+    "batch_mode": {
+      "description": "You can send answer as an array of actions executed sequentially.",
+      "allowed_actions": [
+        "createFile",
+        "createDirectory",
+        "deleteFile",
+        "deleteDirectory",
+        "reset"
+      ],
+      "example": [
+        {
+          "action": "createDirectory",
+          "path": "/docs"
+        },
+        {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "hello"
+        },
+        {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "action": "createFile",
+        "description": "Creates a new file or overwrites an existing one at the same path.",
+        "params": [
+          "path",
+          "content"
+        ],
+        "rules": [
+          "only markdown syntax is accepted in file content",
+          "markdown links must point to existing files"
+        ],
+        "example": {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "Hello"
+        }
+      },
+      {
+        "action": "createDirectory",
+        "description": "Creates a new directory under an existing parent directory.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "createDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "deleteFile",
+        "description": "Deletes an existing file at the given path.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      },
+      {
+        "action": "deleteDirectory",
+        "description": "Deletes an existing directory together with all nested files and folders.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "listFiles",
+        "description": "Lists files from a directory with their names, creation timestamps and sizes.",
+        "params": [
+          "path (optional, default: /)"
+        ],
+        "example": {
+          "action": "listFiles",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "reset",
+        "description": "Clears the whole virtual filesystem and restores only the root directory.",
+        "params": [],
+        "example": {
+          "action": "reset"
+        }
+      },
+      {
+        "action": "done",
+        "description": "Runs final validation of the filesystem against all task rules.",
+        "params": [],
+        "example": {
+          "action": "done"
+        }
+      },
+      {
+        "action": "help",
+        "description": "Returns a compact manual with available actions and parameter examples.",
+        "params": [],
+        "example": {
+          "action": "help"
+        }
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 50,\n    \"message\": \"Listing completed.\",\n    \"path\": \"\\/trade_network\",\n    \"entries\": []\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 50,
+    "message": "Listing completed.",
+    "path": "/trade_network",
+    "entries": []
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 5,\n    \"message\": \"Filesystem usage manual.\",\n    \"limits\": {\n        \"max_directory_name_length\": 30,\n        \"max_file_name_length\": 20,\n        \"max_directory_depth\": 3,\n        \"allowed_name_pattern\": \"^[a-z0-9_]+$\",\n        \"global_unique_names\": true\n    },\n    \"batch_mode\": {\n        \"description\": \"You can send answer as an array of actions executed sequentially.\",\n        \"allowed_actions\": [\n            \"createFile\",\n            \"createDirectory\",\n            \"deleteFile\",\n            \"deleteDirectory\",\n            \"reset\"\n        ],\n        \"example\": [\n            {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            },\n            {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"hello\"\n            },\n            {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        ]\n    },\n    \"actions\": [\n        {\n            \"action\": \"createFile\",\n            \"description\": \"Creates a new file or overwrites an existing one at the same path.\",\n            \"params\": [\n                \"path\",\n                \"content\"\n            ],\n            \"rules\": [\n                \"only markdown syntax is accepted in file content\",\n                \"markdown links must point to existing files\"\n            ],\n            \"example\": {\n                \"action\": \"createFile\",\n                \"path\": \"\\/docs\\/readme\",\n                \"content\": \"Hello\"\n            }\n        },\n        {\n            \"action\": \"createDirectory\",\n            \"description\": \"Creates a new directory under an existing parent directory.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"createDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"deleteFile\",\n            \"description\": \"Deletes an existing file at the given path.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteFile\",\n                \"path\": \"\\/docs\\/readme\"\n            }\n        },\n        {\n            \"action\": \"deleteDirectory\",\n            \"description\": \"Deletes an existing directory together with all nested files and folders.\",\n            \"params\": [\n                \"path\"\n            ],\n            \"example\": {\n                \"action\": \"deleteDirectory\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"listFiles\",\n            \"description\": \"Lists files from a directory with their names, creation timestamps and sizes.\",\n            \"params\": [\n                \"path (optional, default: \\/)\"\n            ],\n            \"example\": {\n                \"action\": \"listFiles\",\n                \"path\": \"\\/docs\"\n            }\n        },\n        {\n            \"action\": \"reset\",\n            \"description\": \"Clears the whole virtual filesystem and restores only the root directory.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"reset\"\n            }\n        },\n        {\n            \"action\": \"done\",\n            \"description\": \"Runs final validation of the filesystem against all task rules.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"done\"\n            }\n        },\n        {\n            \"action\": \"help\",\n            \"description\": \"Returns a compact manual with available actions and parameter examples.\",\n            \"params\": [],\n            \"example\": {\n                \"action\": \"help\"\n            }\n        }\n    ]\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 5,
+    "message": "Filesystem usage manual.",
+    "limits": {
+      "max_directory_name_length": 30,
+      "max_file_name_length": 20,
+      "max_directory_depth": 3,
+      "allowed_name_pattern": "^[a-z0-9_]+$",
+      "global_unique_names": true
+    },
+    "batch_mode": {
+      "description": "You can send answer as an array of actions executed sequentially.",
+      "allowed_actions": [
+        "createFile",
+        "createDirectory",
+        "deleteFile",
+        "deleteDirectory",
+        "reset"
+      ],
+      "example": [
+        {
+          "action": "createDirectory",
+          "path": "/docs"
+        },
+        {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "hello"
+        },
+        {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "action": "createFile",
+        "description": "Creates a new file or overwrites an existing one at the same path.",
+        "params": [
+          "path",
+          "content"
+        ],
+        "rules": [
+          "only markdown syntax is accepted in file content",
+          "markdown links must point to existing files"
+        ],
+        "example": {
+          "action": "createFile",
+          "path": "/docs/readme",
+          "content": "Hello"
+        }
+      },
+      {
+        "action": "createDirectory",
+        "description": "Creates a new directory under an existing parent directory.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "createDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "deleteFile",
+        "description": "Deletes an existing file at the given path.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteFile",
+          "path": "/docs/readme"
+        }
+      },
+      {
+        "action": "deleteDirectory",
+        "description": "Deletes an existing directory together with all nested files and folders.",
+        "params": [
+          "path"
+        ],
+        "example": {
+          "action": "deleteDirectory",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "listFiles",
+        "description": "Lists files from a directory with their names, creation timestamps and sizes.",
+        "params": [
+          "path (optional, default: /)"
+        ],
+        "example": {
+          "action": "listFiles",
+          "path": "/docs"
+        }
+      },
+      {
+        "action": "reset",
+        "description": "Clears the whole virtual filesystem and restores only the root directory.",
+        "params": [],
+        "example": {
+          "action": "reset"
+        }
+      },
+      {
+        "action": "done",
+        "description": "Runs final validation of the filesystem against all task rules.",
+        "params": [],
+        "example": {
+          "action": "done"
+        }
+      },
+      {
+        "action": "help",
+        "description": "Returns a compact manual with available actions and parameter examples.",
+        "params": [],
+        "example": {
+          "action": "help"
+        }
+      }
+    ]
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -940,\n    \"message\": \"Invalid file path.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -940,
+    "message": "Invalid file path."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"File created or overwritten.\",\n    \"path\": \"\\/trade_network\\/cities\\/krakow\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "File created or overwritten.",
+    "path": "/trade_network/cities/krakow"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"File created or overwritten.\",\n    \"path\": \"\\/trade_network\\/cities\\/puck\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "File created or overwritten.",
+    "path": "/trade_network/cities/puck"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"File created or overwritten.\",\n    \"path\": \"\\/trade_network\\/people\\/jan_kowalski\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "File created or overwritten.",
+    "path": "/trade_network/people/jan_kowalski"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"File created or overwritten.\",\n    \"path\": \"\\/trade_network\\/goods\\/steel\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "File created or overwritten.",
+    "path": "/trade_network/goods/steel"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"File created or overwritten.\",\n    \"path\": \"\\/trade_network\\/goods\\/wood\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "File created or overwritten.",
+    "path": "/trade_network/goods/wood"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": 20,\n    \"message\": \"File created or overwritten.\",\n    \"path\": \"\\/trade_network\\/goods\\/rice\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": 20,
+    "message": "File created or overwritten.",
+    "path": "/trade_network/goods/rice"
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -845,\n    \"message\": \"Required directories \\/miasta and \\/osoby are missing.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -845,
+    "message": "Required directories /miasta and /osoby are missing."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -960,\n    \"message\": \"Directory already exists.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -960,
+    "message": "Directory already exists."
+  }
+}{
+  "request": {
+    "role": "user",
+    "content": "The API responded: {\n    \"code\": -845,\n    \"message\": \"Required directories \\/miasta and \\/osoby are missing.\"\n}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API."
+  },
+  "response": {
+    "code": -845,
+    "message": "Required directories /miasta and /osoby are missing."
+  }
+}
