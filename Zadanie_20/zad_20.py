@@ -17,8 +17,8 @@ import datetime
 # from google.generativeai.types import content_types
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
-model_name_gpt = "gpt-4o-mini"
-# model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4o-mini"
+model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4-mini"
@@ -107,6 +107,60 @@ STEP 9: **Final validation** - Send 'done' command to trigger verification
    - API will validate if orders meet all requirements
    - If successful, task is complete
    - If errors, review feedback and adjust orders
+
+═══════════════════════════════════════════════════════════
+ERROR HANDLING AND ADAPTATION
+═══════════════════════════════════════════════════════════
+
+**REACTING TO VALIDATION ERRORS AFTER 'DONE' COMMAND:**
+
+When you send the 'done' command, the server validates all your orders. If there are errors, the response will contain specific information about what's wrong. **You MUST analyze the error response and adapt your strategy accordingly.**
+
+**Common validation error patterns:**
+
+1. **Missing items or wrong quantities:**
+   - Error message will indicate which city has missing/incorrect items
+   - Action: Query the specific order using orders.get, compare with food4cities.json requirements
+   - Use orders.append to add missing items or correct quantities
+   - Send 'done' again to re-validate
+
+2. **Wrong destination or user assignment:**
+   - Error indicates order has incorrect destination code or wrong creatorID
+   - Action: Delete the incorrect order (orders.delete), re-query database to find correct user and destination
+   - Create new order with correct parameters
+   - Send 'done' again
+
+3. **Missing orders for some cities:**
+   - Error will specify which cities don't have orders
+   - Action: Check food4cities.json for those cities, create missing orders with correct items
+   - Send 'done' again
+
+4. **Signature validation failures:**
+   - Error indicates signature doesn't match user/destination combination
+   - Action: Re-generate signature using correct user's login, birthday, and destination code
+   - Delete incorrect order, create new one with valid signature
+   - Send 'done' again
+
+5. **Duplicate or extra orders:**
+   - Error indicates more orders than needed or duplicates for same city
+   - Action: Use orders.get to list all orders, identify duplicates or unnecessary ones
+   - Use orders.delete to remove extras
+   - Send 'done' again
+
+**CRITICAL ADAPTATION RULES:**
+- **ALWAYS read the error message carefully** - it contains specific clues about what's wrong
+- **NEVER guess** - if error mentions a specific city, order ID, or field, query the database to verify correct values
+- **Use 'reset' if completely stuck** - start fresh if too many errors accumulate
+- **Verify before retrying** - after fixing errors, use orders.get to confirm changes before sending 'done' again
+- **Learn from errors** - if you get error -652 (wrong creator), remember to check user-city matching for all future orders
+- **Keep track of error codes** - different error codes indicate different types of problems (see CRITICAL RULES for common error codes)
+
+**Iterative validation workflow:**
+1. Send 'done' command
+2. Receive validation response
+3. If errors: Analyze error details → Query relevant data → Fix specific issues → Verify fixes
+4. Send 'done' again
+5. Repeat until validation succeeds
 
 ADDITIONAL INFORMATION:
 1. View file with city demands:: https://hub.ag3nts.org/dane/food4cities.json
@@ -290,7 +344,7 @@ CRITICAL RULES:
 7. **CRITICAL USER MATCHING**: Each city has a specific user responsible for transport. You MUST query the database to find which user is responsible for each city, then use that user's ID as creatorID and generate the signature using that user's data. Using the wrong user will cause error -652.
 8. Always ensure that the content of your orders exactly matches the requirements of the cities as specified in the food4cities.json file. No more, no less.
 9. Always create a separate order for each city that has demands in the food4cities.json file. Do not combine multiple cities' demands into a single order.
-10. Always use the 'done' command to finalize your solution and trigger the verification process. Do not assume your orders are correct without verification.
+10. Always use the 'done' command to finalize your solution and trigger the verification process. Do not assume your orders are correct without verification. **If validation fails, carefully analyze the error response and follow the ERROR HANDLING AND ADAPTATION guidelines to fix issues and retry.**
 
 """
 
@@ -308,7 +362,9 @@ CRITICAL FIRST STEPS:
    - **CRITICAL CITY MATCHING**: Match each city name from food4cities.json with:
      a) The destination CODE from the destinations table (e.g., if city is "Opalino" and destinations has code "OPA", use "OPA")
      b) The user responsible for that city (use that user's ID as creatorID, and login+birthday+destination for signature generation)
-3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → match cities to destination codes → match users to cities → generate signatures (using login, birthday, destination CODE - NO "id" or "name" fields!) → create orders (using correct creatorID and destination CODE!) → add items → verify with 'done' command."""
+3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → match cities to destination codes → match users to cities → generate signatures (using login, birthday, destination CODE - NO "id" or "name" fields!) → create orders (using correct creatorID and destination CODE!) → add items → verify with 'done' command.
+
+**IMPORTANT ABOUT VALIDATION**: After sending 'done', if the server returns validation errors, DO NOT give up! Carefully read the error message, identify what's wrong, fix the specific issues (missing items, wrong quantities, incorrect user assignments, etc.), and send 'done' again. This is an iterative process - keep adapting based on server feedback until validation succeeds."""
 
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
