@@ -43,17 +43,17 @@ MISSION OBJECTIVE
 **YOUR GOAL:** Organize Nathan's notes into a structured virtual filesystem.
 
 REQUIREMENTS (to CREATE in virtual system via API):
-1. We need three directories in virtual system: /cities, /people, and /goods.
-2. The /cities directory should contain files named (in the nominative case) after the cities Nathan describes. Inside these files should be a JSON structure listing the goods the city needs and how many (without units).
-3. The /people directory should contain files with notes about the people responsible for trade in the cities. Each file should contain the name of one person and a link (in Markdown format) to the city they manage.
-4. The file name in /people doesn't matter, but if you name the file after the person (with an underscore instead of a space) and include the required link inside, the system will also recognize it.
-5. The /goods directory should contain files specifying which items are for sale. Inside each file should be a link to the city offering the item. The item name is nominative in the singular, so "excavator" (digger), not "excavators" (excavators). 
+1. We need three directories in virtual system: /miasta, /osoby, and /towary.
+2. The /miasta directory should contain files named (in the nominative case) after the cities Nathan describes. Inside these files should be a JSON structure listing the goods the city needs and how many (without units).
+3. The /osoby directory should contain files with notes about the people responsible for trade in the cities. Each file should contain the name of one person and a link (in Markdown format) to the city they manage.
+4. The file name in /osoby doesn't matter, but if you name the file after the person (with an underscore instead of a space) and include the required link inside, the system will also recognize it.
+5. The /towary directory should contain files specifying which items are for sale. Inside each file should be a link to the city offering the item. The item name is nominative in the singular, so "excavator" (digger), not "excavators" (excavators). 
 6. The result of your work should be three directories filled with files. The content of the files should be in JSON format, and the links should be in Markdown format. The file names should be in the nominative case, with spaces replaced by underscores.
 
 ⚠️ CRITICAL FILE NAMING RULE:
 **NO FILE EXTENSIONS ALLOWED!** File names must NOT contain dots or extensions like .json, .md, .txt
-✓ CORRECT: /cities/Krakow  /people/Jan_Kowalski  /goods/excavator
-✗ WRONG: /cities/Krakow.json  /people/Jan_Kowalski.md  /goods/excavator.txt
+✓ CORRECT: /miasta/Krakow  /osoby/Jan_Kowalski  /towary/excavator
+✗ WRONG: /miasta/Krakow.json  /osoby/Jan_Kowalski.md  /towary/excavator.txt
 
 ADDITIONAL INFORMATION:
 1. View file structure in virtual system: https://hub.ag3nts.org/filesystem_preview.html
@@ -80,27 +80,27 @@ ADDITIONAL INFORMATION:
 
 ⚠️ **IMPORTANT DISTINCTION:**
 - READ Nathan's notes using the 'read_local_files' TOOL (this is a local Python function, not API)
-- CREATE only three directories in virtual system using API: /cities, /people, /goods
+- CREATE only three directories in virtual system using API: /miasta, /osoby, /towary
 - DO NOT upload or create the original note files in virtual system!
 
 **DATA INTERPRETATION:**
 - "Darzlubie -> ryż -> Puck" means: Darzlubie SELLS rice (ryż) to Puck, so Puck NEEDS rice
 - Count how many times each city needs each specific good from the transactions
-- For /cities files: list goods the city RECEIVES (destination in transactions)
-- For /goods files: link to the city that SUPPLIES/SELLS that good (source in transactions)
+- For /miasta files: list goods the city RECEIVES (destination in transactions)
+- For /towary files: link to the city that SUPPLIES/SELLS that good (source in transactions)
 
 **WORKFLOW PROCESS:**
 STEP 1: Send 'help' to learn available API commands (listFiles, readFile, createFile, etc.)
 STEP 2: **Call 'read_local_files' tool** to get ALL Nathan's notes in one call (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.)
 STEP 3: Parse and analyze all transaction data completely from the local files
 STEP 4: Build complete picture of trade network from the data
-STEP 5: CREATE ONLY these in virtual system using API: /cities/*, /people/*, /goods/* files
+STEP 5: CREATE ONLY these in virtual system using API: /miasta/*, /osoby/*, /towary/* files
 STEP 6: Send 'done' when all organized files are created
 
 **WHAT TO CREATE (in virtual system using API):**
-✓ /cities directory with city files (e.g., /cities/Puck, /cities/Darzlubie)
-✓ /people directory with people files (e.g., /people/Jan_Kowalski)
-✓ /goods directory with goods files (e.g., /goods/lopata, /goods/ryz)
+✓ /miasta directory with city files (e.g., /miasta/Puck, /miasta/Darzlubie)
+✓ /osoby directory with people files (e.g., /osoby/Jan_Kowalski)
+✓ /towary directory with goods files (e.g., /towary/lopata, /towary/ryz)
 ✗ DO NOT create or upload the original Nathan's note files!
 
 ═══════════════════════════════════════════════════════════
@@ -112,11 +112,11 @@ ALLOWED OPERATIONS:
 ✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
 ✓ Execute 'done' command to end the the task.
 ✓ Execute 'createFile' command to create a file in the virtual file system. 
-  FORMAT: {{"action": "createFile", "path": "/cities/Krakow", "content": {{...}}}}
+  FORMAT: {{"action": "createFile", "path": "/miasta/Krakow", "content": {{...}}}}
   EXAMPLES:
-  - City file: {{"action": "createFile", "path": "/cities/Warsaw", "content": {{"needs": {{"steel": 50, "wood": 30}}}}}}
-  - People file: {{"action": "createFile", "path": "/people/Jan_Kowalski", "content": {{"person": "Jan Kowalski", "city": "[Warsaw](cities/Warsaw)"}}}}
-  - Goods file: {{"action": "createFile", "path": "/goods/excavator", "content": {{"city": "[Krakow](cities/Krakow)"}}}}
+  - City file: {{"action": "createFile", "path": "/miasta/Warsaw", "content": {{"needs": {{"steel": 50, "wood": 30}}}}}}
+  - People file: {{"action": "createFile", "path": "/osoby/Jan_Kowalski", "content": {{"person": "Jan Kowalski", "city": "[Warsaw](miasta/Warsaw)"}}}}
+  - Goods file: {{"action": "createFile", "path": "/towary/excavator", "content": {{"city": "[Krakow](miasta/Krakow)"}}}}
 ✓ Execute <any_command> to get the response from the API for that command. This can be used after 'help' to check which command could be sent.
 
 ═══════════════════════════════════════════════════════════
@@ -127,12 +127,12 @@ STRATEGY TIPS
 - The 'read_local_files' tool is a LOCAL PYTHON FUNCTION (not an API command) - use it to read the natan_notes directory.
 - Learn about the virtual system by sending 'help' command to understand API commands (createFile, etc.).
 - The transakcje.txt file contains transaction records in format "CityA -> item -> CityB" - parse every line!
-- Look for files about people/traders who manage cities - they need to be linked to their respective cities in /people directory.
+- Look for files about people/traders who manage cities - they need to be linked to their respective cities in /osoby directory.
 - As you gather information, organize it in a logical manner. Create mental maps of the relationships between cities, individuals, and goods.
 - Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network.
 - **DO NOT START CREATING FILES** until you have read and analyzed ALL source data from 'read_local_files' tool.
-- Only after complete understanding, CREATE these three directories in virtual system via API: /cities, /people, /goods (with proper JSON content and Markdown links).
-- **REMEMBER**: You READ notes using 'read_local_files' tool, but CREATE only organized /cities, /people, /goods using API!
+- Only after complete understanding, CREATE these three directories in virtual system via API: /miasta, /osoby, /towary (with proper JSON content and Markdown links).
+- **REMEMBER**: You READ notes using 'read_local_files' tool, but CREATE only organized /miasta, /osoby, /towary using API!
 - Stay focused on the main goals and mission objective. With careful analysis and logical organization, you can successfully complete the task!
 
 ═══════════════════════════════════════════════════════════
@@ -140,14 +140,14 @@ STRATEGY TIPS
 CRITICAL RULES:
 0. Send 'reset' command at the beginning of your work to start a new service window, and include any necessary parameters if required by the system.
 1. Polish characters are NOT used in file names. Similarly, in JSON texts.
-2. Remeber ONLY three directories: /cities, /people, and /goods ! (In English language!, NOT IN Polish)
+2. Remeber ONLY three directories: /miasta, /osoby, and /towary ! (In Polish language!, NOT IN English)
 3. **NEVER add file extensions!** File names must NOT contain dots, .json, .md, or any extensions!
 
 """
 
 first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps.
 
-CRITICAL: Use the 'read_local_files' tool to read ALL of Nathan's notes from the local natan_notes directory. This contains all the source data you need. Then use the API to CREATE only /cities, /people, /goods directories in the virtual system."""
+CRITICAL: Use the 'read_local_files' tool to read ALL of Nathan's notes from the local natan_notes directory. This contains all the source data you need. Then use the API to CREATE only /miasta, /osoby, /towary directories in the virtual system."""
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -174,11 +174,11 @@ tools = [
                     },
                     "createFile": {
                         "type": "object",
-                        "description": "Create a file in the virtual file system. Required fields: 'path' (string, e.g. '/cities/Krakow'), 'content' (object). Path must start with / and contain no file extensions.",
+                        "description": "Create a file in the virtual file system. Required fields: 'path' (string, e.g. '/miasta/Krakow'), 'content' (object). Path must start with / and contain no file extensions.",
                         "properties": {
                             "path": {
                                 "type": "string",
-                                "description": "Full path starting with / (e.g., '/cities/Krakow', '/people/Jan_Kowalski', '/goods/excavator'). NO file extensions!"
+                                "description": "Full path starting with / (e.g., '/miasta/Krakow', '/osoby/Jan_Kowalski', '/towary/excavator'). NO file extensions!"
                             },
                             "content": {
                                 "type": "object",
@@ -320,7 +320,7 @@ def user_help():
 cnt = 0
 while True:
     print(f"\n--- Iteration {cnt+1} ---")
-    response_gpt = client.chat.completions.create(
+    response_gpt = client_azure.chat.completions.create(
             model=model_name_gpt,
             max_completion_tokens=1000,
             messages=messages,
@@ -361,7 +361,7 @@ while True:
                 local_files_data = read_local_files()
                 print(f"\nLocal files read from natan_notes")
                 messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": local_files_data})
-                pending_user_messages.append({"role": "user", "content": "Nathan's notes from local files returned above. Analyze all the data (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.) to understand the trade network, then create the required /cities, /people, and /goods files in the virtual system."})
+                pending_user_messages.append({"role": "user", "content": "Nathan's notes from local files returned above. Analyze all the data (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.) to understand the trade network, then create the required /miasta, /osoby, and /towary files in the virtual system."})
             elif tool_called.function.name == "func_4":
                 pass
             elif tool_called.function.name == "user_help":
