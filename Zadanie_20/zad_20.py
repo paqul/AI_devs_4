@@ -53,12 +53,13 @@ STEP 2: **Get city demands** - Use 'read_file_from_website' tool to fetch the ci
 
 STEP 3: **Explore database structure** - Use 'query_database' tool to understand the schema
    - Query: "show tables" to see all available tables
-   - Query each table schema: "PRAGMA table_info(table_name)" for each table (especially: users, destinations, orders)
+   - Query each table schema: ".schema table_name" or "SHOW CREATE TABLE table_name" for each table (especially: users, destinations, orders)
+   - **IMPORTANT**: PRAGMA is NOT supported! Use ".schema destinations" or "SHOW CREATE TABLE destinations" instead
    - Understand what fields are available in each table
    - **CRITICAL**: The destinations table contains city codes - identify the correct field name to use when creating orders
 
 STEP 4: **Query user data** - Use 'query_database' tool to retrieve user information
-   - Query the users table schema: "PRAGMA table_info(users)" to see what fields exist
+   - Query the users table schema: ".schema users" or "SHOW CREATE TABLE users" to see what fields exist
    - Query all users: "select * from users" to see all available users
    - **CRITICAL**: Each city has a specific user responsible for transport to that city
    - You must match each city from food4cities.json with the correct user from the database
@@ -74,7 +75,7 @@ STEP 5: **Generate signature for order** - Use send_message with signatureGenera
    - The signature generated will be valid only for orders created by that specific user
 
 STEP 6: **Create order** - Use send_message to create a new order
-   - **IMPORTANT**: First use query_database to check the schema of destinations table with "PRAGMA table_info(destinations)"
+   - **IMPORTANT**: First use query_database to check the schema of destinations table with ".schema destinations"
    - Identify the correct field name for the city code (it might NOT be called "destination")
    - **CRITICAL**: The creatorID MUST be the ID of the user responsible for transport to the destination city (not just any user!)
    - Match the city from food4cities.json with the correct user from the users table
@@ -128,7 +129,7 @@ ALLOWED OPERATIONS:
   }}}}
 }}}}
 2. **Create a new order** (requires title, creatorID, valid signature, and destination field - MUST query database schema first!):
-⚠️ **CRITICAL**: Before creating orders, use query_database with "PRAGMA table_info(destinations)" to discover the correct field name for city codes!
+⚠️ **CRITICAL**: Before creating orders, use query_database with ".schema destinations" to discover the correct field name for city codes!
 ⚠️ **CRITICAL**: The creatorID must be the ID of the user responsible for transport to the destination city. Query users table to find the correct match!
 {{{{
   "apikey": "your-key-here",
@@ -191,7 +192,16 @@ Note: In this example, user with ID=2 must be the person responsible for Toruń,
   "task": "foodwarehouse",
   "answer": {{{{
     "tool": "database",
-    "query": "PRAGMA table_info(destinations)"
+    "query": ".schema destinations"
+  }}}}
+}}}}
+Or alternatively:
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "database",
+    "query": "SHOW CREATE TABLE destinations"
   }}}}
 }}}}
 
@@ -212,7 +222,7 @@ Note: In this example, user with ID=2 must be the person responsible for Toruń,
 STRATEGY TIPS
 ═══════════════════════════════════════════════════════════
 
-- **START BY EXPLORING THE DATABASE SCHEMA**: Use "PRAGMA table_info(table_name)" for users, destinations, and orders tables to understand the exact field names and structure.
+- **START BY EXPLORING THE DATABASE SCHEMA**: Use ".schema table_name" or "SHOW CREATE TABLE table_name" for users, destinations, and orders tables to understand the exact field names and structure. PRAGMA is NOT supported!
 - Determine which cities are participating in the operation using the food4cities.json file.
 - Query the users table to see all users and identify which user is responsible for transport to each city.
 - **CRITICAL MATCHING**: For each city in food4cities.json, you MUST find the corresponding user in the database who is responsible for that city. The creatorID must be that user's ID.
@@ -247,9 +257,10 @@ CRITICAL FIRST STEPS:
 1. Use the 'read_file_from_website' tool to read the city demands from https://hub.ag3nts.org/dane/food4cities.json - this contains the list of cities and their requirements (food and tools).
 2. Use 'query_database' tool to explore the database structure:
    - First: "show tables" to see all tables
-   - Then: "PRAGMA table_info(destinations)" to see the schema of destinations table (CRITICAL - you need the correct field name!)
-   - Then: "PRAGMA table_info(users)" to see the schema of users table (understand how users are linked to cities!)
+   - Then: ".schema destinations" to see the schema of destinations table (CRITICAL - you need the correct field name!)
+   - Then: ".schema users" to see the schema of users table (understand how users are linked to cities!)
    - Then: "select * from users" to see all users and identify which user is responsible for each city
+   - **IMPORTANT**: Only SELECT, SHOW TABLES, SHOW CREATE TABLE, .tables, and .schema are allowed. PRAGMA is NOT supported!
    - **CRITICAL**: Match each city from food4cities.json with the correct user from the database. Each order's creatorID must be the user responsible for that specific city!
 3. Follow the WORKFLOW PROCESS systematically: understand data → discover schemas → match users to cities → generate signatures (for correct users) → create orders (using correct creatorID and field names!) → add items → verify with 'done' command."""
 
@@ -266,7 +277,7 @@ tools = [
             "description": (
                 "Send commands to the foodwarehouse API. Use this for: orders (get/create/append), signatureGenerator, reset, done. "
                 "Run 'help' first to understand available operations. All requests are sent to /verify endpoint. "
-                "CRITICAL: Before creating orders, query the database schema using 'PRAGMA table_info(table_name)' to discover correct field names. "
+                "CRITICAL: Before creating orders, query the database schema using '.schema table_name' or 'SHOW CREATE TABLE table_name' to discover correct field names. "
                 "The tool accepts dynamic parameters based on what you discover from the schema."
             ),
             "parameters": {
@@ -290,7 +301,7 @@ tools = [
                     },
                     "destination": {
                         "type": "string",
-                        "description": "Required for orders.create - The destination field value (IMPORTANT: Query the destinations table schema first using 'PRAGMA table_info(destinations)' to discover the correct field name - it might not be called 'destination'!)"
+                        "description": "Required for orders.create - The destination field value (IMPORTANT: Query the destinations table schema first using '.schema destinations' to discover the correct field name - it might not be called 'destination'!)"
                     },
                     "signature": {
                         "type": "string",
@@ -340,13 +351,13 @@ tools = [
         "type": "function",
         "function": {
             "name": "query_database",
-            "description": "Query the SQLite database to retrieve user data, table schemas, or other information needed for order processing. Use 'show tables' to list all tables. Use 'PRAGMA table_info(table_name)' to get the schema of a specific table. Execute SELECT queries to retrieve data.",
+            "description": "Query the SQLite database to retrieve user data, table schemas, or other information needed for order processing. Use 'show tables' to list all tables. Use '.schema table_name' or 'SHOW CREATE TABLE table_name' to get the schema of a specific table. Execute SELECT queries to retrieve data. IMPORTANT: PRAGMA is NOT supported!",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "query": {
                         "type": "string",
-                        "description": "The SQL query to execute. Examples: 'show tables', 'PRAGMA table_info(destinations)', 'PRAGMA table_info(users)', 'select * from users', 'select id, name, city from users where city = \"Toruń\"'"
+                        "description": "The SQL query to execute. Examples: 'show tables', '.schema destinations', '.schema users', 'SHOW CREATE TABLE destinations', 'select * from users', 'select id, name, city from users where city = \"Toruń\"'. PRAGMA commands are NOT allowed!"
                     }
                 },
                 "required": ["query"]
