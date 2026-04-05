@@ -1,0 +1,516 @@
+import sys
+import time
+from pathlib import Path
+
+start_time = time.time()
+sys.path.append(str(Path(__file__).parent.parent))
+import json
+import re
+import requests
+from openai import OpenAI, AzureOpenAI
+from api_key_openai import my_api_key, api_key_ai_devs_4_api
+from api_key_openai import azure_api_key, azure_endpoint, api_version
+# from api_key_openai import gemini_api_key
+import datetime
+# import base64
+# import google.generativeai as genai
+# from google.generativeai.types import content_types
+# model_gemini_name = "gemini-2.5-flash-image"
+# model_gemini_name = "gemini-3.1-pro-preview"
+model_name_gpt = "gpt-4o-mini"
+# model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4.1"
+# model_name_gpt = "gpt-5-nano"
+# model_name_gpt = "gpt-5.4-mini"
+# over_seer_gpt = "gpt-5.2"
+
+# genai.configure(api_key=gemini_api_key)
+client = OpenAI(api_key=my_api_key)
+client_azure = AzureOpenAI(api_key=azure_api_key, azure_endpoint=azure_endpoint, api_version=api_version, azure_deployment=model_name_gpt)
+# client2 = OpenAI(api_key=my_api_key)
+
+messages = [] 
+system_prompt = f"""You are a logistic. Your task is to organizie the operation of the food and tool warehouse to prepare orders that meet the needs of all the specified cities. 
+
+═══════════════════════════════════════════════════════════
+MAIN GOALS
+═══════════════════════════════════════════════════════════
+You need to organize the operations of the food and tool warehouse to prepare orders that meet the needs of all the specified cities.
+You're provided with a ready-made warehouse API, a security signature generator, and read-only access to the database, from which you'll extract the data needed to authorize the order.
+This task isn't a guessing game!
+First, understand the data structure, then determine the cities' full requirements, and finally, build a single order whose content meets the requirements of Headquarters.
+
+═══════════════════════════════════════════════════════════
+MISSION OBJECTIVE
+═══════════════════════════════════════════════════════════
+
+**WORKFLOW PROCESS:**
+STEP 1: **Send 'help' command** to understand available API operations and their parameters.
+
+STEP 2: **Get city demands** - Use 'read_file_from_website' tool to fetch the city requirements from https://hub.ag3nts.org/dane/food4cities.json
+   - This file contains the list of cities and their specific needs (food items and tools)
+   - Parse and understand what each city requires
+
+STEP 3: **Explore database structure** - Use 'query_database' tool with "show tables" to see available tables
+   - Identify the users table and any other relevant tables
+   - Understand the database schema
+
+STEP 4: **Query user data** - Use 'query_database' tool to retrieve user information
+   - Example: "select * from users" or "select id, name, city from users"
+   - Find the user who manages each city (match city names from demands with database)
+   - Note the userID (creatorID) for each city
+
+STEP 5: **Generate signature for order** - Use send_message with signatureGenerator tool
+   - Provide user data (id, name, city) to generate SHA1 signature
+   - This signature is required to authorize order creation
+   - Format: {{"tool": "signatureGenerator", "data": {{"id": 1, "name": "John", "city": "Warsaw"}}}}
+
+STEP 6: **Create order** - Use send_message to create a new order
+   - Requires: title, creatorID, destination code, and valid signature
+   - Format: {{"tool": "orders", "action": "create", "title": "Delivery for City", "creatorID": 1, "destination": "code", "signature": "sha1-hash"}}
+   - Save the returned order ID
+
+STEP 7: **Add items to order** - Use send_message to append items
+   - Recommended: Use batch mode to add multiple items at once
+   - Format: {{"tool": "orders", "action": "append", "id": "order-id", "items": {{"bread": 45, "water": 120}}}}
+   - Match items to city demands from Step 2
+
+STEP 8: **Verify order completeness** - Check that all cities' needs are covered
+   - Review all created orders
+   - Ensure no cities are missing
+   - Ensure all items and quantities match the demands
+
+STEP 9: **Final validation** - Send 'done' command to trigger verification
+   - API will validate if orders meet all requirements
+   - If successful, task is complete
+   - If errors, review feedback and adjust orders
+
+ADDITIONAL INFORMATION:
+1. View file with city demands:: https://hub.ag3nts.org/dane/food4cities.json
+2. How works API:
+    - You send each call to /verify in the answer field as an object with a tool field.
+    - Key tools:
+        orders - read, create, complete, and delete orders
+        signatureGenerator - generate an SHA1 signature based on user data from an SQLite database
+        database - read data and schemas from an SQLite database
+        reset - restore the initial state of orders
+        done - final verification of the solution
+
+
+═══════════════════════════════════════════════════════════
+SYSTEM CONSTRAINTS
+═══════════════════════════════════════════════════════════
+
+ALLOWED OPERATIONS:
+✓ Execute 'help' command to get knowledge about the system
+✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
+✓ Execute 'done' command to end the the task. Once you are satisfied that all required orders are ready, send a final check command 'done' to the API. This will trigger a verification process that checks if the orders you've created meet the requirements of all cities. If your orders are correct, you'll receive a success message. If not, you'll get feedback on what needs to be adjusted.
+✓ Working with Orders:
+1. **Get list of current orders:**
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "orders",
+    "action": "get"
+  }}}}
+}}}}
+2. **Create a new order** (requires title, creatorID, destination code, and valid signature):
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "orders",
+    "action": "create",
+    "title": "Delivery for Toruń",
+    "creatorID": 2,
+    "destination": "1234",
+    "signature": "sha1-signature-here"
+  }}}}
+}}}}
+3. **Append items to order - Single item mode:**
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "orders",
+    "action": "append",
+    "id": "order-id-here",
+    "name": "water",
+    "items": 120
+  }}}}
+}}}}
+4. **Append items to order - Batch mode** (recommended for multiple items):
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "orders",
+    "action": "append",
+    "id": "order-id-here",
+    "items": {{{{
+      "bread": 45,
+      "water": 120,
+      "hammer": 6
+    }}}}
+  }}}}
+}}}}
+
+⚠️ **Important:** If you add an item to an order that already contains that item, the system will increase its quantity instead of creating a duplicate.
+
+✓ Working with Database (SQLite):
+
+1. **Show all tables in database:**
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "database",
+    "query": "show tables"
+  }}}}
+}}}}
+
+2. **Execute SELECT query:**
+{{{{
+  "apikey": "your-key-here",
+  "task": "foodwarehouse",
+  "answer": {{{{
+    "tool": "database",
+    "query": "select * from users"
+  }}}}
+}}}}
+
+⚠️ **Important:** Database access is read-only. Use it to extract user data needed for signature generation.
+
+
+═══════════════════════════════════════════════════════════
+STRATEGY TIPS
+═══════════════════════════════════════════════════════════
+
+- Determine which cities are participating in the operation using the food4cities.json file.
+- Find the appropriate values ​​for the destination field for these cities.
+- Read from food4cities.json what goods and quantities are needed in each of these cities.
+- Prepare a separate order for each required city.
+- Create each order with the correct creatorID, destination, and signature generated from the SQLite database.
+- Replenish the orders with exactly the goods the cities need. No shortages or surpluses.
+- You must create as many orders as there are cities in the JSON file.
+- If you mess up along the way, use reset to return to the initial state.
+- Each order must have a valid creatorID and signature.
+- When everything is ready, call the done utility.
+
+═══════════════════════════════════════════════════════════
+
+CRITICAL RULES:
+0. Send 'reset' command at the beginning of your work to start one more time - everything will be cleared.
+1. Always include the correct apikey in your requests.
+2. Always include the correct task name "foodwarehouse" in your requests.
+3. Always use the provided API to interact with the system. Do not attempt to bypass it or send requests directly to internal endpoints.
+4. Always generate valid signatures for your orders using the provided signature generator tool and user data from the database.
+5. Always ensure that the content of your orders exactly matches the requirements of the cities as specified in the food4cities.json file. No more, no less.
+6. Always create a separate order for each city that has demands in the food4cities.json file. Do not combine multiple cities' demands into a single order.
+7. Always use the 'done' command to finalize your solution and trigger the verification process. Do not assume your orders are correct without verification.
+
+"""
+
+first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision about the next steps.
+
+CRITICAL FIRST STEPS:
+1. Use the 'read_file_from_website' tool to read the city demands from https://hub.ag3nts.org/dane/food4cities.json - this contains the list of cities and their requirements (food and tools).
+2. Use 'query_database' tool to explore the database structure ("show tables") and retrieve user information for signature generation.
+3. Follow the WORKFLOW PROCESS systematically: understand data → generate signatures → create orders → add items → verify with 'done' command."""
+
+system_message = {"role": "system", "content": system_prompt}
+messages.append(system_message)
+initial_message = {"role": "user", "content": first_message}
+messages.append(initial_message)
+
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "send_message",
+            "description": (
+                "Send commands to the foodwarehouse API. Use this for: orders (get/create/append), signatureGenerator, reset, done. "
+                "Run 'help' first to understand available operations. All requests are sent to /verify endpoint."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "tool": {
+                        "type": "string",
+                        "description": "The tool/service to use. Options: 'orders' (manage orders), 'signatureGenerator' (generate SHA1 signatures), 'database' (query database), 'reset' (clear orders), 'done' (final verification). Use 'help' as action to discover all tools."
+                    },
+                    "action": {
+                        "type": "string",
+                        "description": "The action to perform with the tool. For orders: 'get' (list orders), 'create' (new order), 'append' (add items). For other tools, see API documentation via 'help' command."
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Required for orders.create - The order title (e.g., 'Delivery for Toruń')"
+                    },
+                    "creatorID": {
+                        "type": "integer",
+                        "description": "Required for orders.create - The user ID from database who creates the order"
+                    },
+                    "destination": {
+                        "type": "string",
+                        "description": "Required for orders.create - The destination code for the city"
+                    },
+                    "signature": {
+                        "type": "string",
+                        "description": "Required for orders.create - SHA1 signature generated from user data"
+                    },
+                    "id": {
+                        "type": "string",
+                        "description": "Required for orders.append - The order ID to add items to"
+                    },
+                    "items": {
+                        "type": "object",
+                        "description": "Required for orders.append (batch mode) - Object with item names as keys and quantities as values, e.g., {'bread': 45, 'water': 120}"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Optional for orders.append (single item mode) - Item name when adding one item at a time"
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "Required for signatureGenerator - User data from database for signature generation, e.g., {'id': 1, 'name': 'John', 'city': 'Warsaw'}"
+                    }
+                },
+                "required": [],
+                "additionalProperties": True
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_file_from_website",
+            "description": "Reads city demands from the provided URL in JSON object format. This contains all the source data you need to understand the requirements of each city.",
+            "parameters": {
+            }
+        }
+    },
+        {
+        "type": "function",
+        "function": {
+            "name": "read_file_after_many_fails",
+            "description": "Reads the latest saved response log file and returns its full contents to you so you can analyze previous API responses and adjust your strategy.",
+            "parameters": {
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "query_database",
+            "description": "Query the SQLite database to retrieve user data, table schemas, or other information needed for order processing. Use 'show tables' to list all tables or execute SELECT queries to retrieve data.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "The SQL query to execute. Examples: 'show tables', 'select * from users', 'select id, name, city from users where city = \"Toruń\"'"
+                    }
+                },
+                "required": ["query"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "user_help",
+            "description": "Ask the user for help if you are unsure about the next steps. This can provide you with additional information or guidance to make informed decisions.",
+            "parameters": {
+            }
+        }
+    }
+]
+
+client = OpenAI(api_key=my_api_key)
+# part_debug_path = "Zadanie_20/response_logs" # DEBUG
+part_debug_path = "response_logs" # NORMAL RUN
+response_log = []
+Path(part_debug_path).mkdir(parents=True, exist_ok=True)
+RESPONSE_LOG_FILE = f"response_log_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+
+########################################
+
+def send_message(arguments):
+    try:
+        msg = json.loads(arguments)
+    except json.JSONDecodeError as e:
+        return json.dumps({"code": -1, "message": f"Malformed JSON: {e}"})
+    answer = msg.get("answer", {k: v for k, v in msg.items() if k != "apikey"})
+    answer.pop("apikey", None)
+    try:
+        response = requests.post(
+            "https://hub.ag3nts.org/verify",
+            json={"apikey": api_key_ai_devs_4_api, "task": "foodwarehouse", "answer": answer},
+            timeout=30
+        )
+        response.raise_for_status()
+        return response.text
+    except requests.RequestException as e:
+        return json.dumps({"code": -1, "message": f"API request failed: {e}"})
+
+
+def read_file_after_many_fails():
+    log_dir = Path(part_debug_path)
+    log_files = sorted(f for f in log_dir.glob("response_log_*.json") if f.name != RESPONSE_LOG_FILE)
+    if not log_files:
+        return "No log files found."
+    latest = log_files[-1]
+    raw = latest.read_text(encoding="utf-8")
+    entries = []
+    decoder = json.JSONDecoder()
+    pos = 0
+    while pos < len(raw):
+        raw_slice = raw[pos:].lstrip()
+        if not raw_slice:
+            break
+        pos += len(raw[pos:]) - len(raw_slice)
+        try:
+            obj, offset = decoder.raw_decode(raw_slice)
+            entries.append(obj)
+            pos += offset
+        except json.JSONDecodeError:
+            break
+    conclusions = []
+    for i, entry in enumerate(entries, 1):
+        resp = entry.get("response", {})
+        if isinstance(resp, dict):
+            code = resp.get("code")
+            msg = resp.get("message") or resp.get("msg") or resp.get("data") or ""
+            conclusions.append(f"[{i}] code={code} → {str(msg)[:2000]}")
+        elif isinstance(resp, str) and resp.strip():
+            conclusions.append(f"[{i}] {resp.strip()[:2000]}")
+    
+    return f"Log: {latest.name} ({len(entries)} entries)\n" + "\n".join(conclusions)
+
+def read_file_from_website():
+    try:
+        response = requests.get("https://hub.ag3nts.org/dane/food4cities.json", timeout=30)
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as e:
+        return {"error": f"Failed to fetch city demands: {e}"}
+
+def query_database(query):
+    try:
+        response = requests.post(
+            "https://hub.ag3nts.org/verify",
+            json={
+                "apikey": api_key_ai_devs_4_api,
+                "task": "foodwarehouse",
+                "answer": {"tool": "database", "query": query}
+            },
+            timeout=30
+        )
+        response.raise_for_status()
+        return response.text
+    except requests.RequestException as e:
+        return json.dumps({"code": -1, "message": f"Database query failed: {e}"})
+
+def user_help():
+    """Get user input for debugging"""
+    your_message = input("Your (user) message: ")
+    messages.append({"role": "user", "content": your_message})
+
+def log_to_file(data):
+    """Append data to log file"""
+    with open(f"{part_debug_path}/{RESPONSE_LOG_FILE}", 'a', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+
+def handle_tool_call(tool_called):
+    """Handle a single tool call and return response info"""
+    tool_name = tool_called.function.name
+    if tool_name == "send_message":
+        api_response = send_message(tool_called.function.arguments)
+        print(f"\nResponse from API: {api_response}")
+        messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": api_response})
+        try:
+            api_response_data = json.loads(api_response)
+            if api_response_data.get('code') == -920:
+                return "Next command HAVE TO SEND 'reset' by the tool send_message", api_response
+            return f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API.", api_response
+        except json.JSONDecodeError:
+            return api_response, api_response
+    elif tool_name == "read_file_after_many_fails":
+        summary = read_file_after_many_fails()
+        messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": json.dumps(summary)})
+        return "File contents returned above. Analyze them and decide your next step.", "read_file_after_many_fails executed"
+    elif tool_name == "read_file_from_website":
+        data = read_file_from_website()
+        print("\nCity demands read from website")
+        messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": json.dumps(data)})
+        return "City demands data returned above. Analyze the requirements for each city and plan the order creation.", "read_file_from_website executed"
+    elif tool_name == "query_database":
+        args = json.loads(tool_called.function.arguments)
+        db_query = args.get("query", "")
+        print(f"\nQuerying database: {db_query}")
+        db_response = query_database(db_query)
+        print(f"Database response: {db_response}")
+        messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": db_response})
+        return "Database query result returned above. Use this data to proceed with order processing.", "query_database executed"
+    elif tool_name == "user_help":
+        messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": "Asking user for help."})
+        user_help()
+        return None, "user_help executed"
+    else:
+        messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": f"Unknown tool: {tool_name}"})
+        return None, f"Unknown tool: {tool_name}"
+
+########################################
+# Main Loop
+########################################
+
+cnt = 0
+while True:
+    print(f"\n--- Iteration {cnt+1} ---")
+    try:
+        response_gpt = client.chat.completions.create(
+            model=model_name_gpt,
+            max_completion_tokens=1000,
+            messages=messages,
+            tools=tools,
+            tool_choice="auto"
+        )
+    except Exception as e:
+        print(f"\nError calling OpenAI API: {e}")
+        break
+    response = response_gpt.choices[0].message
+    print("\nGPT response:", response.content)
+    
+    if response.tool_calls:
+        messages.append({
+            "role": "assistant",
+            "content": response.content,
+            "tool_calls": [{"id": tc.id, "type": "function", "function": {"name": tc.function.name, "arguments": tc.function.arguments}} for tc in response.tool_calls]
+        })
+        pending_user_messages = []
+        log_responses = []
+        for tool_called in response.tool_calls:
+            user_msg, log_response = handle_tool_call(tool_called)
+            if user_msg:
+                pending_user_messages.append({"role": "user", "content": user_msg})
+            log_responses.append((tool_called.function.name, log_response))
+        messages.extend(pending_user_messages)
+        for tool_name, log_response in log_responses:
+            log_to_file({"tool": tool_name, "response": log_response})
+    elif response.content:
+        messages.append({"role": "assistant", "content": response.content})
+        log_to_file({"type": "assistant_message", "content": response.content})
+    last_content = str(messages[-1].get("content", "")) if messages else ""
+    if "{FLG:" in last_content or "{FLG|" in last_content:
+        print(f"\n*** FLAG RECEIVED: {last_content} ***")
+        break
+    if cnt > 100:
+        break
+    cnt += 1
+
+end_time = time.time()
+print(f"\nTotal execution time: {end_time - start_time:.2f} seconds")
+print("END SCRIPT")
