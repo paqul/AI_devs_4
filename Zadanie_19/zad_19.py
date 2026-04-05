@@ -86,21 +86,46 @@ ADDITIONAL INFORMATION:
 **DATA INTERPRETATION:**
 - "Darzlubie -> ryż -> Puck" means: Darzlubie SELLS rice (ryż) to Puck, so Puck NEEDS rice
 - Count how many times each city needs each specific good from the transactions
-- For /miasta files: list goods the city RECEIVES (destination in transactions)
+- For /miasta files: list goods the city RECEIVES (destination in transactions) in format: {{"needs": {{"item1": count, "item2": count}}}}
 - For /towary files: link to the city that SUPPLIES/SELLS that good (source in transactions)
+- Example: If Puck receives rice 3 times and bread 2 times, create: {{"needs": {{"ryz": 3, "chleb": 2}}}}
 
 **WORKFLOW PROCESS:**
 STEP 1: Send 'help' to learn available API commands (listFiles, createFile, etc.)
 STEP 2: **Call 'read_local_files' tool** to get ALL Nathan's notes in one call (transakcje.txt, ogłoszenia.txt, rozmowy.txt, etc.)
 STEP 3: Parse and analyze all transaction data completely from the local files
 STEP 4: Build complete picture of trade network from the data
-STEP 5: CREATE ONLY these in virtual system using API: /miasta/*, /osoby/*, /towary/* files
-STEP 6: Send 'done' when all organized files are created
+STEP 5: **CREATE FILES IN THIS EXACT ORDER:**
+   5a. Create ALL /miasta/* files FIRST (cities must exist before being referenced)
+   5b. Verify each city file is created successfully (code 20) before proceeding
+   5c. Then create /osoby/* files (can now reference existing cities)
+   5d. Then create /towary/* files (can now reference existing cities)
+STEP 6: Send 'done' when ALL organized files are created successfully
+
+**CRITICAL MARKDOWN FORMAT FOR CITY FILES:**
+File content MUST be markdown text (strings), NOT JSON objects!
+Example content for city file:
+```
+# Needs
+- chleb: 45
+- woda: 120
+- mlotki: 6
+```
+Or as a table:
+```
+| Item | Quantity |
+|------|----------|
+| chleb | 45 |
+| woda | 120 |
+```
+- Content must be a STRING with markdown syntax
+- List each item and its quantity
+- Use Polish item names without special characters (no ł, ą, ę, etc.)
 
 **WHAT TO CREATE (in virtual system using API):**
-✓ /miasta directory with city files (e.g., /miasta/Puck, /miasta/Darzlubie)
-✓ /osoby directory with people files (e.g., /osoby/Jan_Kowalski)
-✓ /towary directory with goods files (e.g., /towary/lopata, /towary/ryz)
+✓ /miasta directory with city files (e.g., /miasta/Puck, /miasta/Darzlubie) - CREATE THESE FIRST!
+✓ /osoby directory with people files (e.g., /osoby/Jan_Kowalski) - CREATE AFTER cities exist
+✓ /towary directory with goods files (e.g., /towary/lopata, /towary/ryz) - CREATE AFTER cities exist
 ✗ DO NOT create or upload the original Nathan's note files!
 
 ═══════════════════════════════════════════════════════════
@@ -112,11 +137,11 @@ ALLOWED OPERATIONS:
 ✓ Execute 'reset' command to reset the system and start a new service window, but remember about parameters
 ✓ Execute 'done' command to end the the task.
 ✓ Execute 'createFile' command to create a file in the virtual file system. 
-  FORMAT: {{"action": "createFile", "path": "/miasta/Krakow", "content": {...}}}
+  FORMAT: {{"action": "createFile", "path": "/miasta/Krakow", "content": "markdown text here"}}
   EXAMPLES:
-  - City file: {{"action": "createFile", "path": "/miasta/Warsaw", "content": {"steel": 50, "wood": 30}}}
-  - People file: {{"action": "createFile", "path": "/osoby/Jan_Kowalski", "content": {"person": "Jan Kowalski", "city": "[Warsaw](miasta/Warsaw)"}}}
-  - Goods file: {{"action": "createFile", "path": "/towary/excavator", "content": {"city": "[Krakow](miasta/Krakow)"}}}
+  - City file: {{"action": "createFile", "path": "/miasta/Warsaw", "content": "# Needs\\n- chleb: 50\\n- woda: 30"}}
+  - People file: {{"action": "createFile", "path": "/osoby/Jan_Kowalski", "content": "Person: Jan Kowalski\\nCity: [Warsaw](miasta/Warsaw)"}}
+  - Goods file: {{"action": "createFile", "path": "/towary/lopata", "content": "Sold by: [Krakow](miasta/Krakow)"}}
 ✓ Execute <any_command> to get the response from the API for that command. This can be used after 'help' to check which command could be sent.
 
 ═══════════════════════════════════════════════════════════
@@ -131,6 +156,8 @@ STRATEGY TIPS
 - As you gather information, organize it in a logical manner. Create mental maps of the relationships between cities, individuals, and goods.
 - Be thorough in your analysis, as the notes may contain subtle hints that can lead to important discoveries about the trade network.
 - **DO NOT START CREATING FILES** until you have read and analyzed ALL source data from 'read_local_files' tool.
+- **CRITICAL CREATION ORDER**: Create ALL /miasta files FIRST, verify success (code 20), THEN create /osoby and /towary files that reference them!
+- **VERIFY EACH FILE**: If you get error -940 or -811, check that content is markdown STRING format, NOT JSON objects!
 - Only after complete understanding, CREATE these three directories in virtual system via API: /miasta, /osoby, /towary (with proper JSON content and Markdown links).
 - **REMEMBER**: You READ notes using 'read_local_files' tool, but CREATE only organized /miasta, /osoby, /towary using API!
 - Stay focused on the main goals and mission objective. With careful analysis and logical organization, you can successfully complete the task!
@@ -176,24 +203,12 @@ tools = [
                         "description": "Required for createFile, deleteFile, listFiles. Full path starting with / (e.g., '/miasta/Krakow', '/osoby/Jan_Kowalski', '/towary/excavator'). NO file extensions!"
                     },
                     "content": {
-                        "type": "object",
-                        "description": "Required when action='createFile'. JSON object with file content. For cities: {\"needs\": {\"item1\": quantity1, \"item2\": quantity2}}. For people: {\"person\": \"Name\", \"city\": \"[CityName](miasta/CityName)\"}. For goods: {\"city\": \"[CityName](miasta/CityName)\"}",
-                        "properties": {
-                            "needs": {
-                                "type": "object",
-                                "description": "For /miasta files: map of goods to quantities (numbers only, no units). E.g., {\"chleb\": 45, \"woda\": 120}",
-                                "additionalProperties": {"type": "number"}
-                            },
-                            "person": {
-                                "type": "string",
-                                "description": "For /osoby files: person's full name"
-                            },
-                            "city": {
-                                "type": "string",
-                                "description": "For /osoby and /towary files: Markdown link to city, e.g., \"[Warsaw](miasta/Warsaw)\""
-                            }
-                        },
-                        "additionalProperties": True
+                        "type": "string",
+                        "description": "Required when action='createFile'. Markdown formatted text (STRING, NOT JSON object!). For /miasta files: '# Needs\\n- chleb: 45\\n- woda: 120'. For /osoby files: 'Person: Name\\nCity: [CityName](miasta/CityName)'. For /towary files: 'Sold by: [CityName](miasta/CityName)'. Markdown links must point to existing files.",
+                        "rules": [
+                            "only markdown syntax is accepted in file content",
+                            "markdown links must point to existing files"
+                        ]
                     }
                 },
                 "required": ["action"],
@@ -244,6 +259,19 @@ def send_message(arguments):
         msg = json.loads(arguments)
     except json.JSONDecodeError as e:
         return json.dumps({"code": -1, "message": f"Malformed JSON in tool arguments: {e}. Keep arguments short and well-formed."})
+    
+    # Debug logging for city file creation
+    if msg.get("action") == "createFile" and msg.get("path", "").startswith("/miasta/"):
+        print(f"\n🔍 DEBUG - Creating city file:")
+        print(f"   Path: {msg.get('path')}")
+        content = msg.get('content', '')
+        if isinstance(content, str):
+            print(f"   Content type: string (correct!)")
+            print(f"   Content preview: {content[:200]}")
+        else:
+            print(f"   Content type: {type(content).__name__} (should be string!)")
+            print(f"   Content: {content}")
+    
     if "answer" in msg:
         answer = msg["answer"]
     else:
