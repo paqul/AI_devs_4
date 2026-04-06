@@ -1,0 +1,165 @@
+{
+  "format": "XML",
+  "root_tag": "cityStatistics",
+  "data": {
+    "@attributes": {
+      "generatedAt": "2026-04-01",
+      "trainingData": "true",
+      "setting": "postapocalyptic-archive"
+    },
+    "city": {
+      "@attributes": {
+        "id": "TRN-001"
+      },
+      "name": {
+        "#text": "Nowogród Północny"
+      },
+      "region": {
+        "#text": "Strefa Północnego Wybrzeża"
+      },
+      "country": {
+        "#text": "Dawna Polska"
+      },
+      "status": {
+        "#text": "Miasto zostało całkowicie zniszczone podczas Wielkiej Korekty i istnieje już tylko w archiwalnych zapisach."
+      },
+      "fate": {
+        "#text": "Ruiny uznano za nienadające się do ponownego zasiedlenia."
+      }
+    },
+    "formerPopulation": {
+      "estimatedResidentsBeforeDestruction": {
+        "#text": "182400"
+      },
+      "industrialWorkers": {
+        "#text": "48600"
+      },
+      "marketDistrictResidents": {
+        "#text": "22100"
+      },
+      "portLaborers": {
+        "#text": "9400"
+      },
+      "childrenAndYouth": {
+        "#text": "28700"
+      }
+    },
+    "formerInfrastructure": {
+      "residentialSectors": {
+        "#text": "9"
+      },
+      "transitTunnels": {
+        "#text": "14"
+      },
+      "waterTreatmentPlants": {
+        "#text": "2"
+      },
+      "radioTowers": {
+        "#text": "3"
+      },
+      "industrialBlocks": {
+        "#text": "6"
+      }
+    },
+    "destruction": {
+      "eventName": {
+        "#text": "Wielka Korekta"
+      },
+      "destructionLevel": {
+        "@attributes": {
+          "unit": "percent"
+        },
+        "#text": "100"
+      },
+      "confirmedEvacuationCorridors": {
+        "#text": "1"
+      },
+      "knownSurvivingDistricts": {
+        "#text": "0"
+      },
+      "archiveNote": {
+        "#text": "Po wydarzeniu nie odnotowano trwałego odtworzenia struktur miejskich."
+      }
+    },
+    "formerTrade": {
+      "marketDaysPerMonth": {
+        "#text": "11"
+      },
+      "mainCurrency": {
+        "#text": "kredyty portowe"
+      },
+      "exportedGoods": {
+        "item": [
+          {
+            "#text": "oczyszczona woda"
+          },
+          {
+            "#text": "konserwy białkowe"
+          },
+          {
+            "#text": "złom elektroniczny"
+          },
+          {
+            "#text": "filtry przeciwpyłowe"
+          }
+        ]
+      },
+      "importedGoods": {
+        "item": [
+          {
+            "#text": "leki polowe"
+          },
+          {
+            "#text": "części zamienne do generatorów"
+          },
+          {
+            "#text": "amunicja"
+          },
+          {
+            "#text": "nasiona do upraw zamkniętych"
+          }
+        ]
+      },
+      "tradeStatus": {
+        "#text": "Handel ustał wraz z całkowitym zniszczeniem miasta."
+      }
+    },
+    "formerDefense": {
+      "watchtowers": {
+        "#text": "12"
+      },
+      "militiaUnits": {
+        "#text": "5"
+      },
+      "wallIntegrityBeforeFall": {
+        "@attributes": {
+          "unit": "percent"
+        },
+        "#text": "64"
+      },
+      "airRaidSirens": {
+        "#text": "18"
+      },
+      "lastRecordedThreatLevel": {
+        "#text": "krytyczny"
+      }
+    },
+    "hazards": {
+      "radiationZonesNearby": {
+        "#text": "4"
+      },
+      "airToxicityIndex": {
+        "#text": "89"
+      },
+      "mutantSightingsInRuins": {
+        "#text": "27"
+      },
+      "acidRainDaysPerMonthAverage": {
+        "#text": "5"
+      },
+      "accessRecommendation": {
+        "#text": "wstęp do ruin odradzany"
+      }
+    }
+  }
+}

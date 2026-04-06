@@ -8,6 +8,8 @@ import re
 import requests
 import base64
 import datetime
+import csv
+import xml.etree.ElementTree as ET
 from openai import OpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
 from api_key_openai import gemini_api_key
@@ -16,7 +18,7 @@ from PIL import Image
 import io
 
 # Model configuration
-model_name_gpt = "gpt-4o-mini"  # Using mini for cost efficiency, can upgrade if needed
+model_name_gpt = "gpt-5.2"  # Using mini for cost efficiency, can upgrade if needed
 model_gemini_name = "gemini-2.0-flash-exp"  # Gemini for image analysis
 
 client = OpenAI(api_key=my_api_key)
@@ -103,24 +105,122 @@ def is_noise(text):
     return False  # By default, keep for analysis
 
 
-def decode_base64_file(attachment, meta):
-    """Decode base64 attachment and return decoded content"""
+def parse_csv_data(csv_text):
+    """Parse CSV text and convert to structured format"""
     try:
-        decoded = base64.b64decode(attachment)
+        # Try to parse CSV
+        csv_reader = csv.DictReader(io.StringIO(csv_text))
+        rows = list(csv_reader)
         
-        # Check if it's JSON
-        if 'json' in meta.lower():
-            try:
-                return json.loads(decoded.decode('utf-8'))
-            except:
-                return decoded.decode('utf-8', errors='ignore')
+        if rows:
+            print(f"✓ Parsed CSV: {len(rows)} rows, columns: {list(rows[0].keys())}")
+            return {
+                "format": "CSV",
+                "rows": rows,
+                "row_count": len(rows),
+                "columns": list(rows[0].keys()) if rows else []
+            }
+    except Exception as e:
+        print(f"CSV parsing error: {e}")
+    
+    return None
+
+
+def parse_xml_data(xml_text):
+    """Parse XML text and convert to structured format"""
+    try:
+        root = ET.fromstring(xml_text)
+        
+        def xml_to_dict(element):
+            """Recursively convert XML element to dictionary"""
+            result = {}
+            
+            # Add attributes
+            if element.attrib:
+                result['@attributes'] = element.attrib
+            
+            # Add text content
+            if element.text and element.text.strip():
+                result['#text'] = element.text.strip()
+            
+            # Add children
+            for child in element:
+                child_data = xml_to_dict(child)
+                if child.tag in result:
+                    # Multiple children with same tag - make it a list
+                    if not isinstance(result[child.tag], list):
+                        result[child.tag] = [result[child.tag]]
+                    result[child.tag].append(child_data)
+                else:
+                    result[child.tag] = child_data
+            
+            return result
+        
+        parsed_data = {
+            "format": "XML",
+            "root_tag": root.tag,
+            "data": xml_to_dict(root)
+        }
+        
+        print(f"✓ Parsed XML: root tag = {root.tag}")
+        return parsed_data
+    except Exception as e:
+        print(f"XML parsing error: {e}")
+    
+    return None
+
+
+def parse_json_data(json_text):
+    """Parse JSON text"""
+    try:
+        data = json.loads(json_text)
+        print(f"✓ Parsed JSON: {type(data).__name__}")
+        return {
+            "format": "JSON",
+            "data": data
+        }
+    except Exception as e:
+        print(f"JSON parsing error: {e}")
+    
+    return None
+
+
+def decode_base64_file(attachment, meta):
+    """Decode base64 attachment and return decoded content with proper parsing"""
+    try:
+        decoded_bytes = base64.b64decode(attachment)
         
         # Try to decode as text
         try:
-            return decoded.decode('utf-8')
-        except:
+            decoded_text = decoded_bytes.decode('utf-8')
+            
+            # Attempt to identify and parse structured formats
+            parsed_data = None
+            
+            # Try JSON first
+            if 'json' in meta.lower() or decoded_text.strip().startswith('{') or decoded_text.strip().startswith('['):
+                parsed_data = parse_json_data(decoded_text)
+                if parsed_data:
+                    return parsed_data, decoded_bytes
+            
+            # Try XML
+            if not parsed_data and ('xml' in meta.lower() or decoded_text.strip().startswith('<')):
+                parsed_data = parse_xml_data(decoded_text)
+                if parsed_data:
+                    return parsed_data, decoded_bytes
+            
+            # Try CSV
+            if not parsed_data and ('csv' in meta.lower() or ',' in decoded_text[:200]):
+                parsed_data = parse_csv_data(decoded_text)
+                if parsed_data:
+                    return parsed_data, decoded_bytes
+            
+            # If no structured format detected, return as plain text
+            return decoded_text, decoded_bytes
+            
+        except UnicodeDecodeError:
             # Binary data - return info about it
-            return f"[Binary data, {len(decoded)} bytes, type: {meta}]", decoded
+            return f"[Binary data, {len(decoded_bytes)} bytes, type: {meta}]", decoded_bytes
     except Exception as e:
         print(f"Error decoding file: {e}")
         return None, None
@@ -180,6 +280,62 @@ def save_image_to_file(decoded_bytes, meta, index):
         return image_path
     except Exception as e:
         print(f"✗ Error saving image: {e}")
+        return None
+
+
+def save_structured_data_to_file(data, meta, index):
+    """Save structured data (CSV, JSON, XML) to a file"""
+    try:
+        # Create data directory
+        data_dir = LOG_DIR / "data_files"
+        data_dir.mkdir(exist_ok=True)
+        
+        # Determine extension and content
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        
+        if isinstance(data, dict) and 'format' in data:
+            data_format = data['format']
+            
+            if data_format == 'CSV':
+                extension = 'csv'
+                # Reconstruct CSV from parsed data
+                rows = data.get('rows', [])
+                if rows:
+                    import io
+                    output = io.StringIO()
+                    writer = csv.DictWriter(output, fieldnames=data['columns'])
+                    writer.writeheader()
+                    writer.writerows(rows)
+                    content = output.getvalue()
+                else:
+                    content = json.dumps(data, indent=2)
+                    extension = 'json'
+            
+            elif data_format == 'JSON':
+                extension = 'json'
+                content = json.dumps(data['data'], indent=2, ensure_ascii=False)
+            
+            elif data_format == 'XML':
+                extension = 'xml'
+                content = json.dumps(data, indent=2, ensure_ascii=False)  # Save parsed version
+            
+            else:
+                extension = 'txt'
+                content = json.dumps(data, indent=2, ensure_ascii=False)
+        else:
+            # Plain text or unknown format
+            extension = 'txt'
+            content = str(data)
+        
+        file_path = data_dir / f"data_{timestamp}_{index}.{extension}"
+        
+        with open(file_path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        
+        print(f"✓ Saved structured data to: {file_path}")
+        return file_path
+    except Exception as e:
+        print(f"✗ Error saving structured data: {e}")
         return None
 
 
@@ -252,8 +408,53 @@ If you find ANY text or numbers in the image, include them. Be thorough."""
             return None
 
 
+def format_structured_data_for_analysis(data):
+    """Convert structured data (CSV, JSON, XML) to readable text for LLM analysis"""
+    if isinstance(data, dict):
+        # Check if it's one of our parsed formats
+        data_format = data.get('format')
+        
+        if data_format == 'CSV':
+            # Format CSV data
+            rows = data.get('rows', [])
+            columns = data.get('columns', [])
+            output = f"CSV Data ({len(rows)} rows):\n"
+            output += f"Columns: {', '.join(columns)}\n\n"
+            
+            # Include all rows for analysis
+            for i, row in enumerate(rows, 1):
+                output += f"Row {i}: {json.dumps(row, ensure_ascii=False)}\n"
+            
+            return output
+        
+        elif data_format == 'XML':
+            # Format XML data
+            output = f"XML Data (root: {data.get('root_tag')}):\n\n"
+            output += json.dumps(data.get('data', {}), indent=2, ensure_ascii=False)
+            return output
+        
+        elif data_format == 'JSON':
+            # Format JSON data
+            output = "JSON Data:\n\n"
+            output += json.dumps(data.get('data', {}), indent=2, ensure_ascii=False)
+            return output
+        
+        else:
+            # Regular dict
+            return json.dumps(data, indent=2, ensure_ascii=False)
+    
+    elif isinstance(data, str):
+        return data
+    
+    else:
+        return str(data)
+
+
 def analyze_material_with_llm(material, material_type="text"):
     """Use LLM to extract Syjon information from material"""
+    
+    # Format structured data for better analysis
+    formatted_material = format_structured_data_for_analysis(material)
     
     prompt = f"""Analyze this radio intercept material and extract information about a city called "Syjon".
 
@@ -265,7 +466,10 @@ We need to find:
 
 Material type: {material_type}
 Material content:
-{material}
+{formatted_material}
+
+This may be structured data (CSV, JSON, XML) - carefully examine all fields and rows for the required information.
+Look for any fields containing city names, areas, warehouse counts, or phone numbers.
 
 Extract ONLY the information you find. If you don't find specific information, respond with null for that field.
 Respond in JSON format:
@@ -281,7 +485,7 @@ Respond in JSON format:
         response = client.chat.completions.create(
             model=model_name_gpt,
             messages=[
-                {"role": "system", "content": "You are an intelligence analyst extracting specific information from intercepted communications. Be precise and only extract explicitly stated information."},
+                {"role": "system", "content": "You are an intelligence analyst extracting specific information from intercepted communications. Be precise and examine ALL data in structured formats (CSV rows, JSON fields, XML elements)."},
                 {"role": "user", "content": prompt}
             ],
             response_format={"type": "json_object"},
@@ -468,20 +672,29 @@ def listen_and_collect():
                             update_syjon_data(text_analysis)
                 else:
                     # Non-image file
-                    print(f"Decoded content preview: {str(decoded)[:200]}...")
+                    data_path = None
+                    
+                    if isinstance(decoded, dict) and 'format' in decoded:
+                        # Structured data (CSV, JSON, XML)
+                        print(f"📊 Detected structured data: {decoded.get('format')}")
+                        # Save structured data to file
+                        data_path = save_structured_data_to_file(decoded, meta, listen_count)
+                    else:
+                        print(f"📄 Decoded content preview: {str(decoded)[:200]}...")
+                    
                     collected_materials['decoded_files'].append({
                         'meta': meta,
                         'type': 'text/data',
-                        'content': decoded
+                        'content': decoded,
+                        'data_path': str(data_path) if data_path else None
                     })
                     
-                    # Analyze with LLM if it's text-based
-                    if isinstance(decoded, (str, dict)):
-                        analysis = analyze_material_with_llm(
-                            json.dumps(decoded) if isinstance(decoded, dict) else decoded,
-                            f"file ({meta})"
-                        )
-                        update_syjon_data(analysis)
+                    # Analyze with LLM - pass decoded directly (it handles formatting)
+                    analysis = analyze_material_with_llm(
+                        decoded,
+                        f"file ({meta})"
+                    )
+                    update_syjon_data(analysis)
         
         # Check if we have all data
         if is_data_complete():
@@ -546,12 +759,10 @@ def analyze_with_error_feedback(error_message, error_code):
             all_text += f"Extracted Text: {gemini_analysis.get('extracted_text', 'N/A')}\n"
             all_text += f"Data from image: {json.dumps({k: v for k, v in gemini_analysis.items() if k in ['cityName', 'cityArea', 'warehousesCount', 'phoneNumber']}, indent=2)}\n"
         else:
-            # Regular text/data file
+            # Regular text/data file - use format_structured_data_for_analysis
             content = file_data.get('content')
-            if isinstance(content, dict):
-                all_text += "\n\n=== FILE (JSON) ===\n\n" + json.dumps(content, indent=2)
-            elif isinstance(content, str):
-                all_text += "\n\n=== FILE (TEXT) ===\n\n" + content
+            formatted_content = format_structured_data_for_analysis(content)
+            all_text += "\n\n=== FILE ===\n\n" + formatted_content
     
     prompt = f"""You are analyzing intercepted radio communications about a city called "Syjon".
 
