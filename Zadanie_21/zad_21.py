@@ -578,8 +578,13 @@ Respond in JSON format:
         return None
 
 
-def update_syjon_data(new_data):
-    """Update syjon_data with new information"""
+def update_syjon_data(new_data, force_update=False):
+    """Update syjon_data with new information
+    
+    Args:
+        new_data: Dictionary with new values
+        force_update: If True, overwrite existing values even if not None
+    """
     global syjon_data
     
     if not new_data:
@@ -590,9 +595,15 @@ def update_syjon_data(new_data):
             value = new_data[key]
             # Skip if value is None, 'null' string, or empty
             if value is not None and value != 'null' and value != '':
-                if syjon_data[key] is None:
+                # Force update overwrites existing values, otherwise only update if None
+                if force_update or syjon_data[key] is None:
+                    old_value = syjon_data[key]
                     syjon_data[key] = value
-                    print(f"✓ Found {key}: {value}")
+                    if old_value != value:
+                        if force_update and old_value is not None:
+                            print(f"✓ Updated {key}: {old_value} → {value}")
+                        else:
+                            print(f"✓ Found {key}: {value}")
 
 
 def save_collected_materials():
@@ -1033,7 +1044,7 @@ def ask_user_for_data(missing_fields):
 def transmit_report():
     """Send final report with all collected information, retry on errors"""
     
-    max_retries = 15
+    max_retries = 6
     retry_count = 0
     asked_user = False  # Track if we already asked user
     
@@ -1111,7 +1122,7 @@ def transmit_report():
                 elif choice == '2':
                     user_data = ask_user_for_data(missing_fields)
                     if user_data:
-                        update_syjon_data(user_data)
+                        update_syjon_data(user_data, force_update=True)
                         asked_user = True
                         continue
             
@@ -1122,7 +1133,7 @@ def transmit_report():
                 
                 if user_data:
                     # Update syjon_data with user-provided information
-                    update_syjon_data(user_data)
+                    update_syjon_data(user_data, force_update=True)
                     asked_user = True
                     # Immediately retry with user data
                     continue
@@ -1137,7 +1148,7 @@ def transmit_report():
                 -1
             )
             if new_data:
-                update_syjon_data(new_data)
+                update_syjon_data(new_data, force_update=True)
             
             # Wait a bit before retry
             time.sleep(1)
@@ -1178,7 +1189,7 @@ def transmit_report():
                 if fields_list:
                     user_data = ask_user_for_data(fields_list)
                     if user_data:
-                        update_syjon_data(user_data)
+                        update_syjon_data(user_data, force_update=True)
                         asked_user = True
                         continue
         
@@ -1187,7 +1198,7 @@ def transmit_report():
         # Ask LLM to fix based on error
         new_data = analyze_with_error_feedback(message, code)
         if new_data:
-            update_syjon_data(new_data)
+            update_syjon_data(new_data, force_update=True)
         
         # Wait before retry
         time.sleep(2)
