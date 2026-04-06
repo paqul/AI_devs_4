@@ -18,8 +18,9 @@ import datetime
 # model_gemini_name = "gemini-2.5-flash-image"
 # model_gemini_name = "gemini-3.1-pro-preview"
 # model_name_gpt = "gpt-4o-mini"
-model_name_gpt = "gpt-4o"
+# model_name_gpt = "gpt-4o"
 # model_name_gpt = "gpt-4.1"
+model_name_gpt = "gpt-5.2"
 # model_name_gpt = "gpt-5-nano"
 # model_name_gpt = "gpt-5.4-mini"
 # over_seer_gpt = "gpt-5.2"
@@ -29,7 +30,7 @@ API_DELAY = 2.0  # Delay between API requests in seconds
 RATE_LIMIT_SLEEP = 90  # How long to sleep when rate limited (error -9999)
 
 # Context management
-MAX_CONTEXT_MESSAGES = 20  # Maximum messages to keep in context (excluding system/initial)
+MAX_CONTEXT_MESSAGES = 50  # Maximum messages to keep in context (excluding system/initial)
 
 # genai.configure(api_key=gemini_api_key)
 client = OpenAI(api_key=my_api_key)
@@ -45,7 +46,12 @@ system_prompt = """You are a warehouse logistics coordinator. Your task is to cr
 
 STEP 1: Send 'help' command to discover available API operations
 
-STEP 2: Fetch city demands using 'read_file_from_website' tool (https://hub.ag3nts.org/dane/food4cities.json)
+STEP 2: **CRITICAL** - Fetch city demands using 'read_file_from_website' tool
+   - This tool fetches https://hub.ag3nts.org/dane/food4cities.json
+   - **REQUIRED**: You MUST call this tool to get the complete list of cities that need deliveries
+   - The JSON contains all cities and their specific food/tool requirements
+   - Without this data, you cannot know which cities to create orders for
+   - Parse the response to understand what items and quantities each city needs
 
 STEP 3: Explore database structure using 'query_database':
    - "show tables" - list all tables
@@ -90,6 +96,8 @@ CRITICAL RULES & ERROR CODES
 - destination: Use CODE from destinations table (e.g., "OPA", not "Opalino")
 - creatorID: Use ID of user responsible for that specific destination city
 - signature: Must match the user's login + birthday + destination code
+- **IMPORTANT MAPPING**: Natan Borowski must be assigned to Domatowo (verify user ID and destination code from database)
+- **BLACKLISTED IDs - NEVER CREATE/USE**: ed2f3696d8bcafe2437cdc88f7515037, 8668a2fc9daf2cbe0e953303bb38f524, 6a190bf396b54dfd2d8fd3161cec8ec7, 0b8b7e9fc5679bd339a4c64b15e48ee8
 
 **Order Content:**
 - Create separate order for each city (don't combine)
@@ -123,7 +131,7 @@ Control: {{"tool": "reset"}} or {{"tool": "done"}}
 
 """
 
-first_message = """As a first message send the command 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision  on how to prepare the orders. """
+first_message = """As a first message send the command 'reset' followed by 'help' by using tool send_message. This will give you more information about the APIs you can use to get the necessary data to make a decision  on how to prepare the orders. """
 system_message = {"role": "system", "content": system_prompt}
 messages.append(system_message)
 initial_message = {"role": "user", "content": first_message}
@@ -264,6 +272,9 @@ def send_message(arguments):
             json=request_payload,
             timeout=30
         )
+        if response.json().get('code') == -9999:
+            time.sleep(60)
+            print("❌ API returned error code -9999")
         response.raise_for_status()
         return response.text
     except requests.RequestException as e:
@@ -354,6 +365,14 @@ def log_to_file(data):
 
 def handle_tool_call(tool_called):
     """Handle a single tool call and return response info"""
+    # Blacklisted order IDs that should never be created or used
+    BLACKLISTED_IDS = [
+        "ed2f3696d8bcafe2437cdc88f7515037",
+        "8668a2fc9daf2cbe0e953303bb38f524",
+        "6a190bf396b54dfd2d8fd3161cec8ec7",
+        "0b8b7e9fc5679bd339a4c64b15e48ee8"
+    ]
+    
     tool_name = tool_called.function.name
     if tool_name == "send_message":
         api_response = send_message(tool_called.function.arguments)
@@ -361,12 +380,57 @@ def handle_tool_call(tool_called):
         messages.append({"role": "tool", "tool_call_id": tool_called.id, "content": api_response})
         try:
             api_response_data = json.loads(api_response)
+            
+            # Check for blacklisted IDs in response
+            response_str = str(api_response_data)
+            for blacklisted_id in BLACKLISTED_IDS:
+                if blacklisted_id in response_str:
+                    warning_msg = f"🚫 WARNING: Blacklisted ID detected in response: {blacklisted_id}\n"
+                    warning_msg += "This ID should NEVER be created or used. If you created this order, DELETE it immediately!\n"
+                    print(f"\n{warning_msg}")
+                    return warning_msg + f"Original response: {api_response}", api_response
+            
             if api_response_data.get('code') == -920:
                 return "Next command HAVE TO SEND 'reset' by the tool send_message", api_response
             elif api_response_data.get('code') == -9999:
-                print(f"⚠️ RATE LIMITED! Sleeping for {RATE_LIMIT_SLEEP} seconds...")
-                time.sleep(RATE_LIMIT_SLEEP)
+                print(f"\n⚠️ RATE LIMITED (429)! Waiting {RATE_LIMIT_SLEEP} seconds before retry...")
+                print(f"Error message: {api_response_data.get('message', 'Too many requests')}")
+                
+                # Countdown with status updates
+                remaining = RATE_LIMIT_SLEEP
+                while remaining > 0:
+                    wait_time = min(10, remaining)
+                    time.sleep(wait_time)
+                    remaining -= wait_time
+                    if remaining > 0:
+                        print(f"⏳ Still waiting... {remaining} seconds remaining")
+                    else:
+                        print(f"✓ Wait complete. Resuming operations...")
+                
                 return f"⚠️ Rate limit reached (error -9999). Paused for {RATE_LIMIT_SLEEP} seconds. You should now retry the last command that failed. The message was: {api_response_data.get('message', 'Too many requests')}", api_response
+            elif api_response_data.get('code') == -652:
+                # Wrong creator for transport - extract details and provide fix instructions
+                order_data = api_response_data.get('order', {})
+                failed_creator_id = api_response_data.get('creatorID')
+                order_id = order_data.get('id')
+                destination = order_data.get('destination')
+                
+                fix_msg = f"⚠️ ERROR -652: Wrong creator for transport!\n"
+                fix_msg += f"Failed order details:\n"
+                fix_msg += f"  - Order ID: {order_id}\n"
+                fix_msg += f"  - Destination: {destination}\n"
+                fix_msg += f"  - Wrong creatorID used: {failed_creator_id}\n\n"
+                fix_msg += f"ACTION REQUIRED:\n"
+                fix_msg += f"1. Delete the failed order: {{'tool': 'orders', 'action': 'delete', 'id': '{order_id}'}}\n"
+                fix_msg += f"2. Query database to find the CORRECT user for destination {destination}:\n"
+                fix_msg += f"   - Use: {{'tool': 'database', 'query': 'select * from users where ... '}}\n"
+                fix_msg += f"   - Match destination {destination} to the correct user (NOT user ID {failed_creator_id})\n"
+                fix_msg += f"3. Generate signature with the CORRECT user's login, birthday, and destination code\n"
+                fix_msg += f"4. Create new order with the CORRECT creatorID\n"
+                fix_msg += f"5. Add items to the new order\n"
+                
+                print(f"\n🔴 {fix_msg}")
+                return fix_msg, api_response
             return f"The API responded: {api_response}. Please analyze and adjust your instructions, then make a decision on the next command to send to the API.", api_response
         except json.JSONDecodeError:
             return api_response, api_response
@@ -398,7 +462,7 @@ def handle_tool_call(tool_called):
 def keep_required_messages(messages_list):
     """
     Keep only required messages: system, initial, and last N messages.
-    Prevents unbounded context growth.
+    Prevents unbounded context growth while maintaining valid message structure.
     """
     if len(messages_list) <= MAX_CONTEXT_MESSAGES + 2:  # +2 for system and initial
         return messages_list
@@ -407,11 +471,23 @@ def keep_required_messages(messages_list):
     system_msg = messages_list[0]
     initial_msg = messages_list[1] if len(messages_list) > 1 else None
     
-    # Keep only last MAX_CONTEXT_MESSAGES
-    recent_messages = messages_list[-(MAX_CONTEXT_MESSAGES):]
+    # Find the cutoff point for recent messages
+    cutoff_index = len(messages_list) - MAX_CONTEXT_MESSAGES
+    
+    # If the message at cutoff is a 'tool' message, we need to include its preceding assistant message
+    # Walk backwards from cutoff to find a safe starting point
+    while cutoff_index > 2 and cutoff_index < len(messages_list):
+        msg = messages_list[cutoff_index]
+        if msg.get("role") == "tool":
+            # Need to include the preceding assistant message with tool_calls
+            cutoff_index -= 1
+        else:
+            break
+    
+    recent_messages = messages_list[cutoff_index:]
     
     trimmed = [system_msg]
-    if initial_msg and initial_msg not in recent_messages:
+    if initial_msg and cutoff_index > 1:  # Only add initial if it's not in recent
         trimmed.append(initial_msg)
     trimmed.extend(recent_messages)
     
@@ -424,7 +500,7 @@ def keep_required_messages(messages_list):
 def trim_messages(messages_list, keep_ratio=0.4):
     """
     Aggressive trim for rate limit situations.
-    CRITICAL: System message is NEVER removed.
+    CRITICAL: System message is NEVER removed. Message chain integrity preserved.
     """
     if len(messages_list) <= 3:
         return messages_list
@@ -434,12 +510,22 @@ def trim_messages(messages_list, keep_ratio=0.4):
     system_msg = messages_list[0]
     initial_msg = messages_list[1] if len(messages_list) > 1 else None
     
-    # Keep last 40% of messages
+    # Calculate how many recent messages to keep
     recent_count = max(3, int((len(messages_list) - 2) * keep_ratio))
-    recent_messages = messages_list[-(recent_count):]
+    cutoff_index = len(messages_list) - recent_count
+    
+    # Ensure we don't start with a 'tool' message - walk back to include its assistant message
+    while cutoff_index > 2 and cutoff_index < len(messages_list):
+        msg = messages_list[cutoff_index]
+        if msg.get("role") == "tool":
+            cutoff_index -= 1
+        else:
+            break
+    
+    recent_messages = messages_list[cutoff_index:]
     
     trimmed = [system_msg]
-    if initial_msg:
+    if initial_msg and cutoff_index > 1:
         trimmed.append(initial_msg)
     
     removed_count = len(messages_list) - len(trimmed) - len(recent_messages)

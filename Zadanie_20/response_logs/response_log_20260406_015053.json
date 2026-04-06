@@ -1,0 +1,56 @@
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 140,\n    \"message\": \"Foodwarehouse API help.\",\n    \"usage\": {\n        \"endpoint\": \"\\/verify\",\n        \"method\": \"POST\",\n        \"required_fields\": [\n            \"apikey\",\n            \"task\",\n            \"answer\"\n        ],\n        \"task\": \"foodwarehouse\"\n    },\n    \"tools\": [\n        {\n            \"tool\": \"help\",\n            \"description\": \"Returns API usage and currently available tools.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"orders\",\n            \"description\": \"Reads and modifies warehouse orders. This tool is fully implemented.\",\n            \"actions\": [\n                {\n                    \"action\": \"get\",\n                    \"params\": {\n                        \"id\": \"optional order identifier\"\n                    }\n                },\n                {\n                    \"action\": \"create\",\n                    \"params\": {\n                        \"title\": \"required order title\",\n                        \"creatorID\": \"required existing ID of the user creating the order\",\n                        \"destination\": \"required numeric code of the target city\",\n                        \"signature\": \"required correct signature for creatorID and destination\"\n                    },\n                    \"notes\": [\n                        \"New orders start with an empty items list.\",\n                        \"creatorID must point to an existing user.\",\n                        \"destination must point to one of the valid city destination codes.\",\n                        \"signature must match for that creator.\"\n                    ]\n                },\n                {\n                    \"action\": \"append\",\n                    \"params\": {\n                        \"id\": \"required order identifier\",\n                        \"name\": \"required item name in single mode\",\n                        \"items\": \"single quantity OR batch object\\/array of items\"\n                    },\n                    \"notes\": [\n                        \"If the item already exists, quantity is increased.\",\n                        \"Batch mode accepts {\\\"woda\\\":5,\\\"kilof\\\":7} or [{\\\"name\\\":\\\"woda\\\",\\\"items\\\":5},{\\\"name\\\":\\\"kilof\\\",\\\"items\\\":7}].\"\n                    ]\n                },\n                {\n                    \"action\": \"delete\",\n                    \"params\": {\n                        \"id\": \"required order identifier\"\n                    },\n                    \"notes\": [\n                        \"Deletes the whole order.\"\n                    ]\n                }\n            ]\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"description\": \"Generates signatures for provided user and destination\",\n            \"actions\": [\n                {\n                    \"action\": \"generate\",\n                    \"params\": {\n                        \"login\": \"who is creating this order\",\n                        \"birthday\": \"required birthday in YYYY-MM-DD existing for user mentioned in login\",\n                        \"destination\": \"required numeric destination ID of the target city\"\n                    }\n                }\n            ]\n        },\n        {\n            \"tool\": \"done\",\n            \"description\": \"Validates whether one order fully satisfies all city needs and returns the flag on success.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"reset\",\n            \"description\": \"Restores the current user state to the initial set of seeded orders.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"database\",\n            \"description\": \"Read-only access to the SQLite database used by the task.\",\n            \"params\": {\n                \"query\": \"required string\"\n            },\n            \"notes\": [\n                \"Allowed commands: SELECT ..., SHOW TABLES, SHOW CREATE TABLE table_name, .tables, .schema, .schema table_name.\",\n                \"Write operations are blocked.\"\n            ]\n        }\n    ],\n    \"examples\": [\n        {\n            \"tool\": \"orders\",\n            \"action\": \"get\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"create\",\n            \"title\": \"Backup supply train\",\n            \"creatorID\": 9876,\n            \"destination\": 112211,\n            \"signature\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6f0\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"append\",\n            \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n            \"items\": {\n                \"woda\": 5,\n                \"kilof\": 70,\n                \"chleb\": 45\n            }\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"action\": \"generate\",\n            \"login\": \"jkowalski\",\n            \"birthday\": \"1971-01-01\",\n            \"destination\": 991828\n        },\n        {\n            \"tool\": \"done\"\n        },\n        {\n            \"tool\": \"reset\"\n        },\n        {\n            \"tool\": \"database\",\n            \"query\": \"show tables\"\n        }\n    ]\n}"
+}
+{
+  "tool": "read_file_from_website",
+  "response": "read_file_from_website executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 991828,\n    \"hash\": \"2199777994d119b6a1c8871643e0b7054e7f91c1\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 234434,\n    \"hash\": \"9b1f38116d36a61a401933e419bec633935c0028\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 676323,\n    \"hash\": \"24239e4fb9ec4b6fafeee427137912d5346f5780\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 741906,\n    \"hash\": \"d167210b577ec9e7da6bc6a83f06c06796e7ebae\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 695992,\n    \"hash\": \"3484fdbcc5093e32035626bdf20d2b116d0fa0b5\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 140606,\n    \"hash\": \"7abdb361286140f5c21ae1af66c8965a7c7e3786\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"azurek\",\n    \"birthday\": \"1983-09-23\",\n    \"destination\": 707536,\n    \"hash\": \"be611a212a55ec507b4d17180f1d751d69271054\"\n}"
+}

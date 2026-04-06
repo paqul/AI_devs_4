@@ -1,0 +1,228 @@
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 145,\n    \"message\": \"Foodwarehouse state reset completed.\",\n    \"tool\": \"reset\",\n    \"orders\": [\n        {\n            \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n            \"title\": \"Do kuchni w Suszu\",\n            \"creatorID\": 2,\n            \"destination\": 106710,\n            \"signature\": \"9fde570fca1cfee02e8deb807ec7ff6e9f2670de\",\n            \"items\": [\n                {\n                    \"name\": \"chleb\",\n                    \"items\": 12\n                },\n                {\n                    \"name\": \"kurczak\",\n                    \"items\": 20\n                },\n                {\n                    \"name\": \"kapusta\",\n                    \"items\": 4\n                }\n            ]\n        },\n        {\n            \"id\": \"8668a2fc9daf2cbe0e953303bb38f524\",\n            \"title\": \"Kopalnia pod Rewalem\",\n            \"creatorID\": 5,\n            \"destination\": 181279,\n            \"signature\": \"77acdf36ae70d9fe067a053360a72cd734407bbf\",\n            \"items\": [\n                {\n                    \"name\": \"kilof\",\n                    \"items\": 36\n                },\n                {\n                    \"name\": \"lopata\",\n                    \"items\": 18\n                },\n                {\n                    \"name\": \"makaron\",\n                    \"items\": 24\n                }\n            ]\n        },\n        {\n            \"id\": \"6a190bf396b54dfd2d8fd3161cec8ec7\",\n            \"title\": \"Do warsztatu w Biskupcu\",\n            \"creatorID\": 7,\n            \"destination\": 369482,\n            \"signature\": \"b343b1aec153a3a591fdd94e5af2c7fdb0880dc7\",\n            \"items\": [\n                {\n                    \"name\": \"marchew\",\n                    \"items\": 10\n                },\n                {\n                    \"name\": \"maka\",\n                    \"items\": 8\n                },\n                {\n                    \"name\": \"mlotek\",\n                    \"items\": 6\n                }\n            ]\n        },\n        {\n            \"id\": \"0b8b7e9fc5679bd339a4c64b15e48ee8\",\n            \"title\": \"Harbor Night Shift in Hel\",\n            \"creatorID\": 8,\n            \"destination\": 790221,\n            \"signature\": \"5cfe2c0fa29d4cc9331282c9f1be65a65cb68a2f\",\n            \"items\": [\n                {\n                    \"name\": \"ryz\",\n                    \"items\": 14\n                },\n                {\n                    \"name\": \"wiertarka\",\n                    \"items\": 11\n                },\n                {\n                    \"name\": \"woda\",\n                    \"items\": 7\n                }\n            ]\n        }\n    ],\n    \"count\": 4\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 140,\n    \"message\": \"Foodwarehouse API help.\",\n    \"usage\": {\n        \"endpoint\": \"\\/verify\",\n        \"method\": \"POST\",\n        \"required_fields\": [\n            \"apikey\",\n            \"task\",\n            \"answer\"\n        ],\n        \"task\": \"foodwarehouse\"\n    },\n    \"tools\": [\n        {\n            \"tool\": \"help\",\n            \"description\": \"Returns API usage and currently available tools.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"orders\",\n            \"description\": \"Reads and modifies warehouse orders. This tool is fully implemented.\",\n            \"actions\": [\n                {\n                    \"action\": \"get\",\n                    \"params\": {\n                        \"id\": \"optional order identifier\"\n                    }\n                },\n                {\n                    \"action\": \"create\",\n                    \"params\": {\n                        \"title\": \"required order title\",\n                        \"creatorID\": \"required existing ID of the user creating the order\",\n                        \"destination\": \"required numeric code of the target city\",\n                        \"signature\": \"required correct signature for creatorID and destination\"\n                    },\n                    \"notes\": [\n                        \"New orders start with an empty items list.\",\n                        \"creatorID must point to an existing user.\",\n                        \"destination must point to one of the valid city destination codes.\",\n                        \"signature must match for that creator.\"\n                    ]\n                },\n                {\n                    \"action\": \"append\",\n                    \"params\": {\n                        \"id\": \"required order identifier\",\n                        \"name\": \"required item name in single mode\",\n                        \"items\": \"single quantity OR batch object\\/array of items\"\n                    },\n                    \"notes\": [\n                        \"If the item already exists, quantity is increased.\",\n                        \"Batch mode accepts {\\\"woda\\\":5,\\\"kilof\\\":7} or [{\\\"name\\\":\\\"woda\\\",\\\"items\\\":5},{\\\"name\\\":\\\"kilof\\\",\\\"items\\\":7}].\"\n                    ]\n                },\n                {\n                    \"action\": \"delete\",\n                    \"params\": {\n                        \"id\": \"required order identifier\"\n                    },\n                    \"notes\": [\n                        \"Deletes the whole order.\"\n                    ]\n                }\n            ]\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"description\": \"Generates signatures for provided user and destination\",\n            \"actions\": [\n                {\n                    \"action\": \"generate\",\n                    \"params\": {\n                        \"login\": \"who is creating this order\",\n                        \"birthday\": \"required birthday in YYYY-MM-DD existing for user mentioned in login\",\n                        \"destination\": \"required numeric destination ID of the target city\"\n                    }\n                }\n            ]\n        },\n        {\n            \"tool\": \"done\",\n            \"description\": \"Validates whether one order fully satisfies all city needs and returns the flag on success.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"reset\",\n            \"description\": \"Restores the current user state to the initial set of seeded orders.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"database\",\n            \"description\": \"Read-only access to the SQLite database used by the task.\",\n            \"params\": {\n                \"query\": \"required string\"\n            },\n            \"notes\": [\n                \"Allowed commands: SELECT ..., SHOW TABLES, SHOW CREATE TABLE table_name, .tables, .schema, .schema table_name.\",\n                \"Write operations are blocked.\"\n            ]\n        }\n    ],\n    \"examples\": [\n        {\n            \"tool\": \"orders\",\n            \"action\": \"get\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"create\",\n            \"title\": \"Backup supply train\",\n            \"creatorID\": 9876,\n            \"destination\": 112211,\n            \"signature\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6f0\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"append\",\n            \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n            \"items\": {\n                \"woda\": 5,\n                \"kilof\": 70,\n                \"chleb\": 45\n            }\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"action\": \"generate\",\n            \"login\": \"jkowalski\",\n            \"birthday\": \"1971-01-01\",\n            \"destination\": 991828\n        },\n        {\n            \"tool\": \"done\"\n        },\n        {\n            \"tool\": \"reset\"\n        },\n        {\n            \"tool\": \"database\",\n            \"query\": \"show tables\"\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n        \"title\": \"Do kuchni w Suszu\"\n    },\n    \"count\": 3\n}"
+}
+{
+  "type": "assistant_message",
+  "content": "Deleted the blacklisted order ID `ed2f3696d8bcafe2437cdc88f7515037` using `orders.delete`."
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"8668a2fc9daf2cbe0e953303bb38f524\",\n        \"title\": \"Kopalnia pod Rewalem\"\n    },\n    \"count\": 2\n}"
+}
+{
+  "type": "assistant_message",
+  "content": "Deleted the blacklisted order ID `8668a2fc9daf2cbe0e953303bb38f524` using `orders.delete`."
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"6a190bf396b54dfd2d8fd3161cec8ec7\",\n        \"title\": \"Do warsztatu w Biskupcu\"\n    },\n    \"count\": 1\n}"
+}
+{
+  "type": "assistant_message",
+  "content": "Deleted the blacklisted order ID `6a190bf396b54dfd2d8fd3161cec8ec7` using `orders.delete`."
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"0b8b7e9fc5679bd339a4c64b15e48ee8\",\n        \"title\": \"Harbor Night Shift in Hel\"\n    },\n    \"count\": 0\n}"
+}
+{
+  "type": "assistant_message",
+  "content": "Deleted the blacklisted order ID `0b8b7e9fc5679bd339a4c64b15e48ee8` using `orders.delete`."
+}
+{
+  "tool": "read_file_from_website",
+  "response": "read_file_from_website executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "query_database",
+  "response": "query_database executed"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 140,\n    \"message\": \"Foodwarehouse API help.\",\n    \"usage\": {\n        \"endpoint\": \"\\/verify\",\n        \"method\": \"POST\",\n        \"required_fields\": [\n            \"apikey\",\n            \"task\",\n            \"answer\"\n        ],\n        \"task\": \"foodwarehouse\"\n    },\n    \"tools\": [\n        {\n            \"tool\": \"help\",\n            \"description\": \"Returns API usage and currently available tools.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"orders\",\n            \"description\": \"Reads and modifies warehouse orders. This tool is fully implemented.\",\n            \"actions\": [\n                {\n                    \"action\": \"get\",\n                    \"params\": {\n                        \"id\": \"optional order identifier\"\n                    }\n                },\n                {\n                    \"action\": \"create\",\n                    \"params\": {\n                        \"title\": \"required order title\",\n                        \"creatorID\": \"required existing ID of the user creating the order\",\n                        \"destination\": \"required numeric code of the target city\",\n                        \"signature\": \"required correct signature for creatorID and destination\"\n                    },\n                    \"notes\": [\n                        \"New orders start with an empty items list.\",\n                        \"creatorID must point to an existing user.\",\n                        \"destination must point to one of the valid city destination codes.\",\n                        \"signature must match for that creator.\"\n                    ]\n                },\n                {\n                    \"action\": \"append\",\n                    \"params\": {\n                        \"id\": \"required order identifier\",\n                        \"name\": \"required item name in single mode\",\n                        \"items\": \"single quantity OR batch object\\/array of items\"\n                    },\n                    \"notes\": [\n                        \"If the item already exists, quantity is increased.\",\n                        \"Batch mode accepts {\\\"woda\\\":5,\\\"kilof\\\":7} or [{\\\"name\\\":\\\"woda\\\",\\\"items\\\":5},{\\\"name\\\":\\\"kilof\\\",\\\"items\\\":7}].\"\n                    ]\n                },\n                {\n                    \"action\": \"delete\",\n                    \"params\": {\n                        \"id\": \"required order identifier\"\n                    },\n                    \"notes\": [\n                        \"Deletes the whole order.\"\n                    ]\n                }\n            ]\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"description\": \"Generates signatures for provided user and destination\",\n            \"actions\": [\n                {\n                    \"action\": \"generate\",\n                    \"params\": {\n                        \"login\": \"who is creating this order\",\n                        \"birthday\": \"required birthday in YYYY-MM-DD existing for user mentioned in login\",\n                        \"destination\": \"required numeric destination ID of the target city\"\n                    }\n                }\n            ]\n        },\n        {\n            \"tool\": \"done\",\n            \"description\": \"Validates whether one order fully satisfies all city needs and returns the flag on success.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"reset\",\n            \"description\": \"Restores the current user state to the initial set of seeded orders.\",\n            \"params\": []\n        },\n        {\n            \"tool\": \"database\",\n            \"description\": \"Read-only access to the SQLite database used by the task.\",\n            \"params\": {\n                \"query\": \"required string\"\n            },\n            \"notes\": [\n                \"Allowed commands: SELECT ..., SHOW TABLES, SHOW CREATE TABLE table_name, .tables, .schema, .schema table_name.\",\n                \"Write operations are blocked.\"\n            ]\n        }\n    ],\n    \"examples\": [\n        {\n            \"tool\": \"orders\",\n            \"action\": \"get\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"create\",\n            \"title\": \"Backup supply train\",\n            \"creatorID\": 9876,\n            \"destination\": 112211,\n            \"signature\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6f0\"\n        },\n        {\n            \"tool\": \"orders\",\n            \"action\": \"append\",\n            \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n            \"items\": {\n                \"woda\": 5,\n                \"kilof\": 70,\n                \"chleb\": 45\n            }\n        },\n        {\n            \"tool\": \"signatureGenerator\",\n            \"action\": \"generate\",\n            \"login\": \"jkowalski\",\n            \"birthday\": \"1971-01-01\",\n            \"destination\": 991828\n        },\n        {\n            \"tool\": \"done\"\n        },\n        {\n            \"tool\": \"reset\"\n        },\n        {\n            \"tool\": \"database\",\n            \"query\": \"show tables\"\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"ed2f3696d8bcafe2437cdc88f7515037\",\n        \"title\": \"Do kuchni w Suszu\"\n    },\n    \"count\": 3\n}"
+}
+{
+  "type": "assistant_message",
+  "content": "Deleted the blacklisted order ID `ed2f3696d8bcafe2437cdc88f7515037` via `orders.delete` (it was titled **\"Do kuchni w Suszu\"**)."
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 101,\n    \"message\": \"Orders loaded.\",\n    \"orders\": [\n        {\n            \"id\": \"8668a2fc9daf2cbe0e953303bb38f524\",\n            \"title\": \"Kopalnia pod Rewalem\",\n            \"creatorID\": 5,\n            \"destination\": 181279,\n            \"signature\": \"77acdf36ae70d9fe067a053360a72cd734407bbf\",\n            \"items\": [\n                {\n                    \"name\": \"kilof\",\n                    \"items\": 36\n                },\n                {\n                    \"name\": \"lopata\",\n                    \"items\": 18\n                },\n                {\n                    \"name\": \"makaron\",\n                    \"items\": 24\n                }\n            ]\n        },\n        {\n            \"id\": \"6a190bf396b54dfd2d8fd3161cec8ec7\",\n            \"title\": \"Do warsztatu w Biskupcu\",\n            \"creatorID\": 7,\n            \"destination\": 369482,\n            \"signature\": \"b343b1aec153a3a591fdd94e5af2c7fdb0880dc7\",\n            \"items\": [\n                {\n                    \"name\": \"marchew\",\n                    \"items\": 10\n                },\n                {\n                    \"name\": \"maka\",\n                    \"items\": 8\n                },\n                {\n                    \"name\": \"mlotek\",\n                    \"items\": 6\n                }\n            ]\n        },\n        {\n            \"id\": \"0b8b7e9fc5679bd339a4c64b15e48ee8\",\n            \"title\": \"Harbor Night Shift in Hel\",\n            \"creatorID\": 8,\n            \"destination\": 790221,\n            \"signature\": \"5cfe2c0fa29d4cc9331282c9f1be65a65cb68a2f\",\n            \"items\": [\n                {\n                    \"name\": \"ryz\",\n                    \"items\": 14\n                },\n                {\n                    \"name\": \"wiertarka\",\n                    \"items\": 11\n                },\n                {\n                    \"name\": \"woda\",\n                    \"items\": 7\n                }\n            ]\n        }\n    ],\n    \"count\": 3\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"8668a2fc9daf2cbe0e953303bb38f524\",\n        \"title\": \"Kopalnia pod Rewalem\"\n    },\n    \"count\": 2\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"6a190bf396b54dfd2d8fd3161cec8ec7\",\n        \"title\": \"Do warsztatu w Biskupcu\"\n    },\n    \"count\": 1\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 115,\n    \"message\": \"Order deleted.\",\n    \"deleted\": {\n        \"id\": \"0b8b7e9fc5679bd339a4c64b15e48ee8\",\n        \"title\": \"Harbor Night Shift in Hel\"\n    },\n    \"count\": 0\n}"
+}
+{
+  "tool": "read_file_from_website",
+  "response": "read_file_from_website executed"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"tgajewski\",\n    \"birthday\": \"1991-04-06\",\n    \"destination\": 991828,\n    \"hash\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6e0\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"nborowski\",\n    \"birthday\": \"1992-12-16\",\n    \"destination\": 761834,\n    \"hash\": \"6342a761f8c3e7949474f6d9fcfd1aeb7207b1c6\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"mkoodziej\",\n    \"birthday\": \"1987-08-14\",\n    \"destination\": 234434,\n    \"hash\": \"e272f0a473a1e76cc2df3446843b49ff3e9021ee\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"bkurek\",\n    \"birthday\": \"1951-04-12\",\n    \"destination\": 676323,\n    \"hash\": \"5fb4b4eaea89d2910a0f173514c99103636f2525\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"gjabonski\",\n    \"birthday\": \"1981-06-27\",\n    \"destination\": 741906,\n    \"hash\": \"8b8589d0ef1240e938e2649720492b4eb9c06027\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"fgacek\",\n    \"birthday\": \"1955-04-18\",\n    \"destination\": 695992,\n    \"hash\": \"dd8d3850f5d5a00143caa4d4dc3ec70b6698146c\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"tjakubowski\",\n    \"birthday\": \"2000-09-19\",\n    \"destination\": 140606,\n    \"hash\": \"b16f6a148a46af5f3a251e9047e53e69fd329149\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 130,\n    \"message\": \"Signature generated.\",\n    \"tool\": \"signatureGenerator\",\n    \"action\": \"generate\",\n    \"login\": \"bkoodziej\",\n    \"birthday\": \"1955-06-26\",\n    \"destination\": 707536,\n    \"hash\": \"d59d34ae71ba20fb02df9cec6f8c568dc45f5c3e\"\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"3885a27bcac53840c6134a2dab7acc7c\",\n        \"title\": \"Delivery for Opalino\",\n        \"creatorID\": 2,\n        \"destination\": 991828,\n        \"signature\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6e0\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"a28271f7a51274a8ebf5085d9bb00692\",\n        \"title\": \"Delivery for Domatowo\",\n        \"creatorID\": 27,\n        \"destination\": 761834,\n        \"signature\": \"6342a761f8c3e7949474f6d9fcfd1aeb7207b1c6\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"1c62636441b73d6df1b66ff10e0c8c8f\",\n        \"title\": \"Delivery for Brudzewo\",\n        \"creatorID\": 5,\n        \"destination\": 234434,\n        \"signature\": \"e272f0a473a1e76cc2df3446843b49ff3e9021ee\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"db2d4d003acfe0a9507919a768d54106\",\n        \"title\": \"Delivery for Darzlubie\",\n        \"creatorID\": 7,\n        \"destination\": 676323,\n        \"signature\": \"5fb4b4eaea89d2910a0f173514c99103636f2525\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"09a28b08c9a96ce693a7ba7dc690889b\",\n        \"title\": \"Delivery for Celbowo\",\n        \"creatorID\": 8,\n        \"destination\": 741906,\n        \"signature\": \"8b8589d0ef1240e938e2649720492b4eb9c06027\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"054d08547ce859b8a5db386767d0a9a6\",\n        \"title\": \"Delivery for Mechowo\",\n        \"creatorID\": 18,\n        \"destination\": 695992,\n        \"signature\": \"dd8d3850f5d5a00143caa4d4dc3ec70b6698146c\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"081ba4d7deb840acec3eb37887b51651\",\n        \"title\": \"Delivery for Puck\",\n        \"creatorID\": 20,\n        \"destination\": 140606,\n        \"signature\": \"b16f6a148a46af5f3a251e9047e53e69fd329149\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 110,\n    \"message\": \"Order created.\",\n    \"order\": {\n        \"id\": \"a3187abc0694f458a2ce0fc5951cce4a\",\n        \"title\": \"Delivery for Karlinkowo\",\n        \"creatorID\": 21,\n        \"destination\": 707536,\n        \"signature\": \"d59d34ae71ba20fb02df9cec6f8c568dc45f5c3e\",\n        \"items\": []\n    }\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"3885a27bcac53840c6134a2dab7acc7c\",\n        \"title\": \"Delivery for Opalino\",\n        \"creatorID\": 2,\n        \"destination\": 991828,\n        \"signature\": \"96d66cc4d28484b3c5b9e05e4f79152eb564f6e0\",\n        \"items\": [\n            {\n                \"name\": \"chleb\",\n                \"items\": 45\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 120\n            },\n            {\n                \"name\": \"mlotek\",\n                \"items\": 6\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"chleb\",\n            \"items\": 45\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 120\n        },\n        {\n            \"name\": \"mlotek\",\n            \"items\": 6\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"a28271f7a51274a8ebf5085d9bb00692\",\n        \"title\": \"Delivery for Domatowo\",\n        \"creatorID\": 27,\n        \"destination\": 761834,\n        \"signature\": \"6342a761f8c3e7949474f6d9fcfd1aeb7207b1c6\",\n        \"items\": [\n            {\n                \"name\": \"makaron\",\n                \"items\": 60\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 150\n            },\n            {\n                \"name\": \"lopata\",\n                \"items\": 8\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"makaron\",\n            \"items\": 60\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 150\n        },\n        {\n            \"name\": \"lopata\",\n            \"items\": 8\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"1c62636441b73d6df1b66ff10e0c8c8f\",\n        \"title\": \"Delivery for Brudzewo\",\n        \"creatorID\": 5,\n        \"destination\": 234434,\n        \"signature\": \"e272f0a473a1e76cc2df3446843b49ff3e9021ee\",\n        \"items\": [\n            {\n                \"name\": \"ryz\",\n                \"items\": 55\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 140\n            },\n            {\n                \"name\": \"wiertarka\",\n                \"items\": 5\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"ryz\",\n            \"items\": 55\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 140\n        },\n        {\n            \"name\": \"wiertarka\",\n            \"items\": 5\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"db2d4d003acfe0a9507919a768d54106\",\n        \"title\": \"Delivery for Darzlubie\",\n        \"creatorID\": 7,\n        \"destination\": 676323,\n        \"signature\": \"5fb4b4eaea89d2910a0f173514c99103636f2525\",\n        \"items\": [\n            {\n                \"name\": \"wolowina\",\n                \"items\": 25\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 130\n            },\n            {\n                \"name\": \"kilof\",\n                \"items\": 7\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"wolowina\",\n            \"items\": 25\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 130\n        },\n        {\n            \"name\": \"kilof\",\n            \"items\": 7\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"09a28b08c9a96ce693a7ba7dc690889b\",\n        \"title\": \"Delivery for Celbowo\",\n        \"creatorID\": 8,\n        \"destination\": 741906,\n        \"signature\": \"8b8589d0ef1240e938e2649720492b4eb9c06027\",\n        \"items\": [\n            {\n                \"name\": \"kurczak\",\n                \"items\": 40\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 125\n            },\n            {\n                \"name\": \"mlotek\",\n                \"items\": 6\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"kurczak\",\n            \"items\": 40\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 125\n        },\n        {\n            \"name\": \"mlotek\",\n            \"items\": 6\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"054d08547ce859b8a5db386767d0a9a6\",\n        \"title\": \"Delivery for Mechowo\",\n        \"creatorID\": 18,\n        \"destination\": 695992,\n        \"signature\": \"dd8d3850f5d5a00143caa4d4dc3ec70b6698146c\",\n        \"items\": [\n            {\n                \"name\": \"ziemniaki\",\n                \"items\": 100\n            },\n            {\n                \"name\": \"kapusta\",\n                \"items\": 70\n            },\n            {\n                \"name\": \"marchew\",\n                \"items\": 65\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 165\n            },\n            {\n                \"name\": \"lopata\",\n                \"items\": 9\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"ziemniaki\",\n            \"items\": 100\n        },\n        {\n            \"name\": \"kapusta\",\n            \"items\": 70\n        },\n        {\n            \"name\": \"marchew\",\n            \"items\": 65\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 165\n        },\n        {\n            \"name\": \"lopata\",\n            \"items\": 9\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"081ba4d7deb840acec3eb37887b51651\",\n        \"title\": \"Delivery for Puck\",\n        \"creatorID\": 20,\n        \"destination\": 140606,\n        \"signature\": \"b16f6a148a46af5f3a251e9047e53e69fd329149\",\n        \"items\": [\n            {\n                \"name\": \"chleb\",\n                \"items\": 50\n            },\n            {\n                \"name\": \"ryz\",\n                \"items\": 45\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 175\n            },\n            {\n                \"name\": \"wiertarka\",\n                \"items\": 7\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"chleb\",\n            \"items\": 50\n        },\n        {\n            \"name\": \"ryz\",\n            \"items\": 45\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 175\n        },\n        {\n            \"name\": \"wiertarka\",\n            \"items\": 7\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 120,\n    \"message\": \"Order updated.\",\n    \"order\": {\n        \"id\": \"a3187abc0694f458a2ce0fc5951cce4a\",\n        \"title\": \"Delivery for Karlinkowo\",\n        \"creatorID\": 21,\n        \"destination\": 707536,\n        \"signature\": \"d59d34ae71ba20fb02df9cec6f8c568dc45f5c3e\",\n        \"items\": [\n            {\n                \"name\": \"makaron\",\n                \"items\": 52\n            },\n            {\n                \"name\": \"wolowina\",\n                \"items\": 22\n            },\n            {\n                \"name\": \"ziemniaki\",\n                \"items\": 95\n            },\n            {\n                \"name\": \"woda\",\n                \"items\": 155\n            },\n            {\n                \"name\": \"kilof\",\n                \"items\": 6\n            }\n        ]\n    },\n    \"appended\": [\n        {\n            \"name\": \"makaron\",\n            \"items\": 52\n        },\n        {\n            \"name\": \"wolowina\",\n            \"items\": 22\n        },\n        {\n            \"name\": \"ziemniaki\",\n            \"items\": 95\n        },\n        {\n            \"name\": \"woda\",\n            \"items\": 155\n        },\n        {\n            \"name\": \"kilof\",\n            \"items\": 6\n        }\n    ]\n}"
+}
+{
+  "tool": "send_message",
+  "response": "{\n    \"code\": 0,\n    \"message\": \"{FLG:JUSTEATIT}\",\n    \"orders\": [\n        {\n            \"id\": \"3885a27bcac53840c6134a2dab7acc7c\",\n            \"title\": \"Delivery for Opalino\",\n            \"destination\": 991828,\n            \"city\": \"Opalino\"\n        },\n        {\n            \"id\": \"a28271f7a51274a8ebf5085d9bb00692\",\n            \"title\": \"Delivery for Domatowo\",\n            \"destination\": 761834,\n            \"city\": \"Domatowo\"\n        },\n        {\n            \"id\": \"1c62636441b73d6df1b66ff10e0c8c8f\",\n            \"title\": \"Delivery for Brudzewo\",\n            \"destination\": 234434,\n            \"city\": \"Brudzewo\"\n        },\n        {\n            \"id\": \"db2d4d003acfe0a9507919a768d54106\",\n            \"title\": \"Delivery for Darzlubie\",\n            \"destination\": 676323,\n            \"city\": \"Darzlubie\"\n        },\n        {\n            \"id\": \"09a28b08c9a96ce693a7ba7dc690889b\",\n            \"title\": \"Delivery for Celbowo\",\n            \"destination\": 741906,\n            \"city\": \"Celbowo\"\n        },\n        {\n            \"id\": \"054d08547ce859b8a5db386767d0a9a6\",\n            \"title\": \"Delivery for Mechowo\",\n            \"destination\": 695992,\n            \"city\": \"Mechowo\"\n        },\n        {\n            \"id\": \"081ba4d7deb840acec3eb37887b51651\",\n            \"title\": \"Delivery for Puck\",\n            \"destination\": 140606,\n            \"city\": \"Puck\"\n        },\n        {\n            \"id\": \"a3187abc0694f458a2ce0fc5951cce4a\",\n            \"title\": \"Delivery for Karlinkowo\",\n            \"destination\": 707536,\n            \"city\": \"Karlinkowo\"\n        }\n    ]\n}"
+}
