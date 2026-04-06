@@ -251,6 +251,84 @@ def is_image(meta, decoded_bytes):
     return False
 
 
+def is_audio(meta, decoded_bytes):
+    """Check if the decoded data is an audio file"""
+    # Check by MIME type
+    audio_types = ['audio/', 'mpeg', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac']
+    if any(audio_type in meta.lower() for audio_type in audio_types):
+        return True
+    
+    # Check by magic bytes (file signature)
+    if decoded_bytes:
+        # MP3: FF FB or FF F3 or FF F2 or ID3
+        if decoded_bytes[:3] == b'ID3' or decoded_bytes[:2] in [b'\xFF\xFB', b'\xFF\xF3', b'\xFF\xF2']:
+            return True
+        # WAV: 52 49 46 46 ... 57 41 56 45
+        if decoded_bytes[:4] == b'RIFF' and decoded_bytes[8:12] == b'WAVE':
+            return True
+        # OGG: 4F 67 67 53
+        if decoded_bytes[:4] == b'OggS':
+            return True
+        # FLAC: 66 4C 61 43
+        if decoded_bytes[:4] == b'fLaC':
+            return True
+    
+    return False
+
+
+def save_audio_to_file(decoded_bytes, meta, index):
+    """Save audio bytes to a file"""
+    try:
+        # Determine extension from meta
+        extension = 'mp3'
+        if 'mpeg' in meta.lower() or 'mp3' in meta.lower():
+            extension = 'mp3'
+        elif 'wav' in meta.lower():
+            extension = 'wav'
+        elif 'ogg' in meta.lower():
+            extension = 'ogg'
+        elif 'flac' in meta.lower():
+            extension = 'flac'
+        elif 'm4a' in meta.lower():
+            extension = 'm4a'
+        
+        # Create audio directory
+        audio_dir = LOG_DIR / "audio"
+        audio_dir.mkdir(exist_ok=True)
+        
+        # Save file
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        audio_path = audio_dir / f"audio_{timestamp}_{index}.{extension}"
+        
+        with open(audio_path, 'wb') as f:
+            f.write(decoded_bytes)
+        
+        print(f"✓ Saved audio to: {audio_path}")
+        return audio_path
+    except Exception as e:
+        print(f"✗ Error saving audio: {e}")
+        return None
+
+
+def transcribe_audio_with_whisper(audio_path):
+    """Use OpenAI Whisper to transcribe audio file"""
+    try:
+        print("🎙️ Transcribing audio with Whisper...")
+        
+        with open(audio_path, 'rb') as audio_file:
+            transcript = client.audio.transcriptions.create(
+                model="whisper-1",
+                file=audio_file,
+                response_format="text"
+            )
+        
+        print(f"Whisper transcription: {transcript[:200]}...")
+        return transcript
+    except Exception as e:
+        print(f"✗ Error transcribing audio: {e}")
+        return None
+
+
 def save_image_to_file(decoded_bytes, meta, index):
     """Save image bytes to a file"""
     try:
@@ -623,25 +701,96 @@ def listen_and_collect():
             
             print(f"Received file: type={meta}, size={filesize} bytes, base64_length={len(attachment)}")
             
-            # Decision: should we decode and analyze?
-            # Skip very large files to save costs
-            if filesize > 500000:  # 500KB limit (increased for images)
-                print("⊗ File too large, skipping to save costs...")
-                continue
+            # Decode bytes first to check file type
+            decoded_bytes = base64.b64decode(attachment)
             
-            # Decode the file
+            # Check file types
+            is_image_file = is_image(meta, decoded_bytes)
+            is_audio_file = is_audio(meta, decoded_bytes)
+            
+            # Decision: Large file handling
+            if filesize > 500000:  # 500KB limit
+                if is_image_file:
+                    print(f"📷 Large IMAGE file detected ({filesize} bytes) - analyzing with Gemini anyway...")
+                    # For large images, skip full decoding but analyze with Gemini
+                    
+                    # Save image to file
+                    image_path = save_image_to_file(decoded_bytes, meta, listen_count)
+                    
+                    # Analyze image with Gemini
+                    image_analysis = analyze_image_with_gemini(decoded_bytes, meta)
+                    
+                    if image_analysis:
+                        # Store in collected materials
+                        collected_materials['decoded_files'].append({
+                            'meta': meta,
+                            'type': 'image',
+                            'image_path': str(image_path) if image_path else None,
+                            'gemini_analysis': image_analysis,
+                            'filesize': filesize
+                        })
+                        
+                        # Update syjon_data with findings
+                        update_syjon_data(image_analysis)
+                        
+                        # Also analyze extracted text with GPT if available
+                        if image_analysis.get('extracted_text'):
+                            print("Analyzing extracted text with GPT...")
+                            text_analysis = analyze_material_with_llm(
+                                image_analysis['extracted_text'],
+                                "text from image"
+                            )
+                            update_syjon_data(text_analysis)
+                    
+                    # Continue to next transmission
+                    continue
+                
+                elif is_audio_file:
+                    print(f"🎙️ Large AUDIO file detected ({filesize} bytes) - transcribing with Whisper...")
+                    
+                    # Save audio to file
+                    audio_path = save_audio_to_file(decoded_bytes, meta, listen_count)
+                    
+                    if audio_path:
+                        # Transcribe audio with Whisper
+                        transcription = transcribe_audio_with_whisper(audio_path)
+                        
+                        if transcription:
+                            # Store in collected materials
+                            collected_materials['decoded_files'].append({
+                                'meta': meta,
+                                'type': 'audio',
+                                'audio_path': str(audio_path),
+                                'transcription': transcription,
+                                'filesize': filesize
+                            })
+                            
+                            # Also add to transcriptions list for analysis
+                            collected_materials['transcriptions'].append(transcription)
+                            
+                            # Analyze transcription with LLM
+                            analysis = analyze_material_with_llm(transcription, "audio transcription")
+                            update_syjon_data(analysis)
+                    
+                    # Continue to next transmission
+                    continue
+                
+                else:
+                    print(f"⊗ Large non-media file ({filesize} bytes), skipping to save costs...")
+                    continue
+            
+            # For normal-sized files, decode and analyze as usual
             decoded_result = decode_base64_file(attachment, meta)
             
             # Handle tuple return (content, bytes) or single value
             if isinstance(decoded_result, tuple):
-                decoded, decoded_bytes = decoded_result
+                decoded, _ = decoded_result  # We already have decoded_bytes
             else:
                 decoded = decoded_result
-                decoded_bytes = base64.b64decode(attachment)
             
             if decoded or decoded_bytes:
                 # Check if it's an image
-                if is_image(meta, decoded_bytes):
+                if is_image_file:
                     print("📷 Detected IMAGE file!")
                     
                     # Save image to file
@@ -670,8 +819,35 @@ def listen_and_collect():
                                 "text from image"
                             )
                             update_syjon_data(text_analysis)
+                
+                elif is_audio_file:
+                    print("🎙️ Detected AUDIO file!")
+                    
+                    # Save audio to file
+                    audio_path = save_audio_to_file(decoded_bytes, meta, listen_count)
+                    
+                    if audio_path:
+                        # Transcribe audio with Whisper
+                        transcription = transcribe_audio_with_whisper(audio_path)
+                        
+                        if transcription:
+                            # Store in collected materials
+                            collected_materials['decoded_files'].append({
+                                'meta': meta,
+                                'type': 'audio',
+                                'audio_path': str(audio_path),
+                                'transcription': transcription
+                            })
+                            
+                            # Also add to transcriptions list for analysis
+                            collected_materials['transcriptions'].append(transcription)
+                            
+                            # Analyze transcription with LLM
+                            analysis = analyze_material_with_llm(transcription, "audio transcription")
+                            update_syjon_data(analysis)
+                
                 else:
-                    # Non-image file
+                    # Non-image, non-audio file
                     data_path = None
                     
                     if isinstance(decoded, dict) and 'format' in decoded:
@@ -758,6 +934,11 @@ def analyze_with_error_feedback(error_message, error_code):
             all_text += f"Description: {gemini_analysis.get('description', 'N/A')}\n"
             all_text += f"Extracted Text: {gemini_analysis.get('extracted_text', 'N/A')}\n"
             all_text += f"Data from image: {json.dumps({k: v for k, v in gemini_analysis.items() if k in ['cityName', 'cityArea', 'warehousesCount', 'phoneNumber']}, indent=2)}\n"
+        elif file_type == 'audio':
+            # Include Whisper transcription of audio
+            transcription = file_data.get('transcription', '')
+            all_text += "\n\n=== AUDIO FILE (transcribed by Whisper) ===\n"
+            all_text += f"Transcription: {transcription}\n"
         else:
             # Regular text/data file - use format_structured_data_for_analysis
             content = file_data.get('content')
