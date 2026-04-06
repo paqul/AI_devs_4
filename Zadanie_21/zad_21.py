@@ -7,16 +7,29 @@ import json
 import re
 import requests
 import base64
+import datetime
 from openai import OpenAI
 from api_key_openai import my_api_key, api_key_ai_devs_4_api
+from api_key_openai import gemini_api_key
+import google.generativeai as genai
+from PIL import Image
+import io
 
 # Model configuration
 model_name_gpt = "gpt-4o-mini"  # Using mini for cost efficiency, can upgrade if needed
+model_gemini_name = "gemini-2.0-flash-exp"  # Gemini for image analysis
 
 client = OpenAI(api_key=my_api_key)
+genai.configure(api_key=gemini_api_key)
+gemini_model = genai.GenerativeModel(model_gemini_name)
 
 # API endpoint
 VERIFY_URL = "https://hub.ag3nts.org/verify"
+
+# Log file path
+LOG_DIR = Path(__file__).parent / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+MATERIALS_LOG_FILE = LOG_DIR / f"collected_materials_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
 # Store collected information about Syjon
 syjon_data = {
@@ -107,10 +120,136 @@ def decode_base64_file(attachment, meta):
             return decoded.decode('utf-8')
         except:
             # Binary data - return info about it
-            return f"[Binary data, {len(decoded)} bytes, type: {meta}]"
+            return f"[Binary data, {len(decoded)} bytes, type: {meta}]", decoded
     except Exception as e:
         print(f"Error decoding file: {e}")
+        return None, None
+
+
+def is_image(meta, decoded_bytes):
+    """Check if the decoded data is an image"""
+    # Check by MIME type
+    image_types = ['image/', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp']
+    if any(img_type in meta.lower() for img_type in image_types):
+        return True
+    
+    # Check by magic bytes (file signature)
+    if decoded_bytes:
+        # PNG: 89 50 4E 47
+        if decoded_bytes[:4] == b'\x89PNG':
+            return True
+        # JPEG: FF D8 FF
+        if decoded_bytes[:3] == b'\xFF\xD8\xFF':
+            return True
+        # GIF: 47 49 46 38
+        if decoded_bytes[:4] in [b'GIF8', b'GIF9']:
+            return True
+        # WebP: 52 49 46 46 ... 57 45 42 50
+        if decoded_bytes[:4] == b'RIFF' and decoded_bytes[8:12] == b'WEBP':
+            return True
+    
+    return False
+
+
+def save_image_to_file(decoded_bytes, meta, index):
+    """Save image bytes to a file"""
+    try:
+        # Determine extension from meta
+        extension = 'png'
+        if 'jpeg' in meta.lower() or 'jpg' in meta.lower():
+            extension = 'jpg'
+        elif 'png' in meta.lower():
+            extension = 'png'
+        elif 'gif' in meta.lower():
+            extension = 'gif'
+        elif 'webp' in meta.lower():
+            extension = 'webp'
+        
+        # Create images directory
+        images_dir = LOG_DIR / "images"
+        images_dir.mkdir(exist_ok=True)
+        
+        # Save file
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        image_path = images_dir / f"image_{timestamp}_{index}.{extension}"
+        
+        with open(image_path, 'wb') as f:
+            f.write(decoded_bytes)
+        
+        print(f"✓ Saved image to: {image_path}")
+        return image_path
+    except Exception as e:
+        print(f"✗ Error saving image: {e}")
         return None
+
+
+def analyze_image_with_gemini(decoded_bytes, meta):
+    """Use Gemini to analyze image and extract text/information about Syjon"""
+    try:
+        # Load image from bytes
+        image = Image.open(io.BytesIO(decoded_bytes))
+        
+        prompt = """Analyze this image from a radio transmission intercept. 
+
+We are looking for information about a city called "Syjon". Extract ANY text, numbers, or information visible in the image.
+
+Please extract:
+1. cityName - any city name mentioned (especially if related to "Syjon")
+2. cityArea - any area/surface measurements (in km² or square kilometers)
+3. warehousesCount - any mention of warehouse/magazyn counts
+4. phoneNumber - any phone numbers or contact numbers
+5. Any other text visible in the image
+
+Respond in JSON format:
+{
+  "cityName": "name or null",
+  "cityArea": number or null,
+  "warehousesCount": number or null,
+  "phoneNumber": "number or null",
+  "extracted_text": "all visible text from image",
+  "description": "brief description of what you see"
+}
+
+If you find ANY text or numbers in the image, include them. Be thorough."""
+        
+        print("🔍 Analyzing image with Gemini...")
+        response = gemini_model.generate_content([prompt, image])
+        
+        # Parse response
+        response_text = response.text
+        print(f"Gemini raw response: {response_text[:300]}...")
+        
+        # Try to extract JSON from response
+        # Sometimes Gemini wraps JSON in markdown code blocks
+        json_match = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', response_text, re.DOTALL)
+        if json_match:
+            json_str = json_match.group(1)
+        else:
+            # Try to find JSON object directly
+            json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
+            if json_match:
+                json_str = json_match.group(0)
+            else:
+                json_str = response_text
+        
+        result = json.loads(json_str)
+        print(f"Gemini analysis result: {json.dumps(result, indent=2, ensure_ascii=False)}")
+        
+        return result
+    except Exception as e:
+        print(f"✗ Error analyzing image with Gemini: {e}")
+        # Return extracted text if JSON parsing failed but we got text
+        try:
+            return {
+                "cityName": None,
+                "cityArea": None,
+                "warehousesCount": None,
+                "phoneNumber": None,
+                "extracted_text": response_text if 'response_text' in locals() else None,
+                "description": "Error parsing response"
+            }
+        except:
+            return None
 
 
 def analyze_material_with_llm(material, material_type="text"):
@@ -165,10 +304,73 @@ def update_syjon_data(new_data):
         return
     
     for key in syjon_data.keys():
-        if key in new_data and new_data[key] is not None:
-            if syjon_data[key] is None:
-                syjon_data[key] = new_data[key]
-                print(f"✓ Found {key}: {new_data[key]}")
+        if key in new_data:
+            value = new_data[key]
+            # Skip if value is None, 'null' string, or empty
+            if value is not None and value != 'null' and value != '':
+                if syjon_data[key] is None:
+                    syjon_data[key] = value
+                    print(f"✓ Found {key}: {value}")
+
+
+def save_collected_materials():
+    """Save all collected materials to a JSON file for later analysis"""
+    try:
+        save_data = {
+            "timestamp": datetime.datetime.now().isoformat(),
+            "syjon_data": syjon_data,
+            "collected_materials": collected_materials,
+            "statistics": {
+                "transcriptions_count": len(collected_materials['transcriptions']),
+                "decoded_files_count": len(collected_materials['decoded_files'])
+            }
+        }
+        
+        with open(MATERIALS_LOG_FILE, 'w', encoding='utf-8') as f:
+            json.dump(save_data, f, indent=2, ensure_ascii=False)
+        
+        print(f"\n✓ Saved all collected materials to: {MATERIALS_LOG_FILE}")
+        return True
+    except Exception as e:
+        print(f"\n✗ Error saving materials: {e}")
+        return False
+
+
+def load_collected_materials(file_path=None):
+    """Load previously collected materials from a JSON file"""
+    global collected_materials, syjon_data
+    
+    try:
+        # If no file specified, find the most recent one
+        if file_path is None:
+            log_files = sorted(LOG_DIR.glob("collected_materials_*.json"), reverse=True)
+            if not log_files:
+                print("No saved materials found.")
+                return False
+            file_path = log_files[0]
+        
+        print(f"\nLoading collected materials from: {file_path}")
+        
+        with open(file_path, 'r', encoding='utf-8') as f:
+            save_data = json.load(f)
+        
+        # Restore collected materials
+        collected_materials = save_data.get('collected_materials', collected_materials)
+        
+        # Optionally restore syjon_data (but don't overwrite if we have better data)
+        saved_syjon = save_data.get('syjon_data', {})
+        for key, value in saved_syjon.items():
+            if key in syjon_data and syjon_data[key] is None and value is not None:
+                syjon_data[key] = value
+        
+        stats = save_data.get('statistics', {})
+        print(f"✓ Loaded materials: {stats.get('transcriptions_count', 0)} transcriptions, {stats.get('decoded_files_count', 0)} files")
+        print(f"Timestamp: {save_data.get('timestamp', 'unknown')}")
+        
+        return True
+    except Exception as e:
+        print(f"✗ Error loading materials: {e}")
+        return False
 
 
 def is_data_complete():
@@ -195,7 +397,7 @@ def listen_and_collect():
         # Process transcription (text)
         if 'transcription' in result:
             transcription = result['transcription']
-            print(f"Received transcription: {transcription[:100]}...")
+            print(f"Received transcription: {transcription}...")
             
             # Skip if it's noise
             if is_noise(transcription):
@@ -219,27 +421,67 @@ def listen_and_collect():
             
             # Decision: should we decode and analyze?
             # Skip very large files to save costs
-            if filesize > 100000:  # 100KB limit
+            if filesize > 500000:  # 500KB limit (increased for images)
                 print("⊗ File too large, skipping to save costs...")
                 continue
             
             # Decode the file
-            decoded = decode_base64_file(attachment, meta)
+            decoded_result = decode_base64_file(attachment, meta)
             
-            if decoded:
-                print(f"Decoded content preview: {str(decoded)[:200]}...")
-                collected_materials['decoded_files'].append({
-                    'meta': meta,
-                    'content': decoded
-                })
-                
-                # Analyze with LLM if it's text-based
-                if isinstance(decoded, (str, dict)):
-                    analysis = analyze_material_with_llm(
-                        json.dumps(decoded) if isinstance(decoded, dict) else decoded,
-                        f"file ({meta})"
-                    )
-                    update_syjon_data(analysis)
+            # Handle tuple return (content, bytes) or single value
+            if isinstance(decoded_result, tuple):
+                decoded, decoded_bytes = decoded_result
+            else:
+                decoded = decoded_result
+                decoded_bytes = base64.b64decode(attachment)
+            
+            if decoded or decoded_bytes:
+                # Check if it's an image
+                if is_image(meta, decoded_bytes):
+                    print("📷 Detected IMAGE file!")
+                    
+                    # Save image to file
+                    image_path = save_image_to_file(decoded_bytes, meta, listen_count)
+                    
+                    # Analyze image with Gemini
+                    image_analysis = analyze_image_with_gemini(decoded_bytes, meta)
+                    
+                    if image_analysis:
+                        # Store in collected materials
+                        collected_materials['decoded_files'].append({
+                            'meta': meta,
+                            'type': 'image',
+                            'image_path': str(image_path) if image_path else None,
+                            'gemini_analysis': image_analysis
+                        })
+                        
+                        # Update syjon_data with findings
+                        update_syjon_data(image_analysis)
+                        
+                        # Also analyze extracted text with GPT if available
+                        if image_analysis.get('extracted_text'):
+                            print("Analyzing extracted text with GPT...")
+                            text_analysis = analyze_material_with_llm(
+                                image_analysis['extracted_text'],
+                                "text from image"
+                            )
+                            update_syjon_data(text_analysis)
+                else:
+                    # Non-image file
+                    print(f"Decoded content preview: {str(decoded)[:200]}...")
+                    collected_materials['decoded_files'].append({
+                        'meta': meta,
+                        'type': 'text/data',
+                        'content': decoded
+                    })
+                    
+                    # Analyze with LLM if it's text-based
+                    if isinstance(decoded, (str, dict)):
+                        analysis = analyze_material_with_llm(
+                            json.dumps(decoded) if isinstance(decoded, dict) else decoded,
+                            f"file ({meta})"
+                        )
+                        update_syjon_data(analysis)
         
         # Check if we have all data
         if is_data_complete():
@@ -254,68 +496,315 @@ def listen_and_collect():
     print(f"Collected files: {len(collected_materials['decoded_files'])}")
 
 
+def remove_polish_diacritics(text):
+    """Remove Polish diacritical marks from text"""
+    if not text:
+        return text
+    
+    polish_chars = {
+        'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n',
+        'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+        'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N',
+        'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+    }
+    
+    for pl_char, ascii_char in polish_chars.items():
+        text = text.replace(pl_char, ascii_char)
+    
+    return text
+
+
 def format_area(area_value):
     """Format area to exactly 2 decimal places with proper rounding"""
-    if area_value is None:
+    if area_value is None or area_value == 'null' or area_value == '':
         return None
     
-    # Ensure it's a float and round to 2 decimal places
-    rounded = round(float(area_value), 2)
+    try:
+        # Ensure it's a float and round to 2 decimal places
+        rounded = round(float(area_value), 2)
+        
+        # Format to string with exactly 2 decimal places
+        return f"{rounded:.2f}"
+    except (ValueError, TypeError):
+        return None
+
+
+def analyze_with_error_feedback(error_message, error_code):
+    """Use LLM to find missing data based on error feedback"""
     
-    # Format to string with exactly 2 decimal places
-    return f"{rounded:.2f}"
+    # Combine all materials
+    all_text = "\n\n=== TRANSCRIPTIONS ===\n\n".join(collected_materials['transcriptions'])
+    
+    for file_data in collected_materials['decoded_files']:
+        file_type = file_data.get('type', 'unknown')
+        
+        if file_type == 'image':
+            # Include Gemini analysis of image
+            gemini_analysis = file_data.get('gemini_analysis', {})
+            all_text += "\n\n=== IMAGE FILE (analyzed by Gemini) ===\n"
+            all_text += f"Description: {gemini_analysis.get('description', 'N/A')}\n"
+            all_text += f"Extracted Text: {gemini_analysis.get('extracted_text', 'N/A')}\n"
+            all_text += f"Data from image: {json.dumps({k: v for k, v in gemini_analysis.items() if k in ['cityName', 'cityArea', 'warehousesCount', 'phoneNumber']}, indent=2)}\n"
+        else:
+            # Regular text/data file
+            content = file_data.get('content')
+            if isinstance(content, dict):
+                all_text += "\n\n=== FILE (JSON) ===\n\n" + json.dumps(content, indent=2)
+            elif isinstance(content, str):
+                all_text += "\n\n=== FILE (TEXT) ===\n\n" + content
+    
+    prompt = f"""You are analyzing intercepted radio communications about a city called "Syjon".
+
+CURRENT DATA WE HAVE:
+- cityName: {syjon_data['cityName']}
+- cityArea: {syjon_data['cityArea']}
+- warehousesCount: {syjon_data['warehousesCount']}
+- phoneNumber: {syjon_data['phoneNumber']}
+
+API ERROR RECEIVED:
+Code: {error_code}
+Message: {error_message}
+
+REQUIREMENTS:
+1. cityName - the REAL name of the city referred to as "Syjon" (NO Polish diacritics like ą,ć,ę,ł,ń,ó,ś,ź,ż)
+2. cityArea - area in square kilometers as NUMBER (will be formatted as XX.XX with 2 decimals)
+3. warehousesCount - number of warehouses as INTEGER
+4. phoneNumber - phone number as STRING (digits only, no spaces or dashes)
+
+ALL INTERCEPTED MATERIALS (including text extracted from images):
+{all_text}
+
+Search carefully through ALL the materials. Look for:
+- Any mention of city names, especially alternative names for "Syjon"
+- Numbers that could be area/surface measurements (km², square kilometers, powierzchnia)
+- Warehouse counts (magazyn, warehouses, składy)
+- Phone numbers or contact information (telefon, phone, kontakt)
+
+Extract the information and respond in JSON format. Use actual values, NOT null:
+{{
+  "cityName": "actual city name without Polish diacritics",
+  "cityArea": actual_number,
+  "warehousesCount": actual_integer,
+  "phoneNumber": "actual_phone_number"
+}}"""
+    
+    try:
+        print(f"\n--- Asking LLM to fix error: {error_message} ---")
+        response = client.chat.completions.create(
+            model=model_name_gpt,
+            messages=[
+                {"role": "system", "content": "You are an expert intelligence analyst. Extract ALL required information from the materials. Be thorough and look for indirect references."},
+                {"role": "user", "content": prompt}
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.1
+        )
+        
+        result = json.loads(response.choices[0].message.content)
+        print(f"LLM found after error feedback: {json.dumps(result, indent=2)}")
+        return result
+    except Exception as e:
+        print(f"Error in LLM analysis: {e}")
+        return None
+
+
+def ask_user_for_data(missing_fields):
+    """Ask user to manually provide missing information"""
+    print("\n" + "="*60)
+    print("🆘 REQUESTING USER ASSISTANCE")
+    print("="*60)
+    print(f"The AI could not find the following information: {', '.join(missing_fields)}")
+    print("\nPlease help by providing the missing data:")
+    print("(Leave blank to skip a field)\n")
+    
+    user_data = {}
+    
+    for field in missing_fields:
+        if field == 'cityName':
+            value = input(f"Enter {field} (real name of city 'Syjon', no Polish diacritics): ").strip()
+        elif field == 'cityArea':
+            value = input(f"Enter {field} (area in square kilometers, e.g., 12.34): ").strip()
+        elif field == 'warehousesCount':
+            value = input(f"Enter {field} (number of warehouses as integer): ").strip()
+        elif field == 'phoneNumber':
+            value = input(f"Enter {field} (phone number, digits only): ").strip()
+        else:
+            value = input(f"Enter {field}: ").strip()
+        
+        if value:
+            user_data[field] = value
+    
+    print("\n" + "="*60)
+    return user_data
 
 
 def transmit_report():
-    """Send final report with all collected information"""
+    """Send final report with all collected information, retry on errors"""
     
-    # Format the area correctly
-    formatted_area = format_area(syjon_data['cityArea'])
+    max_retries = 15
+    retry_count = 0
+    asked_user = False  # Track if we already asked user
     
-    report_data = {
-        "cityName": syjon_data['cityName'],
-        "cityArea": formatted_area,
-        "warehousesCount": int(syjon_data['warehousesCount']) if syjon_data['warehousesCount'] else None,
-        "phoneNumber": str(syjon_data['phoneNumber'])
-    }
-    
-    print("\n" + "="*60)
-    print("FINAL REPORT TO TRANSMIT:")
-    print(json.dumps(report_data, indent=2))
-    print("="*60 + "\n")
-    
-    # Check if we have all data
-    if not all(v is not None for v in report_data.values()):
-        print("⚠ WARNING: Some data is missing!")
-        print("Missing fields:", [k for k, v in report_data.items() if v is None])
+    while retry_count < max_retries:
+        retry_count += 1
+        print(f"\n{'='*60}")
+        print(f"TRANSMISSION ATTEMPT #{retry_count}")
+        print(f"{'='*60}")
         
-        # Optionally analyze all materials again
-        print("\nAttempting deeper analysis of all collected materials...")
-        analyze_all_materials()
+        # Format the area correctly
+        formatted_area = format_area(syjon_data['cityArea'])
+        
+        # Clean up warehousesCount
+        warehouses = syjon_data['warehousesCount']
+        if warehouses and warehouses != 'null' and warehouses != '':
+            try:
+                warehouses = int(warehouses)
+            except (ValueError, TypeError):
+                warehouses = None
+        else:
+            warehouses = None
+        
+        # Clean up phoneNumber
+        phone = syjon_data['phoneNumber']
+        if phone and phone != 'null' and phone != '':
+            phone = str(phone).replace(' ', '').replace('-', '')  # Remove spaces and dashes
+        else:
+            phone = None
+        
+        # Clean up cityName and remove Polish diacritics
+        city_name = syjon_data['cityName']
+        if city_name == 'null' or city_name == '':
+            city_name = None
+        else:
+            city_name = remove_polish_diacritics(city_name)
+        
+        report_data = {
+            "cityName": city_name,
+            "cityArea": formatted_area,
+            "warehousesCount": warehouses,
+            "phoneNumber": phone
+        }
+        
+        print("\nREPORT TO TRANSMIT:")
+        print(json.dumps(report_data, indent=2))
+        
+        # Check if we have all data
+        missing_fields = [k for k, v in report_data.items() if v is None]
+        if missing_fields:
+            print(f"\n⚠ WARNING: Missing fields: {missing_fields}")
+            
+            # After 3 failed attempts, offer to load from saved file
+            if retry_count >= 3 and not asked_user:
+                print("\n⚠ Multiple failed attempts. Options:")
+                print("1. Load previously saved materials and re-analyze")
+                print("2. Manually provide the missing data")
+                print("3. Continue with AI analysis")
+                
+                choice = input("\nEnter choice (1/2/3): ").strip()
+                
+                if choice == '1':
+                    # Try to load from file
+                    if load_collected_materials():
+                        print("Re-analyzing loaded materials...")
+                        new_data = analyze_with_error_feedback(
+                            f"Missing required fields: {', '.join(missing_fields)}", 
+                            -1
+                        )
+                        if new_data:
+                            update_syjon_data(new_data)
+                        continue
+                    else:
+                        print("Failed to load materials. Continuing...")
+                
+                elif choice == '2':
+                    user_data = ask_user_for_data(missing_fields)
+                    if user_data:
+                        update_syjon_data(user_data)
+                        asked_user = True
+                        continue
+            
+            # After 2 failed attempts (original logic)
+            elif retry_count >= 2 and not asked_user:
+                print("\n⚠ AI has failed to find the data after multiple attempts.")
+                user_data = ask_user_for_data(missing_fields)
+                
+                if user_data:
+                    # Update syjon_data with user-provided information
+                    update_syjon_data(user_data)
+                    asked_user = True
+                    # Immediately retry with user data
+                    continue
+                else:
+                    print("No user data provided. Continuing with AI analysis...")
+            
+            print("Asking LLM to analyze all materials again with focus on missing data...")
+            
+            # Try to get missing data from LLM
+            new_data = analyze_with_error_feedback(
+                f"Missing required fields: {', '.join(missing_fields)}", 
+                -1
+            )
+            if new_data:
+                update_syjon_data(new_data)
+            
+            # Wait a bit before retry
+            time.sleep(1)
+            continue
+        
+        # All data present, try to send
+        print("\n✓ All fields present, transmitting...")
+        result = send_command("transmit", report_data)
+        
+        # Check result
+        code = result.get('code')
+        message = result.get('message', '')
+        
+        if code == 0 or code == 100:  # Success
+            print("\n✓✓✓ REPORT ACCEPTED! ✓✓✓")
+            return result
+        
+        # Error occurred - analyze and retry
+        print(f"\n✗ Transmission failed with code {code}: {message}")
+        
+        # After 2 failed transmissions with errors, ask user
+        if retry_count >= 2 and not asked_user:
+            print("\n⚠ Multiple transmission errors. Do you want to manually correct the data?")
+            response = input("Ask for help? (y/n): ").strip().lower()
+            if response == 'y':
+                # Ask which fields might be wrong
+                print("\nWhich field(s) might be incorrect? Current values:")
+                for k, v in report_data.items():
+                    print(f"  {k}: {v}")
+                
+                fields_to_fix = input("\nEnter field names to fix (comma-separated, or 'all'): ").strip()
+                
+                if fields_to_fix.lower() == 'all':
+                    fields_list = list(report_data.keys())
+                else:
+                    fields_list = [f.strip() for f in fields_to_fix.split(',') if f.strip()]
+                
+                if fields_list:
+                    user_data = ask_user_for_data(fields_list)
+                    if user_data:
+                        update_syjon_data(user_data)
+                        asked_user = True
+                        continue
+        
+        print("Asking LLM to fix the issue...")
+        
+        # Ask LLM to fix based on error
+        new_data = analyze_with_error_feedback(message, code)
+        if new_data:
+            update_syjon_data(new_data)
+        
+        # Wait before retry
+        time.sleep(2)
     
-    # Send the report
-    result = send_command("transmit", report_data)
-    return result
+    print(f"\n✗✗✗ Failed after {max_retries} attempts ✗✗✗")
+    return None
 
 
-def analyze_all_materials():
-    """Perform deeper analysis on all collected materials"""
-    print("\n--- Analyzing all collected materials together ---")
-    
-    # Combine all materials
-    all_text = "\n\n".join(collected_materials['transcriptions'])
-    
-    for file_data in collected_materials['decoded_files']:
-        content = file_data['content']
-        if isinstance(content, dict):
-            all_text += "\n\n" + json.dumps(content)
-        elif isinstance(content, str):
-            all_text += "\n\n" + content
-    
-    # Analyze combined materials
-    if all_text:
-        analysis = analyze_material_with_llm(all_text, "combined materials")
-        update_syjon_data(analysis)
+
 
 
 def main():
@@ -324,17 +813,38 @@ def main():
     print("RADIO MONITORING TASK - SYJON CITY INTELLIGENCE")
     print("="*60)
     
-    # Step 1: Start session
-    print("\nStep 1: Starting monitoring session...")
-    start_result = send_command("start")
+    # Check if user wants to load from previous session
+    print("\nOptions:")
+    print("1. Start new monitoring session (listen to radio)")
+    print("2. Load from previously saved materials")
     
-    if start_result.get('code') != 0:
-        print(f"Error starting session: {start_result}")
-        return
+    choice = input("\nEnter choice (1/2, default=1): ").strip() or "1"
     
-    # Step 2: Listen and collect materials
-    print("\nStep 2: Listening to radio signals and collecting materials...")
-    listen_and_collect()
+    if choice == "2":
+        if load_collected_materials():
+            print("\n✓ Loaded previous materials. Skipping listening phase.")
+        else:
+            print("\n✗ Could not load materials. Starting new session...")
+            choice = "1"
+    
+    if choice == "1":
+        # Step 1: Start session
+        print("\nStep 1: Starting monitoring session...")
+        start_result = send_command("start")
+        
+        # Code 110 means "Gotowy do nasłuchu" (Ready to listen) - success!
+        if start_result.get('code') not in [0, 110]:
+            print(f"Error starting session: {start_result}")
+            return
+        
+        print(f"✓ Session started successfully: {start_result.get('message')}")
+        
+        # Step 2: Listen and collect materials
+        print("\nStep 2: Listening to radio signals and collecting materials...")
+        listen_and_collect()
+        
+        # Save collected materials to file
+        save_collected_materials()
     
     # Step 3: Display collected information
     print("\n" + "="*60)
@@ -342,14 +852,19 @@ def main():
     print(json.dumps(syjon_data, indent=2))
     print("="*60)
     
-    # Step 4: Transmit report
-    print("\nStep 3: Transmitting final report...")
+    # Step 4: Transmit report with retry logic
+    print("\nStep 3: Transmitting final report (with retry on errors)...")
     final_result = transmit_report()
     
-    print("\n" + "="*60)
-    print("FINAL RESULT:")
-    print(json.dumps(final_result, indent=2))
-    print("="*60)
+    if final_result:
+        print("\n" + "="*60)
+        print("FINAL RESULT:")
+        print(json.dumps(final_result, indent=2))
+        print("="*60)
+    else:
+        print("\n" + "="*60)
+        print("FAILED TO SUBMIT REPORT")
+        print("="*60)
     
     # Execution time
     elapsed_time = time.time() - start_time
