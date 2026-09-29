@@ -1,3 +1,7 @@
+# Secrets - never commit these
+api_key_openai.py
+secrets/
+
 # Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,pycharm+all
 # Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,python,pycharm+all
 
